@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <!-- 왼쪽: 메뉴 -->
+    <div class="sidebar">
+        <div class="menu-section">
+            <h4>🏠 하우징 메뉴</h4>
+            <ul class="menu-list">
+                <li><a href="/housing" class="menu-item active">🏠 하우스</a></li>
+                <li><a href="/placement" class="menu-item">📍 배치</a></li>
+                <li><a href="/shop" class="menu-item">🛒 상점</a></li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- 오른쪽: 콘텐츠 -->
+    <div class="content-area">
+        <div class="grid">
+            <div class="card">
+                <h3>🏠 하우징 메뉴</h3>
+                <div class="status-grid">
+                    <div class="status-item">
+                        <div class="status-label">현재 공간</div>
+                        <div class="status-value">{{ current_space.name }}</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">사용 슬롯</div>
+                        <div class="status-value">{{ objects|length }}/{{ current_space.capacity.total_slots }}</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">티어 제한</div>
+                        <div class="status-value">
+                            S: {{ current_space.capacity.max_tier_limits.S if current_space.capacity.max_tier_limits.S != "unlimited" else "불가" }} | 
+                            A: {{ current_space.capacity.max_tier_limits.A if current_space.capacity.max_tier_limits.A != "unlimited" else "무제한" }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="window.location.href='/housing'">
+                        🏠 하우징 시작
+                    </button>
+                    <button class="btn btn-secondary" onclick="loadGame()">
+                        📖 불러오기
+                    </button>
+                    <button class="btn btn-danger" onclick="resetGame()">
+                        🗑️ 초기화
+                    </button>
+                </div>
+
+                <div class="message success" style="margin-top: 20px;">
+                    <strong>💡 팁:</strong> 하우징을 시작하면 에밀리와 함께 공간을 꾸밀 수 있습니다. 
+                    가구를 배치할수록 에밀리의 에너지가 소모되니 적절히 휴식을 취하세요!
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📊 에밀리 상태</h3>
+                <div class="status-grid">
+                    <div class="status-item">
+                        <div class="status-label">에너지</div>
+                        <div class="status-value">{{ emily.energy }}%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ emily.energy }}%"></div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">호감도</div>
+                        <div class="status-value">{{ emily.affection }}%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ emily.affection }}%; background: linear-gradient(90deg, #ff6b6b, #ffd700);"></div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">성격</div>
+                        <div class="status-value">{{ emily.mbti }}</div>
+                        <div style="font-size: 0.8rem; color: #666; margin-top: 5px;">
+                            내향적 · 직관적 · 감정적 · 판단형
+                        </div>
+                    </div>
+                </div>
+
+                <div class="status-grid" style="margin-top: 20px;">
+                    <div class="status-item">
+                        <div class="status-label">소지 골드</div>
+                        <div class="status-value">{{ housing.gold }}G</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">소지 에테르</div>
+                        <div class="status-value">{{ housing.ether }}E</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">레벨</div>
+                        <div class="status-value">{{ emily.level }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function loadGame() {
+                fetch('/housing/load', { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            showMessage(data.message, 'success');
+                            setTimeout(() => location.reload(), 1000);
+                        } else {
+                            showMessage(data.message, 'error');
+                        }
+                    });
+            }
+
+            function resetGame() {
+                if (confirm('정말 모든 데이터를 초기화하시겠습니까?')) {
+                    fetch('/housing/reset', { method: 'POST' })
+                        .then(response => response.json())
+                        .then(data => {
+                            showMessage(data.message, data.success ? 'success' : 'error');
+                            if (data.success) {
+                                setTimeout(() => location.reload(), 1000);
+                            }
+                        });
+                }
+            }
+        </script>
+    </div>
+{% endblock %}

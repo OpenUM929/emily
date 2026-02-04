@@ -1,0 +1,161 @@
+{
+  "user_badges": {
+    "badge_definitions": [
+      {
+        "badge_id": "badge_clean_expert",
+        "name": "청소 전문가",
+        "description": "일정을 10번 이상 생성했습니다",
+        "icon": "🧹",
+        "color": "#4CAF50",
+        "criteria": {
+          "action_type": "schedule_created",
+          "count": 10
+        }
+      },
+      {
+        "badge_id": "badge_shopaholic",
+        "name": "구매왕",
+        "description": "20개 이상의 가구를 구매했습니다",
+        "icon": "🛍️",
+        "color": "#2196F3",
+        "criteria": {
+          "action_type": "object_purchased",
+          "count": 20
+        }
+      },
+      {
+        "badge_id": "badge_rest_provider",
+        "name": "휴식 제공자",
+        "description": "에밀리에게 5번 이상 휴식을 제공했습니다",
+        "icon": "💤",
+        "color": "#9C27B0",
+        "criteria": {
+          "action_type": "emily_rested",
+          "count": 5
+        }
+      },
+      {
+        "badge_id": "badge_structured_manager",
+        "name": "구조적 관리자",
+        "description": "구조적인 케어 스타일을 가지고 있습니다",
+        "icon": "📋",
+        "color": "#FF9800",
+        "criteria": {
+          "care_style": "structured"
+        }
+      },
+      {
+        "badge_id": "badge_generous_provider",
+        "name": "관대한 제공자",
+        "description": "관대한 케어 스타일을 가지고 있습니다",
+        "icon": "💎",
+        "color": "#E91E63",
+        "criteria": {
+          "care_style": "generous"
+        }
+      },
+      {
+        "badge_id": "badge_caring_protector",
+        "name": "세심한 보호자",
+        "description": "세심한 케어 스타일을 가지고 있습니다",
+        "icon": "❤️",
+        "color": "#F44336",
+        "criteria": {
+          "care_style": "caring"
+        }
+      },
+      {
+        "badge_id": "badge_trust_builder",
+        "name": "신뢰의 베이스",
+        "description": "신뢰 수준이 80 이상입니다",
+        "icon": "🤝",
+        "color": "#607D8B",
+        "criteria": {
+          "trust_level": 80
+        }
+      },
+      {
+        "badge_id": "badge_understanding",
+        "name": "마음의 교감",
+        "description": "이해 점수가 80 이상입니다",
+        "icon": "🧠",
+        "color": "#3F51B5",
+        "criteria": {
+          "understanding_score": 80
+        }
+      },
+      {
+        "badge_id": "badge_compatibility",
+        "name": "완벽한 호환",
+        "description": "호환 지수가 90 이상입니다",
+        "icon": "⚡",
+        "color": "#00BCD4",
+        "criteria": {
+          "compatibility_index": 90
+        }
+      },
+      {
+        "badge_id": "badge_first_purchase",
+        "name": "첫 구매",
+        "description": "처음으로 가구를 구매했습니다",
+        "icon": "🎁",
+        "color": "#FFC107",
+        "criteria": {
+          "first_object_purchased": true
+        }
+      },
+      {
+        "badge_id": "badge_space_explorer",
+        "name": "공간 개척자",
+        "description": "모든 하우징 등급을 해금했습니다",
+        "icon": "🏠",
+        "color": "#795548",
+        "criteria": {
+          "all_spaces_unlocked": true
+        }
+      },
+      {
+        "badge_id": "badge_perfect_organization",
+        "name": "완벽한 정리",
+        "description": "슬롯을 100% 활용했습니다",
+        "icon": "🎯",
+        "color": "#9E9E9E",
+        "criteria": {
+          "slot_utilization": 100
+        }
+      },
+      {
+        "badge_id": "badge_daily_visitor",
+        "name": "에밀리의 하루",
+        "description": "하루에 5번 이상 상호작용했습니다",
+        "icon": "☀️",
+        "color": "#009688",
+        "criteria": {
+          "daily_interactions": 5
+        }
+      },
+      {
+        "badge_id": "badge_energy_manager",
+        "name": "에너지 관리자",
+        "description": "에밀리의 에너지를 100으로 유지했습니다",
+        "icon": "🔋",
+        "color": "#CDDC39",
+        "criteria": {
+          "max_energy_maintained": true
+        }
+      },
+      {
+        "badge_id": "badge_affection_master",
+        "name": "호감도 마스터",
+        "description": "호감도를 100까지 올렸습니다",
+        "icon": "💖",
+        "color": "#FF4081",
+        "criteria": {
+          "max_affection_reached": true
+        }
+      }
+    ],
+    "user_badges": [],
+    "badge_progress": {}
+  }
+}

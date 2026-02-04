@@ -1,0 +1,147 @@
+{
+  "quests": {
+    "Q_LIBRARIAN_01": {
+      "quest_id": "Q_LIBRARIAN_01",
+      "name": "도서관 사서의 부탁",
+      "description": "낡은 마법서 선반을 얻기 위한 첫 번째 퀘스트",
+      "type": "Main",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 1,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 200,
+        "ether": 10,
+        "items": ["OBJ_LIB_001"],
+        "unlock_features": ["Library Access"]
+      },
+      "steps": [
+        {
+          "step_id": "Q_LIB_01_01",
+          "description": "도서관 사서와 대화",
+          "type": "Dialogue",
+          "target_object": null,
+          "completion_criteria": "Talk to Librarian"
+        },
+        {
+          "step_id": "Q_LIB_01_02",
+          "description": "마법서 5권 찾기",
+          "type": "Collection",
+          "target_object": null,
+          "completion_criteria": "Collect 5 Magic Books"
+        },
+        {
+          "step_id": "Q_LIB_01_03",
+          "description": "사서에게 마법서 전달",
+          "type": "Delivery",
+          "target_object": null,
+          "completion_criteria": "Deliver Books to Librarian"
+        }
+      ]
+    },
+    "Q_LEGENDARY_01": {
+      "quest_id": "Q_LEGENDARY_01",
+      "name": "전설의 시작",
+      "description": "전설의 마법 구슬을 얻기 위한 고난의 퀘스트",
+      "type": "Main",
+      "difficulty": "Hard",
+      "requirements": {
+        "level": 10,
+        "affection_min": 50,
+        "completed_quests": ["Q_LIBRARIAN_01"]
+      },
+      "rewards": {
+        "gold": 2000,
+        "ether": 500,
+        "items": ["OBJ_S_001"],
+        "unlock_features": ["Mystic Meditation"]
+      },
+      "steps": [
+        {
+          "step_id": "Q_LEG_01_01",
+          "description": "고대 유적지 탐험",
+          "type": "Exploration",
+          "target_object": null,
+          "completion_criteria": "Explore Ancient Ruins"
+        },
+        {
+          "step_id": "Q_LEG_01_02",
+          "description": "수수께끼 3개 해결",
+          "type": "Puzzle",
+          "target_object": null,
+          "completion_criteria": "Solve 3 Ancient Puzzles"
+        },
+        {
+          "step_id": "Q_LEG_01_03",
+          "description": "마법 구슬 보호자와 전투",
+          "type": "Combat",
+          "target_object": null,
+          "completion_criteria": "Defeat Guardian Spirit"
+        },
+        {
+          "step_id": "Q_LEG_01_04",
+          "description": "구슬을 에밀리에게 전달",
+          "type": "Delivery",
+          "target_object": null,
+          "completion_criteria": "Give Crystal to Emily"
+        }
+      ]
+    },
+    "Q_DAILY_001": {
+      "quest_id": "Q_DAILY_001",
+      "name": "일상: 에밀리와 차 마시기",
+      "description": "에밀리와 함께 차를 마시며 대화를 나눕니다",
+      "type": "Daily",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 1,
+        "affection_min": 10
+      },
+      "rewards": {
+        "gold": 50,
+        "ether": 5,
+        "affection_gain": 5,
+        "stat_bonus": { "energy": 10, "hygiene": 5 }
+      },
+      "steps": [
+        {
+          "step_id": "Q_DAILY_001_01",
+          "description": "차 준비하기",
+          "type": "Preparation",
+          "target_object": null,
+          "completion_criteria": "Prepare Tea Set"
+        },
+        {
+          "step_id": "Q_DAILY_001_02",
+          "description": "에밀리와 차 마시기",
+          "type": "Interaction",
+          "target_object": null,
+          "completion_criteria": "Share Tea with Emily"
+        }
+      ]
+    }
+  },
+  "quest_system": {
+    "quest_types": ["Main", "Side", "Daily", "Event"],
+    "difficulty_levels": ["Easy", "Normal", "Hard", "Legendary"],
+    "reward_system": {
+      "base_experience": {
+        "Easy": 100,
+        "Normal": 200,
+        "Hard": 500,
+        "Legendary": 1000
+      },
+      "affection_scaling": {
+        "low": 1.0,
+        "medium": 1.2,
+        "high": 1.5
+      }
+    },
+    "quest_tracking": {
+      "max_active_quests": 10,
+      "daily_reset_time": "00:00:00",
+      "weekly_reset_day": "Sunday"
+    }
+  }
+}

@@ -1,0 +1,1148 @@
+{% extends "base.html" %}
+
+{% block title %}스케줄 관리 - 에밀리 하우징{% endblock %}
+
+{% block content %}
+    <!-- 왼쪽: 메뉴 -->
+    <div class="sidebar">
+        <div class="menu-section">
+            <h4>📅 스케줄 메뉴</h4>
+            <ul class="menu-list">
+                <li><a href="/schedule" class="menu-item active">📅 일정 관리</a></li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- 오른쪽: 콘텐츠 -->
+    <div class="content-area">
+        <div class="grid">
+            <div class="card">
+                <style>
+        .schedule-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .current-week {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .energy-status {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .status-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .energy-bar-container {
+            flex: 1;
+            margin-left: 15px;
+        }
+
+        .energy-bar {
+            height: 20px;
+            background: linear-gradient(90deg, #4CAF50, #FF9800, #F44336);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .energy-label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .activity-card {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            position: relative;
+        }
+
+        .activity-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .activity-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .activity-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f8f9fa;
+            border-color: #ccc;
+        }
+
+        .activity-card.disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .activity-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .activity-period {
+            font-size: 0.8rem;
+            color: #666;
+            background: #e9ecef;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .activity-description {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+            font-family: monospace;
+        }
+
+        .activity-effects {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            font-size: 0.8rem;
+        }
+
+        .effect {
+            background: #f8f9fa;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border-left: 3px solid #667eea;
+            font-family: monospace;
+            cursor: help;
+            position: relative;
+        }
+
+        .effect:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .week-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .day-column {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 10px;
+            background: white;
+            min-height: 150px;
+        }
+
+        .day-header {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #666;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 5px;
+        }
+
+        .time-slot {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            min-height: 60px;
+            position: relative;
+        }
+
+        .time-slot:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+        }
+
+        .time-slot.selected {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .time-slot.occupied {
+            background: #e8f5e9;
+            border-color: #4caf50;
+            cursor: not-allowed;
+        }
+
+        .slot-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .activity-placeholder {
+            font-size: 0.9rem;
+            color: #999;
+            font-style: italic;
+        }
+
+        .selected-activity {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .selected-activity h4 {
+            margin-top: 0;
+            color: #667eea;
+            border-bottom: 1px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+
+        .activity-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .detail-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-weight: bold;
+            color: #333;
+            font-family: monospace;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #5a67d8, #6b46c1);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+            border: none;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #5a6268, #343a40);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .activities-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .energy-status {
+                grid-template-columns: 1fr;
+            }
+            
+            .activity-effects {
+                grid-template-columns: 1fr;
+            }
+            
+            .activity-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .week-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .day-column {
+                min-height: 120px;
+            }
+        }
+    </style>
+    
+    <div class="schedule-container">
+        <!-- 모드 선택 -->
+        <div class="mode-selector">
+            <button class="mode-btn active" data-mode="daily">일간 모드</button>
+            <button class="mode-btn" data-mode="weekly">주간 모드</button>
+        </div>
+
+        <!-- 현재 주 표시 -->
+        <div class="current-week">
+            현재 주: {{ current_week.year }}년 {{ current_week.week }}주차
+        </div>
+
+        <!-- 시간대 선택 버튼 -->
+        <div class="period-selector">
+            <button class="period-btn active" data-period="AM">
+                🌅 오전 (06:00-12:00)
+            </button>
+            <button class="period-btn" data-period="PM">
+                🌇 오후 (12:00-18:00)
+            </button>
+            <button class="period-btn" data-period="ALL">
+                🌞 하루 종일
+            </button>
+        </div>
+
+        <!-- 시간대 선택 인디케이터 -->
+        <div class="time-indicator">
+            <span class="indicator-label">현재 선택:</span>
+            <span class="indicator-value" id="selected-period">오전</span>
+            <div class="indicator-dot" id="period-dot"></div>
+        </div>
+
+        <!-- 일간 모드 UI -->
+        <div class="daily-mode" id="daily-mode">
+            <!-- 체력 상태 표시 -->
+            <div class="energy-status">
+                <div class="status-item">
+                    <span class="energy-label">유저 체력:</span>
+                    <div class="energy-bar-container">
+                        <div class="energy-bar" id="user-energy-bar" style="width: {{ user.energy }}%"></div>
+                    </div>
+                    <span class="energy-label">{{ user.energy }}/100</span>
+                </div>
+                <div class="status-item">
+                    <span class="energy-label">에밀리 체력:</span>
+                    <div class="energy-bar-container">
+                        <div class="energy-bar" id="emily-energy-bar" style="width: {{ emily.energy }}%"></div>
+                    </div>
+                    <span class="energy-label">{{ emily.energy }}/100</span>
+                </div>
+            </div>
+
+            <!-- 시간대 별 활동 선택 -->
+            <div class="daily-schedule-grid">
+                <!-- 오전 활동 선택 -->
+                <div class="time-period-section">
+                    <div class="period-header">
+                        <h3>🌅 오전 (06:00-12:00)</h3>
+                        <div class="selected-activity-display" id="am-selected-activity">
+                            <span class="placeholder">활동을 선택해 주세요</span>
+                        </div>
+                    </div>
+                    <div class="activities-grid">
+                        {% for activity in schedule_metadata.schedule_system.activities %}
+                        {% if 'AM' in activity.time_period %}
+                        <div class="activity-card am-card" 
+                             data-id="{{ activity.id }}"
+                             data-period="AM"
+                             data-energy-user="{{ activity.energy_cost.user }}"
+                             data-energy-emily="{{ activity.energy_cost.emily }}"
+                             data-requirements='{{ activity.requirements|tojson }}'>
+                            <div class="activity-header">
+                                <h4 class="activity-name">{{ activity.name }}</h4>
+                                <span class="activity-period">{{ activity.time_period|join(', ') }}</span>
+                            </div>
+                            <p class="activity-description">{{ activity.description }}</p>
+                            <div class="activity-effects">
+                                {% for effect_key, effect_data in activity.effects.items() %}
+                                {% if effect_data.value is defined %}
+                                <span class="effect" data-tooltip="{{ effect_key }}: {{ effect_data.value }}">{{ effect_key }}: {{ effect_data.value }}</span>
+                                {% else %}
+                                <span class="effect" data-tooltip="{{ effect_key }}: {{ effect_data }}">{{ effect_key }}: {{ effect_data }}</span>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- 오후 활동 선택 -->
+                <div class="time-period-section">
+                    <div class="period-header">
+                        <h3>🌇 오후 (12:00-18:00)</h3>
+                        <div class="selected-activity-display" id="pm-selected-activity">
+                            <span class="placeholder">활동을 선택해 주세요</span>
+                        </div>
+                    </div>
+                    <div class="activities-grid">
+                        {% for activity in schedule_metadata.schedule_system.activities %}
+                        {% if 'PM' in activity.time_period %}
+                        <div class="activity-card pm-card" 
+                             data-id="{{ activity.id }}"
+                             data-period="PM"
+                             data-energy-user="{{ activity.energy_cost.user }}"
+                             data-energy-emily="{{ activity.energy_cost.emily }}"
+                             data-requirements='{{ activity.requirements|tojson }}'>
+                            <div class="activity-header">
+                                <h4 class="activity-name">{{ activity.name }}</h4>
+                                <span class="activity-period">{{ activity.time_period|join(', ') }}</span>
+                            </div>
+                            <p class="activity-description">{{ activity.description }}</p>
+                            <div class="activity-effects">
+                                {% for effect_key, effect_data in activity.effects.items() %}
+                                {% if effect_data.value is defined %}
+                                <span class="effect" data-tooltip="{{ effect_key }}: {{ effect_data.value }}">{{ effect_key }}: {{ effect_data.value }}</span>
+                                {% else %}
+                                <span class="effect" data-tooltip="{{ effect_key }}: {{ effect_data }}">{{ effect_key }}: {{ effect_data }}</span>
+                                {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 주간 모드 UI -->
+        <div class="weekly-mode" id="weekly-mode" style="display: none;">
+            <div class="week-grid">
+                {% for day in week_days %}
+                <div class="day-column">
+                    <div class="day-header">{{ day.name }}</div>
+                    <div class="time-slot am-slot" data-day="{{ day.id }}" data-period="AM">
+                        <div class="slot-label">오전</div>
+                        <div class="activity-placeholder">활동 선택</div>
+                    </div>
+                    <div class="time-slot pm-slot" data-day="{{ day.id }}" data-period="PM">
+                        <div class="slot-label">오후</div>
+                        <div class="activity-placeholder">활동 선택</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 선택된 활동 정보 -->
+        <div class="selected-activity" id="selected-activity">
+            <h4>활동을 선택해 주세요</h4>
+            <p>활동을 클릭하면 상세 정보와 효과를 확인할 수 있습니다.</p>
+        </div>
+
+        <!-- 실행 버튼 -->
+        <div class="controls">
+            <button class="btn btn-primary" id="execute-schedule" disabled>일정 실행</button>
+            <button class="btn btn-secondary" id="clear-schedule">일정 초기화</button>
+        </div>
+
+        <!-- LLM 데이터 출력 영역 -->
+        <div id="llm-data-output" class="card" style="margin-top: 20px; display: none;">
+            <h4>📤 LLM 전송 데이터</h4>
+            <div class="ascii-grid" style="margin: 10px 0;">
+                <pre id="llm-data-content"></pre>
+            </div>
+            <div class="controls">
+                <button class="btn btn-secondary" onclick="copyToClipboard()">
+                    📋 복사하기
+                </button>
+                <button class="btn btn-secondary" onclick="closeLlmOutput()">
+                    ✖️ 닫기
+                </button>
+            </div>
+        </div>
+
+        <!-- 테스트 데이터 입력 영역 -->
+        <div id="test-data-input" class="card" style="margin-top: 20px; display: none;">
+            <h4>🧪 테스트 데이터 입력</h4>
+            <div class="ascii-grid" style="margin: 10px 0;">
+                <textarea id="test-data-content" rows="10" style="width: 100%; font-family: monospace; padding: 10px; border: 1px solid #ddd; border-radius: 4px;"></textarea>
+            </div>
+            <div class="controls">
+                <button class="btn btn-primary" onclick="applyTestData()">
+                    ✅ 적용하기
+                </button>
+                <button class="btn btn-secondary" onclick="closeTestDataInput()">
+                    ✖️ 닫기
+                </button>
+            </div>
+            <div id="validation-result" style="margin-top: 10px; padding: 10px; border-radius: 4px;"></div>
+        </div>
+
+        <!-- 메시지 영역 -->
+        <div id="message-area"></div>
+    </div>
+
+    <script>
+        // 현재 상태
+        let selectedMode = 'daily';
+        let selectedActivity = null;
+        let selectedDay = null;
+        let selectedPeriod = null;
+        let scheduleData = {{ schedule_metadata|tojson|safe }};
+        let weekDays = {{ week_days|tojson|safe }};
+
+        // DOM 요소들
+        const userEnergyBar = document.getElementById('user-energy-bar');
+        const emilyEnergyBar = document.getElementById('emily-energy-bar');
+        const selectedActivityDiv = document.getElementById('selected-activity');
+        const executeBtn = document.getElementById('execute-schedule');
+        const clearBtn = document.getElementById('clear-schedule');
+        const messageArea = document.getElementById('message-area');
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            initEventListeners();
+            updateEnergyBars();
+        });
+
+        function initEventListeners() {
+            // 모드 전환
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    selectedMode = this.dataset.mode;
+                    updateModeButtons(selectedMode);
+                    updateUI();
+                });
+            });
+
+            // 시간대 선택
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 선택 취소
+                    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+                    
+                    // 선택 표시
+                    this.classList.add('active');
+                    
+                    // 전역 변수에 선택된 시간대 저장
+                    selectedPeriod = this.dataset.period;
+                    
+                    // 인디케이터 업데이트
+                    const periodText = this.dataset.period === 'AM' ? '오전' : 
+                                     this.dataset.period === 'PM' ? '오후' : '하루 종일';
+                    document.getElementById('selected-period').textContent = periodText;
+                    
+                    // 실행 버튼 텍스트 업데이트
+                    updateExecuteButtonText();
+                });
+            });
+
+            // 활동 선택 (일간 모드)
+            document.querySelectorAll('.activity-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    selectActivity(this);
+                });
+            });
+
+            // 시간대 선택 (주간 모드)
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.addEventListener('click', function() {
+                    selectTimeSlot(this);
+                });
+            });
+
+            // 실행 버튼
+            executeBtn.addEventListener('click', executeSchedule);
+            clearBtn.addEventListener('click', clearSchedule);
+        }
+
+        function updateModeButtons(mode) {
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                if (btn.dataset.mode === mode) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        function updateUI() {
+            const dailyMode = document.getElementById('daily-mode');
+            const weeklyMode = document.getElementById('weekly-mode');
+
+            if (selectedMode === 'daily') {
+                dailyMode.style.display = 'block';
+                weeklyMode.style.display = 'none';
+                clearSelection();
+            } else {
+                dailyMode.style.display = 'none';
+                weeklyMode.style.display = 'block';
+                clearSelection();
+            }
+        }
+
+        function selectActivity(card) {
+            // 선택 표시/해제 토글
+            const isSelected = card.classList.contains('selected');
+            const period = card.dataset.period;
+            
+            if (isSelected) {
+                // 선택 해제
+                card.classList.remove('selected');
+                selectedActivity = null;
+            } else {
+                // 선택 표시 - 같은 시간대의 다른 활동만 해제
+                const currentPeriod = card.dataset.period;
+                document.querySelectorAll(`.activity-card.${currentPeriod}-card.selected`).forEach(c => c.classList.remove('selected'));
+                
+                // 새로운 활동 선택
+                card.classList.add('selected');
+                selectedActivity = {
+                    id: card.dataset.id,
+                    name: card.querySelector('.activity-name').textContent,
+                    description: card.querySelector('.activity-description').textContent,
+                    energyUser: parseInt(card.dataset.energyUser),
+                    energyEmily: parseInt(card.dataset.energyEmily),
+                    effects: parseEffects(card),
+                    requirements: JSON.parse(card.dataset.requirements),
+                    period: period
+                };
+            }
+
+            // 선택된 시간대가 있으면 해당 시간대의 활동만 선택 가능하게 함
+            if (selectedPeriod && selectedPeriod !== 'ALL') {
+                if (selectedActivity && selectedActivity.period !== selectedPeriod) {
+                    // 선택된 시간대와 다른 활동을 선택하려고 하면 선택 취소
+                    card.classList.remove('selected');
+                    selectedActivity = null;
+                    showMessage('현재 선택된 시간대와 일치하지 않는 활동입니다.', 'error');
+                    return;
+                }
+            }
+
+            // 현재 선택된 시간대에 따라 실행 버튼 텍스트 업데이트
+            updateExecuteButtonText();
+            updateSelectedActivity();
+            updateExecuteButton();
+        }
+
+        function updateExecuteButtonText() {
+            const executeBtn = document.getElementById('execute-schedule');
+            
+            if (selectedMode === 'daily') {
+                // 선택된 활동이 있으면 활동에 따라 텍스트 변경
+                if (selectedActivity) {
+                    if (selectedActivity.period === 'AM') {
+                        executeBtn.textContent = '오전 일정 실행';
+                    } else if (selectedActivity.period === 'PM') {
+                        executeBtn.textContent = '오후 일정 실행';
+                    } else {
+                        executeBtn.textContent = '일간 일정 실행';
+                    }
+                } else {
+                    // 선택된 활동이 없으면 현재 선택된 시간대 버튼에 따라 표시
+                    if (selectedPeriod === 'AM') {
+                        executeBtn.textContent = '오전 일정 실행';
+                    } else if (selectedPeriod === 'PM') {
+                        executeBtn.textContent = '오후 일정 실행';
+                    } else {
+                        executeBtn.textContent = '일간 일정 실행';
+                    }
+                }
+            } else {
+                executeBtn.textContent = '주간 일정 실행';
+            }
+        }
+
+        function selectTimeSlot(slot) {
+            // 선택 취소
+            document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+            
+            // 선택 표시
+            slot.classList.add('selected');
+            selectedDay = slot.dataset.day;
+            selectedPeriod = slot.dataset.period;
+
+            // 선택된 활동이 있으면 시간대에 표시
+            if (selectedActivity) {
+                slot.innerHTML = `
+                    <div class="slot-label">${selectedPeriod}</div>
+                    <div style="font-weight: bold; color: #333;">${selectedActivity.name}</div>
+                    <div style="font-size: 0.8rem; color: #666;">${selectedActivity.description}</div>
+                `;
+                slot.classList.add('occupied');
+            }
+        }
+
+        function parseEffects(card) {
+            const effects = {};
+            card.querySelectorAll('.effect').forEach(effect => {
+                const text = effect.textContent;
+                const parts = text.split(': ');
+                if (parts.length === 2) {
+                    effects[parts[0]] = parseInt(parts[1]);
+                }
+            });
+            return effects;
+        }
+
+        function updateSelectedActivity() {
+            if (!selectedActivity) {
+                selectedActivityDiv.innerHTML = `
+                    <h4>활동을 선택해 주세요</h4>
+                    <p>활동을 클릭하면 상세 정보와 효과를 확인할 수 있습니다.</p>
+                `;
+                return;
+            }
+
+            const energyUserStr = selectedActivity.energyUser >= 0 ? 
+                `+${selectedActivity.energyUser}` : `${selectedActivity.energyUser}`;
+            const energyEmilyStr = selectedActivity.energyEmily >= 0 ? 
+                `+${selectedActivity.energyEmily}` : `${selectedActivity.energyEmily}`;
+
+            selectedActivityDiv.innerHTML = `
+                <h4>선택된 활동: ${selectedActivity.name}</h4>
+                <p>${selectedActivity.description}</p>
+                <div class="activity-details">
+                    <div class="detail-item">
+                        <div class="detail-label">체력 소모</div>
+                        <div class="detail-value">유저: ${energyUserStr}, 에밀리: ${energyEmilyStr}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">효과</div>
+                        <div class="detail-value">
+                            ${Object.entries(selectedActivity.effects).map(([key, value]) => 
+                                `${key}: ${value >= 0 ? '+' : ''}${value}`
+                            ).join(', ')}
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">요구조건</div>
+                        <div class="detail-value">
+                            ${Object.entries(selectedActivity.requirements).map(([key, value]) => 
+                                `${key}: ${value}`
+                            ).join(', ')}
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">실행 가능 여부</div>
+                        <div class="detail-value" id="feasibility-status">검사 중...</div>
+                    </div>
+                </div>
+            `;
+
+            checkFeasibility();
+        }
+
+        function checkFeasibility() {
+            if (!selectedActivity) return;
+
+            const userEnergy = {{ user.energy }};
+            const emilyEnergy = {{ emily.energy }};
+            const userEnergyAfter = userEnergy + selectedActivity.energyUser;
+            const emilyEnergyAfter = emilyEnergy + selectedActivity.energyEmily;
+
+            const feasibilityStatus = document.getElementById('feasibility-status');
+            
+            if (userEnergyAfter < 0 || emilyEnergyAfter < 0) {
+                feasibilityStatus.innerHTML = '<span style="color: #dc3545;">❌ 체력이 부족합니다</span>';
+                executeBtn.disabled = true;
+            } else if (userEnergyAfter < 20 || emilyEnergyAfter < 20) {
+                feasibilityStatus.innerHTML = '<span style="color: #ffc107;">⚠️ 체력이 낮습니다 (위험)</span>';
+                executeBtn.disabled = false;
+            } else {
+                feasibilityStatus.innerHTML = '<span style="color: #28a745;">✅ 실행 가능</span>';
+                executeBtn.disabled = false;
+            }
+        }
+
+        function updateExecuteButton() {
+            if (selectedMode === 'daily') {
+                executeBtn.disabled = !selectedActivity;
+            } else {
+                executeBtn.disabled = !selectedActivity || !selectedDay || !selectedPeriod;
+            }
+        }
+
+        function updateEnergyBars() {
+            const userEnergy = {{ user.energy }};
+            const emilyEnergy = {{ emily.energy }};
+
+            userEnergyBar.style.width = userEnergy + '%';
+            emilyEnergyBar.style.width = emilyEnergy + '%';
+
+            // 색상 변경
+            if (userEnergy < 20) userEnergyBar.style.background = '#dc3545';
+            else if (userEnergy < 50) userEnergyBar.style.background = '#ffc107';
+            else userEnergyBar.style.background = '#28a745';
+
+            if (emilyEnergy < 20) emilyEnergyBar.style.background = '#dc3545';
+            else if (emilyEnergy < 50) emilyEnergyBar.style.background = '#ffc107';
+            else emilyEnergyBar.style.background = '#28a745';
+        }
+
+        function clearSelection() {
+            selectedActivity = null;
+            selectedDay = null;
+            selectedPeriod = null;
+            
+            document.querySelectorAll('.activity-card').forEach(c => c.classList.remove('selected'));
+            document.querySelectorAll('.time-slot').forEach(s => {
+                s.classList.remove('selected');
+                s.classList.remove('occupied');
+            });
+            
+            selectedActivityDiv.innerHTML = `
+                <h4>활동을 선택해 주세요</h4>
+                <p>활동을 클릭하면 상세 정보와 효과를 확인할 수 있습니다.</p>
+            `;
+            
+            executeBtn.disabled = true;
+        }
+
+        function clearSchedule() {
+            clearSelection();
+            showMessage('일정이 초기화되었습니다.', 'success');
+        }
+
+        function executeSchedule() {
+            if (selectedMode === 'daily') {
+                executeDailySchedule();
+            } else {
+                executeWeeklySchedule();
+            }
+        }
+
+        function executeDailySchedule() {
+            if (!selectedActivity) return;
+
+            const data = {
+                activity_id: selectedActivity.id,
+                time_period: selectedPeriod || 'AM'
+            };
+
+            // LLM 데이터 출력
+            showLlmData(data);
+
+            fetch('/schedule/execute', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    // 새로고침 기능 제거
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            })
+            .catch(error => {
+                showMessage('실행 중 오류가 발생했습니다.', 'error');
+            });
+        }
+
+        function executeWeeklySchedule() {
+            if (!selectedActivity || !selectedDay || !selectedPeriod) return;
+
+            const data = {
+                weekly_schedule: [{
+                    day: selectedDay,
+                    period: selectedPeriod,
+                    activity_id: selectedActivity.id
+                }]
+            };
+
+            // LLM 데이터 출력
+            showLlmData(data);
+
+            fetch('/schedule/weekly', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    // 새로고침 기능 제거
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            })
+            .catch(error => {
+                showMessage('실행 중 오류가 발생했습니다.', 'error');
+            });
+        }
+
+        // LLM 데이터 출력 함수
+        function showLlmData(data) {
+            const llmOutput = document.getElementById('llm-data-output');
+            const llmContent = document.getElementById('llm-data-content');
+            
+            // 에밀리 메타데이터와 활동 메타데이터 포함
+            const fullData = {
+                emily_metadata: {{ emily|tojson|safe }},
+                activity_metadata: {{ schedule_metadata|tojson|safe }},
+                current_status: {
+                    user_energy: {{ user.energy }},
+                    emily_energy: {{ emily.energy }},
+                    user_affection: {{ user.affection }},
+                    emily_affection: {{ emily.affection }}
+                },
+                selected_activity: data
+            };
+            
+            // JSON 데이터를 포맷팅하여 표시
+            const formattedData = JSON.stringify(fullData, null, 2);
+            llmContent.textContent = formattedData;
+            
+            // 출력 영역 표시
+            llmOutput.style.display = 'block';
+            
+            // 화면 하단으로 스크롤
+            llmOutput.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 클립보드 복사 함수
+        function copyToClipboard() {
+            const llmContent = document.getElementById('llm-data-content');
+            const text = llmContent.textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                showMessage('데이터가 클립보드에 복사되었습니다.', 'success');
+            }).catch(err => {
+                showMessage('복사 실패: ' + err, 'error');
+            });
+        }
+
+        // 출력 영역 닫기 함수
+        function closeLlmOutput() {
+            const llmOutput = document.getElementById('llm-data-output');
+            llmOutput.style.display = 'none';
+        }
+
+        // 테스트 데이터 적용 함수
+        function applyTestData() {
+            const testDataContent = document.getElementById('test-data-content');
+            const validationResult = document.getElementById('validation-result');
+            
+            try {
+                const testData = JSON.parse(testDataContent.value);
+                
+                // 메타데이터 일관성 검증
+                const validation = validateLlmOutput(testData);
+                
+                if (validation.valid) {
+                    validationResult.innerHTML = `
+                        <div style="background: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 10px;">
+                            ✅ 검증 성공: 모든 메타데이터와 일관성 있습니다.
+                        </div>
+                    `;
+                    
+                    // 실제 적용 로직 (테스트용)
+                    showMessage('테스트 데이터가 성공적으로 적용되었습니다.', 'success');
+                } else {
+                    validationResult.innerHTML = `
+                        <div style="background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; padding: 10px;">
+                            ❌ 검증 실패: ${validation.errors.join(', ')}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                validationResult.innerHTML = `
+                    <div style="background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; padding: 10px;">
+                        ❌ JSON 파싱 오류: ${error.message}
+                    </div>
+                `;
+            }
+        }
+
+        // 테스트 데이터 입력 영역 닫기 함수
+        function closeTestDataInput() {
+            const testDataInput = document.getElementById('test-data-input');
+            testDataInput.style.display = 'none';
+        }
+
+        // 메타데이터 일관성 검증 함수
+        function validateLlmOutput(data) {
+            const validations = {
+                result: ['승인', '대안', '거절'].includes(data.result),
+                activity_id: {{ schedule_metadata|tojson|safe }}.schedule_system.activities.some(a => a.id === data.activity_id),
+                story: typeof data.story === 'string',
+                memory_summary: validateMemorySummary(data.memory_summary, {{ emily|tojson|safe }}),
+                success_rate: typeof data.success_rate === 'number' && data.success_rate >= 0 && data.success_rate <= 100,
+                benefits: typeof data.benefits === 'object' && Object.values(data.benefits).every(v => typeof v === 'number')
+            };
+            
+            const allValid = Object.values(validations).every(v => v === true);
+            
+            return {
+                valid: allValid,
+                errors: Object.entries(validations).filter(([key, valid]) => !valid).map(([key]) => key)
+            };
+        }
+
+        function validateMemorySummary(memorySummary, emilyMetadata) {
+            if (!memorySummary) return false;
+            
+            const validations = {
+                id: /^M\d{3}$/.test(memorySummary.id),
+                tier: ['S', 'A', 'B', 'C', 'D'].includes(memorySummary.tier),
+                locked: typeof memorySummary.locked === 'boolean',
+                emotional_impact: typeof memorySummary.emotional_impact === 'number' && memorySummary.emotional_impact >= 0,
+                timestamp: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(memorySummary.timestamp),
+                tags: Array.isArray(memorySummary.tags) && memorySummary.tags.every(tag => typeof tag === 'string')
+            };
+            
+            return Object.values(validations).every(v => v === true);
+        }
+
+        function showMessage(message, type) {
+            messageArea.innerHTML = `
+                <div class="message ${type}">
+                    ${message}
+                </div>
+            `;
+            
+            setTimeout(() => {
+                messageArea.innerHTML = '';
+            }, 3000);
+        }
+    </script>
+{% endblock %}
+</body>
+</html>

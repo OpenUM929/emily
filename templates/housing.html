@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <!-- 왼쪽: 메뉴 -->
+    <div class="sidebar">
+        <div class="menu-section">
+            <h4>🛒 상점</h4>
+            <ul class="menu-list">
+                <li><a href="/shop/furniture" class="menu-item">🪑 가구상점</a></li>
+                <li><a href="/shop/accessory" class="menu-item">💎 악세사리상점</a></li>
+            </ul>
+        </div>
+        
+        <div class="menu-section">
+            <h4>🛠️ 배치</h4>
+            <ul class="menu-list">
+                <li><a href="/placement/furniture" class="menu-item active">🪑 가구배치</a></li>
+                <li><a href="/placement/accessory" class="menu-item">✨ 악세사리배치</a></li>
+            </ul>
+        </div>
+    </div>
+    
+    <!-- 오른쪽: 콘텐츠 -->
+    <div class="content-area">
+        <div class="card">
+            <h3>🏠 하우징 메인</h3>
+            
+            <div class="message success" style="margin-top: 20px;">
+                <strong>💡 에밀리의 한마디:</strong> "이 공간을 함께 꾸며볼까요? 당신의 선택이 저에게 큰 기쁨이 될 거예요."
+            </div>
+
+            <div class="status-grid" style="margin-top: 20px;">
+                <div class="status-item">
+                    <div class="status-label">현재 공간</div>
+                    <div class="status-value">{{ current_space.name }}</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">사용 슬롯</div>
+                    <div class="status-value">{{ user.housing.objects|length }}/{{ current_space.capacity.total_slots }}</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">티어 제한</div>
+                    <div class="status-value">
+                        S: {{ current_space.capacity.max_tier_limits.S if current_space.capacity.max_tier_limits.S != "unlimited" else "불가" }} | 
+                        A: {{ current_space.capacity.max_tier_limits.A if current_space.capacity.max_tier_limits.A != "unlimited" else "무제한" }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls" style="margin-top: 30px;">
+                <button class="btn btn-primary" onclick="window.location.href='/shop/furniture'">
+                    🛒 가구 상점
+                </button>
+                <button class="btn btn-secondary" onclick="window.location.href='/placement/furniture'">
+                    🪑 가구 배치
+                </button>
+                <button class="btn btn-danger" onclick="upgradeSpace()">
+                    🏛️ 공간 업그레이드
+                </button>
+            </div>
+
+            <div class="message info" style="margin-top: 20px;">
+                <strong>💡 사용 방법:</strong><br>
+                • <kbd>🛒 가구 상점</kbd> - 가구를 구매하여 인벤토리에 추가<br>
+                • <kbd>🪑 가구 배치</kbd> - 인벤토리에서 선택하여 방에 배치<br>
+                • <kbd>🏛️ 공간 업그레이드</kbd> - 더 큰 공간으로 업그레이드
+            </div>
+        </div>
+
+        <!-- ASCII 그리드 뷰 -->
+        <div class="card" style="margin-top: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3>🏠 {{ current_space.name }}</h3>
+                <div style="text-align: right;">
+                    <div style="font-size: 0.9rem; color: #666;">
+                        현재: {{ user.housing.objects|length }}/{{ current_space.capacity.total_slots }} 슬롯 사용 중
+                    </div>
+                    <div style="font-size: 0.8rem; color: #999;">
+                        {{ current_space.description }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="ascii-grid">
+                <pre id="ascii-grid">{{ ascii_grid|safe }}</pre>
+            </div>
+
+            <div class="controls" style="margin-top: 20px;">
+                <button class="btn btn-danger" onclick="clearAllObjects()">
+                    🗑️ 모두 제거
+                </button>
+                <button class="btn btn-secondary" onclick="saveGame()">
+                    💾 저장하기
+                </button>
+                <button class="btn btn-secondary" onclick="loadGame()">
+                    📖 불러오기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ASCII 그리드 생성 함수
+        function generateAsciiGrid() {
+            const width = {{ current_space.visual_info.grid_size.x }};
+            const height = {{ current_space.visual_info.grid_size.y }};
+            const objects = {{ user.housing.objects|default([])|tojson }};
+            
+            // 그리드 초기화
+            const grid = [];
+            for (let y = 0; y < height; y++) {
+                const row = [];
+                for (let x = 0; x < width; x++) {
+                    row.push('□');
+                }
+                grid.push(row);
+            }
+            
+            // 객체 배치
+            objects.forEach(obj => {
+                const x = obj.position.x;
+                const y = obj.position.y;
+                if (x >= 0 && x < width && y >= 0 && y < height) {
+                    // 티어에 따라 다른 문자 사용
+                    switch(obj.tier) {
+                        case 'S': grid[y][x] = '★'; break;
+                        case 'A': grid[y][x] = '▲'; break;
+                        case 'B': grid[y][x] = '●'; break;
+                        case 'C': grid[y][x] = '■'; break;
+                        default: grid[y][x] = '◇';
+                    }
+                }
+            });
+            
+            // 그리드 문자열 생성
+            let gridString = '┌' + '─'.repeat(width * 2) + '┐\n';
+            grid.forEach(row => {
+                gridString += '│' + row.join(' ') + '│\n';
+            });
+            gridString += '└' + '─'.repeat(width * 2) + '┘';
+            
+            return gridString;
+        }
+
+        // 초기 ASCII 그리드 렌더링
+        document.getElementById('ascii-grid').textContent = generateAsciiGrid();
+
+        function upgradeSpace() {
+            const spaces = {{ housing_metadata.housing_spaces|tojson }};
+            const currentSpaceId = '{{ user.housing.current_space }}';
+            const currentIndex = spaces.findIndex(s => s.space_id === currentSpaceId);
+            
+            if (currentIndex >= spaces.length - 1) {
+                showMessage('이미 최고 등급의 공간입니다.', 'warning');
+                return;
+            }
+            
+            const targetSpace = spaces[currentIndex + 1];
+            const cost = targetSpace.economics.purchase_price;
+            
+            if (confirm(targetSpace.name + '으로 업그레이드하시겠습니까?\n비용: ' + cost.gold + 'G + ' + cost.ether + 'E')) {
+                fetch('/housing/upgrade', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        space_id: targetSpace.space_id
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showMessage(data.message, data.success ? 'success' : 'error');
+                    if (data.success) {
+                        location.reload();
+                    }
+                });
+            }
+        }
+
+        function clearAllObjects() {
+            if (confirm('정말 모든 가구를 제거하시겠습니까?')) {
+                fetch('/housing/clear', { method: 'POST' })
+                    .then(response => response.json())
+                    .then(data => {
+                        showMessage(data.message, data.success ? 'success' : 'error');
+                        if (data.success) {
+                            location.reload();
+                        }
+                    });
+            }
+        }
+
+        function saveGame() {
+            fetch('/housing/save', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    showMessage(data.message, data.success ? 'success' : 'error');
+                });
+        }
+
+        function loadGame() {
+            fetch('/housing/load', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    showMessage(data.message, data.success ? 'success' : 'error');
+                    if (data.success) {
+                        location.reload();
+                    }
+                });
+        }
+
+        function showMessage(message, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+            document.querySelector('.content-area').appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+    </script>
+{% endblock %}

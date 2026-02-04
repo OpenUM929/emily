@@ -1,0 +1,815 @@
+{
+  "objects": [
+    {
+      "object_id": "OBJ_LIB_001",
+      "name": "낡은 마법서 선반",
+      "tier": "A",
+      "metadata": {
+        "style_tag": ["Antique", "Magic", "Wooden"],
+        "spatial_volume": 6,
+        "unique_soul": "과거 대마법사가 남긴 흔적이 서린 유물",
+        "durability": 100,
+        "price": { "gold": 500, "ether": 50 }
+      },
+      "physical_data": {
+        "pivot_pos": { "x": 0, "y": 0, "z": 0 },
+        "rotation": { "x": 0, "y": 90, "z": 0 },
+        "interaction_slots": [
+          {
+            "slot_type": "Read",
+            "entry_point": { "x": 1.2, "y": 0, "z": 0 },
+            "seat_pos": null,
+            "animation_clip": "ANI_READ_STANDING"
+          }
+        ]
+      },
+      "condition": {
+        "affection_min": 30,
+        "quest_id_required": "Q_LIBRARIAN_01"
+      }
+    },
+    {
+      "object_id": "OBJ_BED_001",
+      "name": "부드러운 푹신 침대",
+      "tier": "B",
+      "metadata": {
+        "style_tag": ["Cozy", "Comfort"],
+        "spatial_volume": 8,
+        "unique_soul": "피로를 녹여주는 마법의 휴식 공간",
+        "durability": 80,
+        "price": { "gold": 300, "ether": 0 }
+      },
+      "physical_data": {
+        "pivot_pos": { "x": 0, "y": 0, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "interaction_slots": [
+          {
+            "slot_type": "Sleep",
+            "entry_point": { "x": 0, "y": 0, "z": 1.5 },
+            "seat_pos": { "x": 0, "y": 0.5, "z": 0 },
+            "animation_clip": "ANI_SLEEP_BED"
+          }
+        ]
+      },
+      "condition": {
+        "affection_min": 10,
+        "quest_id_required": null
+      }
+    },
+    {
+      "object_id": "OBJ_TABLE_001",
+      "name": "나무 식탁",
+      "tier": "C",
+      "metadata": {
+        "style_tag": ["Simple", "Wooden"],
+        "spatial_volume": 4,
+        "unique_soul": "일상의 소박함을 담은 기본 가구",
+        "durability": 60,
+        "price": { "gold": 100, "ether": 0 }
+      },
+      "physical_data": {
+        "pivot_pos": { "x": 0, "y": 0, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "interaction_slots": [
+          {
+            "slot_type": "Sit",
+            "entry_point": { "x": 0.5, "y": 0, "z": 0 },
+            "seat_pos": { "x": 0, "y": 0.5, "z": 0 },
+            "animation_clip": "ANI_SIT_CHAIR"
+          }
+        ]
+      },
+      "condition": {
+        "affection_min": 0,
+        "quest_id_required": null
+      }
+    },
+    {
+      "object_id": "OBJ_S_001",
+      "name": "전설의 마법 구슬",
+      "tier": "S",
+      "metadata": {
+        "style_tag": ["Mystic", "Legendary", "Crystal"],
+        "spatial_volume": 2,
+        "unique_soul": "시간과 공간을 초월한 고대 마법의 결정체",
+        "durability": 200,
+        "price": { "gold": 2000, "ether": 500 },
+        "housing_info": {
+          "is_housing_object": true,
+          "placement_rules": {
+            "allowed_spaces": ["house_rank_03"],
+            "placement_constraints": ["floor_only", "no_overlap"]
+          },
+          "tier_limits": {
+            "F": 2,
+            "D": 1,
+            "C": 3,
+            "B": 2,
+            "A": 1,
+            "S": 1
+          }
+        }
+      },
+      "physical_data": {
+        "pivot_pos": { "x": 0, "y": 0, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "interaction_slots": []
+      },
+      "condition": {
+        "affection_min": 0,
+        "quest_id_required": null
+      }
+    }
+  ],
+  "categories": {
+    "furniture": {
+      "name": "가구",
+      "description": "기본 생활 및 공간 구성",
+      "objects": [
+        {
+          "object_id": "furniture_S_001",
+          "name": "왕실 침대",
+          "tier": "S",
+          "metadata": {
+            "spatial_volume": 4,
+            "price": {
+              "gold": 5000,
+              "ether": 500
+            },
+            "description": "왕실에서 사용하던 침대",
+            "category": "furniture",
+            "tier": "S"
+          }
+        },
+        {
+          "object_id": "furniture_A_001",
+          "name": "고급 침대",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 4,
+            "price": {
+              "gold": 3000,
+              "ether": 300
+            },
+            "description": "고급 소재로 만든 침대",
+            "category": "furniture",
+            "tier": "A"
+          }
+        },
+        {
+          "object_id": "furniture_B_001",
+          "name": "기본 침대",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 4,
+            "price": {
+              "gold": 1500,
+              "ether": 150
+            },
+            "description": "기본적인 침대",
+            "category": "furniture",
+            "tier": "B"
+          }
+        },
+        {
+          "object_id": "furniture_C_001",
+          "name": "간이 침대",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 4,
+            "price": {
+              "gold": 800,
+              "ether": 80
+            },
+            "description": "간단한 침대",
+            "category": "furniture",
+            "tier": "C"
+          }
+        },
+        {
+          "object_id": "furniture_D_001",
+          "name": "천장 텐트",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 4,
+            "price": {
+              "gold": 300,
+              "ether": 30
+            },
+            "description": "천장에 매달 수 있는 텐트",
+            "category": "furniture",
+            "tier": "D"
+          }
+        },
+        {
+          "object_id": "furniture_F_001",
+          "name": "바닥 매트",
+          "tier": "F",
+          "metadata": {
+            "spatial_volume": 4,
+            "price": {
+              "gold": 100,
+              "ether": 10
+            },
+            "description": "바닥에 깔 수 있는 매트",
+            "category": "furniture",
+            "tier": "F"
+          }
+        },
+        {
+          "object_id": "furniture_S_002",
+          "name": "왕실 테이블",
+          "tier": "S",
+          "metadata": {
+            "spatial_volume": 2,
+            "price": {
+              "gold": 2500,
+              "ether": 250
+            },
+            "description": "왕실에서 사용하던 테이블",
+            "category": "furniture",
+            "tier": "S"
+          }
+        },
+        {
+          "object_id": "furniture_A_002",
+          "name": "고급 테이블",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 2,
+            "price": {
+              "gold": 1500,
+              "ether": 150
+            },
+            "description": "고급 소재로 만든 테이블",
+            "category": "furniture",
+            "tier": "A"
+          }
+        },
+        {
+          "object_id": "furniture_B_002",
+          "name": "기본 테이블",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 2,
+            "price": {
+              "gold": 800,
+              "ether": 80
+            },
+            "description": "기본적인 테이블",
+            "category": "furniture",
+            "tier": "B"
+          }
+        },
+        {
+          "object_id": "furniture_C_002",
+          "name": "간이 테이블",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 2,
+            "price": {
+              "gold": 400,
+              "ether": 40
+            },
+            "description": "간단한 테이블",
+            "category": "furniture",
+            "tier": "C"
+          }
+        },
+        {
+          "object_id": "furniture_D_002",
+          "name": "천장 테이블",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 2,
+            "price": {
+              "gold": 150,
+              "ether": 15
+            },
+            "description": "천장에 매달 수 있는 테이블",
+            "category": "furniture",
+            "tier": "D"
+          }
+        },
+        {
+          "object_id": "furniture_F_002",
+          "name": "바닥 테이블",
+          "tier": "F",
+          "metadata": {
+            "spatial_volume": 2,
+            "price": {
+              "gold": 50,
+              "ether": 5
+            },
+            "description": "바닥에 놓을 수 있는 테이블",
+            "category": "furniture",
+            "tier": "F"
+          }
+        },
+        {
+          "object_id": "furniture_S_003",
+          "name": "왕실 의자",
+          "tier": "S",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 1000,
+              "ether": 100
+            },
+            "description": "왕실에서 사용하던 의자",
+            "category": "furniture",
+            "tier": "S"
+          }
+        },
+        {
+          "object_id": "furniture_A_003",
+          "name": "고급 의자",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 600,
+              "ether": 60
+            },
+            "description": "고급 소재로 만든 의자",
+            "category": "furniture",
+            "tier": "A"
+          }
+        },
+        {
+          "object_id": "furniture_B_003",
+          "name": "기본 의자",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 300,
+              "ether": 30
+            },
+            "description": "기본적인 의자",
+            "category": "furniture",
+            "tier": "B"
+          }
+        },
+        {
+          "object_id": "furniture_C_003",
+          "name": "간이 의자",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 150,
+              "ether": 15
+            },
+            "description": "간단한 의자",
+            "category": "furniture",
+            "tier": "C"
+          }
+        },
+        {
+          "object_id": "furniture_D_003",
+          "name": "천장 의자",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 80,
+              "ether": 8
+            },
+            "description": "천장에 매달 수 있는 의자",
+            "category": "furniture",
+            "tier": "D"
+          }
+        },
+        {
+          "object_id": "furniture_F_003",
+          "name": "바닥 의자",
+          "tier": "F",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 30,
+              "ether": 3
+            },
+            "description": "바닥에 놓을 수 있는 의자",
+            "category": "furniture",
+            "tier": "F"
+          }
+        }
+      ]
+    },
+    "accessory": {
+      "name": "악세사리",
+      "description": "장식 및 분위기 조성",
+      "objects": [
+        {
+          "object_id": "accessory_A_001",
+          "name": "고급 액자",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 1000,
+              "ether": 100
+            },
+            "description": "고급 소재로 만든 액자",
+            "category": "accessory",
+            "tier": "A"
+          }
+        },
+        {
+          "object_id": "accessory_B_001",
+          "name": "기본 액자",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 500,
+              "ether": 50
+            },
+            "description": "기본적인 액자",
+            "category": "accessory",
+            "tier": "B"
+          }
+        },
+        {
+          "object_id": "accessory_C_001",
+          "name": "간단 액자",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 200,
+              "ether": 20
+            },
+            "description": "간단한 액자",
+            "category": "accessory",
+            "tier": "C"
+          }
+        },
+        {
+          "object_id": "accessory_D_001",
+          "name": "천장 액자",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 100,
+              "ether": 10
+            },
+            "description": "천장에 매달 수 있는 액자",
+            "category": "accessory",
+            "tier": "D"
+          }
+        },
+        {
+          "object_id": "accessory_F_001",
+          "name": "바닥 액자",
+          "tier": "F",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 50,
+              "ether": 5
+            },
+            "description": "바닥에 놓을 수 있는 액자",
+            "category": "accessory",
+            "tier": "F"
+          }
+        }
+      ]
+    },
+    "appliance": {
+      "name": "가전제품",
+      "description": "전자기기 및 편의 제공",
+      "objects": [
+        {
+          "object_id": "appliance_S_001",
+          "name": "스마트 TV",
+          "tier": "S",
+          "metadata": {
+            "spatial_volume": 3,
+            "price": {
+              "gold": 3000,
+              "ether": 300
+            },
+            "description": "최신 스마트 TV",
+            "category": "appliance",
+            "tier": "S"
+          }
+        },
+        {
+          "object_id": "appliance_A_001",
+          "name": "LED TV",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 3,
+            "price": {
+              "gold": 2000,
+              "ether": 200
+            },
+            "description": "고화질 LED TV",
+            "category": "appliance",
+            "tier": "A"
+          }
+        },
+        {
+          "object_id": "appliance_B_001",
+          "name": "일반 TV",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 3,
+            "price": {
+              "gold": 1000,
+              "ether": 100
+            },
+            "description": "기본적인 TV",
+            "category": "appliance",
+            "tier": "B"
+          }
+        },
+        {
+          "object_id": "appliance_C_001",
+          "name": "소형 TV",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 2,
+            "price": {
+              "gold": 500,
+              "ether": 50
+            },
+            "description": "소형 TV",
+            "category": "appliance",
+            "tier": "C"
+          }
+        },
+        {
+          "object_id": "appliance_D_001",
+          "name": "휴대 TV",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 200,
+              "ether": 20
+            },
+            "description": "휴대용 TV",
+            "category": "appliance",
+            "tier": "D"
+          }
+        }
+      ]
+    },
+    "lighting": {
+      "name": "조명",
+      "description": "조명 및 야간 활동 지원",
+      "objects": [
+        {
+          "object_id": "lighting_S_001",
+          "name": "크리스탈 샹들리에",
+          "tier": "S",
+          "metadata": {
+            "spatial_volume": 2,
+            "price": {
+              "gold": 2000,
+              "ether": 200
+            },
+            "description": "고급 크리스탈 샹들리에",
+            "category": "lighting",
+            "tier": "S"
+          }
+        },
+        {
+          "object_id": "lighting_A_001",
+          "name": "LED 샹들리에",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 2,
+            "price": {
+              "gold": 1500,
+              "ether": 150
+            },
+            "description": "LED 샹들리에",
+            "category": "lighting",
+            "tier": "A"
+          }
+        },
+        {
+          "object_id": "lighting_B_001",
+          "name": "천장등",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 800,
+              "ether": 80
+            },
+            "description": "기본 천장등",
+            "category": "lighting",
+            "tier": "B"
+          }
+        },
+        {
+          "object_id": "lighting_C_001",
+          "name": "스탠드",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 400,
+              "ether": 40
+            },
+            "description": "책상 스탠드",
+            "category": "lighting",
+            "tier": "C"
+          }
+        },
+        {
+          "object_id": "lighting_D_001",
+          "name": "촛대",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 100,
+              "ether": 10
+            },
+            "description": "전통 촛대",
+            "category": "lighting",
+            "tier": "D"
+          }
+        }
+      ]
+    },
+    "kitchenware": {
+      "name": "주방용품",
+      "description": "요리 및 식사 관련",
+      "objects": [
+        {
+          "object_id": "kitchenware_S_001",
+          "name": "스마트 냉장고",
+          "tier": "S",
+          "metadata": {
+            "spatial_volume": 4,
+            "price": {
+              "gold": 4000,
+              "ether": 400
+            },
+            "description": "최신 스마트 냉장고",
+            "category": "kitchenware",
+            "tier": "S"
+          }
+        },
+        {
+          "object_id": "kitchenware_A_001",
+          "name": "대형 냉장고",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 4,
+            "price": {
+              "gold": 3000,
+              "ether": 300
+            },
+            "description": "대형 냉장고",
+            "category": "kitchenware",
+            "tier": "A"
+          }
+        },
+        {
+          "object_id": "kitchenware_B_001",
+          "name": "일반 냉장고",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 3,
+            "price": {
+              "gold": 2000,
+              "ether": 200
+            },
+            "description": "기본 냉장고",
+            "category": "kitchenware",
+            "tier": "B"
+          }
+        },
+        {
+          "object_id": "kitchenware_C_001",
+          "name": "소형 냉장고",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 2,
+            "price": {
+              "gold": 1000,
+              "ether": 100
+            },
+            "description": "소형 냉장고",
+            "category": "kitchenware",
+            "tier": "C"
+          }
+        },
+        {
+          "object_id": "kitchenware_D_001",
+          "name": "미니 냉장고",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 500,
+              "ether": 50
+            },
+            "description": "미니 냉장고",
+            "category": "kitchenware",
+            "tier": "D"
+          }
+        }
+      ]
+    },
+    "sanitation": {
+      "name": "위생용품",
+      "description": "청결 및 위생 관리",
+      "objects": [
+        {
+          "object_id": "sanitation_S_001",
+          "name": "스마트 화장실",
+          "tier": "S",
+          "metadata": {
+            "spatial_volume": 3,
+            "price": {
+              "gold": 3000,
+              "ether": 300
+            },
+            "description": "최신 스마트 화장실",
+            "category": "sanitation",
+            "tier": "S"
+          }
+        },
+        {
+          "object_id": "sanitation_A_001",
+          "name": "고급 화장실",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 3,
+            "price": {
+              "gold": 2000,
+              "ether": 200
+            },
+            "description": "고급 화장실",
+            "category": "sanitation",
+            "tier": "A"
+          }
+        },
+        {
+          "object_id": "sanitation_B_001",
+          "name": "일반 화장실",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 2,
+            "price": {
+              "gold": 1000,
+              "ether": 100
+            },
+            "description": "기본 화장실",
+            "category": "sanitation",
+            "tier": "B"
+          }
+        },
+        {
+          "object_id": "sanitation_C_001",
+          "name": "휴대 화장실",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 2,
+            "price": {
+              "gold": 500,
+              "ether": 50
+            },
+            "description": "휴대용 화장실",
+            "category": "sanitation",
+            "tier": "C"
+          }
+        },
+        {
+          "object_id": "sanitation_D_001",
+          "name": "간이 화장실",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 200,
+              "ether": 20
+            },
+            "description": "간단한 화장실",
+            "category": "sanitation",
+            "tier": "D"
+          }
+        }
+      ]
+    }
+  },
+    "next_numbers": {
+    "furniture": 19,
+    "accessory": 6,
+    "appliance": 6,
+    "lighting": 6,
+    "kitchenware": 6,
+    "sanitation": 6
+  }
+}

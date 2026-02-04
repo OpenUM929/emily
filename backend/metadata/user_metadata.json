@@ -1,0 +1,58 @@
+{
+  "user_metadata": {
+    "user": {
+      "user_id": "USER_001",
+      "name": "플레이어",
+      "level": 1,
+      "experience": 0,
+      "next_level_exp": 100,
+      "energy": {
+        "current": 100,
+        "max": 100,
+        "regen_rate": 5,
+        "regen_interval": 60
+      },
+      "resources": {
+        "gold": 1000,
+        "ether": 50,
+        "crystal": 0
+      },
+      "housing": {
+        "current_space": "house_rank_01",
+        "owned_spaces": ["house_rank_01"],
+        "unlocked_spaces": ["house_rank_01", "house_rank_02"],
+        "upgrade_cost": {
+          "house_rank_02": { "gold": 50000, "ether": 200 },
+          "house_rank_03": { "gold": 500000, "ether": 2000 }
+        }
+      },
+      "inventory": {
+        "objects": [],
+        "max_capacity": 50,
+        "current_capacity": 0
+      },
+      "stats": {
+        "strength": 10,
+        "intelligence": 10,
+        "charisma": 10,
+        "luck": 10
+      },
+      "achievements": {
+        "total_purchases": 0,
+        "total_upgrades": 0,
+        "days_played": 1,
+        "max_streak": 1
+      },
+      "preferences": {
+        "theme": "light",
+        "sound_enabled": true,
+        "notifications_enabled": true
+      },
+      "affection": {
+        "current": 50,
+        "max": 100,
+        "min": 0
+      }
+    }
+  }
+}

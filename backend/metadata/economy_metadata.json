@@ -1,0 +1,60 @@
+{
+  "currencies": {
+    "gold": {
+      "name": "골드",
+      "description": "일반 화폐. 일상 소비재 구매 및 하우징 기본 비용에 사용",
+      "sources": [
+        "퀘스트 보상",
+        "일반 상점 판매",
+        "일상 활동 보상"
+      ],
+      "uses": [
+        "일반 가구 구매",
+        "하우징 기본 유지비",
+        "일상 소비재 구매"
+      ]
+    },
+    "ether": {
+      "name": "에테르",
+      "description": "특수 화폐. 고급 오브젝트와 스탯 강화에 사용",
+      "sources": [
+        "특수 퀘스트 보상",
+        "희귀 아이템 판매",
+        "에밀리와의 특별 상호작용"
+      ],
+      "uses": [
+        "S/A급 특수 오브젝트 구매",
+        "스탯 강화(명상)",
+        "하우징 고급 유지비"
+      ]
+    }
+  },
+  "pricing_system": {
+    "tier_pricing": {
+      "S": { "gold": 2000, "ether": 500 },
+      "A": { "gold": 500, "ether": 50 },
+      "B": { "gold": 300, "ether": 0 },
+      "C": { "gold": 100, "ether": 0 }
+    },
+    "maintenance_tiers": {
+      "house_rank_01": { "gold": 100, "ether": 0 },
+      "house_rank_02": { "gold": 500, "ether": 200 },
+      "house_rank_03": { "gold": 2500, "ether": 2000 }
+    }
+  },
+  "economy_rules": {
+    "supply_demand": {
+      "description": "희귀 아이템은 가격 변동 가능",
+      "formula": "base_price * (1 + rarity_multiplier * market_demand)"
+    },
+    "inflation_control": {
+      "description": "장기 플레이 시 인플레이션 방지 메커니즘",
+      "mechanism": "특정 주기마다 에테르 공급량 조절"
+    },
+    "wealth_caps": {
+      "gold_max": 999999,
+      "ether_max": 99999
+    }
+  },
+  "transaction_log": []
+}

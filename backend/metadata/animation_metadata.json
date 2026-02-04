@@ -1,0 +1,100 @@
+{
+  "animations": {
+    "ANI_READ_STANDING": {
+      "name": "서서 책 읽기",
+      "duration": 3.0,
+      "loop": false,
+      "emotions": ["Calm", "Focused"],
+      "interaction_type": "Read",
+      "required_objects": ["OBJ_LIB_001"]
+    },
+    "ANI_SLEEP_BED": {
+      "name": "침대에서 잠들기",
+      "duration": 8.0,
+      "loop": true,
+      "emotions": ["Sleepy", "Relaxed"],
+      "interaction_type": "Sleep",
+      "required_objects": ["OBJ_BED_001"]
+    },
+    "ANI_SIT_CHAIR": {
+      "name": "의자에 앉아 있음",
+      "duration": 2.0,
+      "loop": true,
+      "emotions": ["Neutral", "Calm"],
+      "interaction_type": "Sit",
+      "required_objects": ["OBJ_TABLE_001"]
+    },
+    "ANI_MEDITATE_CRYSTAL": {
+      "name": "마법 구슬 명상",
+      "duration": 5.0,
+      "loop": false,
+      "emotions": ["Focused", "Mystic"],
+      "interaction_type": "Meditate",
+      "required_objects": ["OBJ_S_001"]
+    },
+    "ANI_WALK_IDLE": {
+      "name": "보통 걷기",
+      "duration": 1.5,
+      "loop": true,
+      "emotions": ["Neutral"],
+      "interaction_type": "Move",
+      "required_objects": []
+    },
+    "ANI_RUN_HAPPY": {
+      "name": "기쁘게 뛰기",
+      "duration": 1.0,
+      "loop": true,
+      "emotions": ["Happy", "Excited"],
+      "interaction_type": "Move",
+      "required_objects": []
+    },
+    "ANI_IDLE_THINKING": {
+      "name": "생각에 잠김",
+      "duration": 4.0,
+      "loop": true,
+      "emotions": ["Thoughtful", "Calm"],
+      "interaction_type": "Idle",
+      "required_objects": []
+    },
+    "ANI_IDLE_SLEEPY": {
+      "name": "졸려함",
+      "duration": 3.0,
+      "loop": true,
+      "emotions": ["Sleepy", "Tired"],
+      "interaction_type": "Idle",
+      "required_objects": []
+    }
+  },
+  "emotions": {
+    "Happy": { "intensity_range": [6, 10], "color_code": "#FFD700" },
+    "Sad": { "intensity_range": [1, 4], "color_code": "#4169E1" },
+    "Angry": { "intensity_range": [7, 10], "color_code": "#FF4500" },
+    "Calm": { "intensity_range": [5, 8], "color_code": "#32CD32" },
+    "Excited": { "intensity_range": [8, 10], "color_code": "#FF69B4" },
+    "Sleepy": { "intensity_range": [1, 3], "color_code": "#708090" },
+    "Focused": { "intensity_range": [7, 10], "color_code": "#00CED1" },
+    "Mystic": { "intensity_range": [6, 9], "color_code": "#9370DB" },
+    "Thoughtful": { "intensity_range": [5, 8], "color_code": "#8B4513" },
+    "Tired": { "intensity_range": [1, 4], "color_code": "#2F4F4F" }
+  },
+  "animation_rules": {
+    "emotion_priority": [
+      "Mystic",
+      "Focused",
+      "Excited",
+      "Happy",
+      "Calm",
+      "Thoughtful",
+      "Sleepy",
+      "Tired",
+      "Sad",
+      "Angry"
+    ],
+    "duration_modifiers": {
+      "low_energy": 1.5,
+      "high_energy": 0.8,
+      "low_affection": 1.2,
+      "high_affection": 0.9
+    }
+  }
+}

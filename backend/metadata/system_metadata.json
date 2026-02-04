@@ -1,0 +1,84 @@
+{
+  "engine_commands": {
+    "MOVE_TO": {
+      "description": "에밀리를 지정된 위치로 이동",
+      "parameters": {
+        "object_id": "string (목표 오브젝트 ID)",
+        "entry_point": {
+          "x": "number",
+          "y": "number", 
+          "z": "number"
+        }
+      },
+      "execution_time": "0.5-2.0 seconds",
+      "animation_required": true
+    },
+    "ROTATE_TO": {
+      "description": "에밀리를 지정된 방향으로 회전",
+      "parameters": {
+        "target_vector": {
+          "x": "number",
+          "y": "number",
+          "z": "number"
+        }
+      },
+      "execution_time": "0.2-0.5 seconds",
+      "animation_required": false
+    },
+    "PLAY_ANIM": {
+      "description": "에밀리에게 지정된 애니메이션 실행",
+      "parameters": {
+        "animation_clip": "string (애니메이션 ID)",
+        "duration": "number (초 단위)",
+        "loop": "boolean"
+      },
+      "execution_time": "duration seconds",
+      "animation_required": true
+    },
+    "EMOTION_FX": {
+      "description": "에밀리에게 감정 효과 적용",
+      "parameters": {
+        "emotion_id": "string (감정 타입)",
+        "intensity": "number (1-10)",
+        "duration": "number (초 단위)"
+      },
+      "execution_time": "0.1-0.3 seconds",
+      "animation_required": false
+    }
+  },
+  "command_chain_rules": {
+    "execution_order": [
+      "ROTATE_TO",
+      "MOVE_TO", 
+      "EMOTION_FX",
+      "PLAY_ANIM"
+    ],
+    "parallel_execution": {
+      "EMOTION_FX": true,
+      "PLAY_ANIM": false
+    },
+    "error_handling": {
+      "invalid_object_id": "Skip command and log error",
+      "invalid_position": "Use nearest valid position",
+      "animation_not_found": "Use default idle animation"
+    }
+  },
+  "system_performance": {
+    "max_concurrent_objects": 50,
+    "max_memory_usage_mb": 1024,
+    "target_fps": 60,
+    "render_distance": 50
+  },
+  "ai_integration": {
+    "llm_model": "Google Gemini 2.5 Flash",
+    "response_time_ms": 2000,
+    "context_window_tokens": 1000000,
+    "memory_compression_threshold": 110
+  },
+  "data_persistence": {
+    "save_format": "JSON",
+    "save_interval_seconds": 300,
+    "backup_count": 5,
+    "cloud_sync": false
+  }
+}

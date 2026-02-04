@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>에밀리 하우징 시스템</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="/" class="nav-link active">🏠 메인</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/housing" class="nav-link">🏠 하우징</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/schedule" class="nav-link">📅 스케줄</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/inventory" class="nav-link">🎒 인벤토리</a>
+                </li>
+            </ul>
+<div class="status-bar">
+                <div class="status-item">
+                    <span class="status-icon">⚡</span>
+                    <span class="status-label">에너지</span>
+                    <span class="status-value" id="energy-value">{{ emily.energy }}%</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-icon">❤️</span>
+                    <span class="status-label">호감도</span>
+                    <span class="status-value" id="affection-value">{{ emily.affection }}%</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-icon">💰</span>
+                    <span class="status-label">골드</span>
+                    <span class="status-value" id="gold-value">{{ session.user.resources.gold }}G</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-icon">💎</span>
+                    <span class="status-label">에테르</span>
+                    <span class="status-value" id="ether-value">{{ session.user.resources.ether }}E</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-content">
+            <div class="grid">
+                <div class="card">
+                    <h3>📊 에밀리 상태</h3>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <div class="status-label">다음 일정</div>
+                            <div class="status-value">청소 (15분 후)</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">에너지</div>
+                            <div class="status-value">{{ emily.energy }}%</div>
+                        </div>
+                    </div>
+
+                    <div class="message success" style="margin-top: 20px;">
+                        <strong>💡 오늘의 선택:</strong> 에밀리와 함께 방을 꾸미는 시간을 가질까요?
+                    </div>
+
+                    <div class="controls" style="margin-top: 30px;">
+                        <button class="btn btn-primary" onclick="window.location.href='/housing'">
+                            🏠 하우징 시작
+                        </button>
+                        <button class="btn btn-secondary" onclick="window.location.href='/inventory'">
+                            🎒 인벤토리
+                        </button>
+                        <button class="btn btn-secondary" onclick="startSchedule()">
+                            📅 스케줄 진행
+                        </button>
+                        <button class="btn btn-danger" onclick="restEmily()">
+                            😴 에밀리 휴식
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📊 에밀리 상세 정보</h3>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <div class="status-label">성격</div>
+                            <div class="status-value">{{ emily.mbti }}</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">레벨</div>
+                            <div class="status-value">{{ emily.level }}</div>
+                        </div>
+                    </div>
+
+                    <div class="message" style="margin-top: 20px; background: #e3f2fd; color: #1565c0; border-color: #90caf9;">
+                        <strong>📋 선택 옵션:</strong>
+                        <br>• <kbd>하우징</kbd> - 방 꾸미기와 가구 배치
+                        <br>• <kbd>스케줄</kbd> - 일정에 따라 청소, 요리, 훈련 진행
+                        <br>• <kbd>휴식</kbd> - 에밀리의 에너지 회복
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(messageDiv, container.firstChild);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        function startSchedule() {
+            fetch('/schedule/start', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    showMessage(data.message, data.success ? 'success' : 'error');
+                    if (data.success) {
+                        setTimeout(() => location.reload(), 1500);
+                    }
+                });
+        }
+
+        function restEmily() {
+            fetch('/emily/rest', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    showMessage(data.message, data.success ? 'success' : 'error');
+                    if (data.success) {
+                        setTimeout(() => location.reload(), 1500);
+                    }
+                });
+        }
+    </script>
+</body>
+</html>
+
+<script>
+    function startSchedule() {
+        fetch('/schedule/start', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                showMessage(data.message, data.success ? 'success' : 'error');
+                if (data.success) {
+                    setTimeout(() => location.reload(), 1500);
+                }
+            });
+    }
+
+    function restEmily() {
+        fetch('/emily/rest', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                showMessage(data.message, data.success ? 'success' : 'error');
+                if (data.success) {
+                    setTimeout(() => location.reload(), 1500);
+                }
+            });
+    }
+</script>

@@ -1,0 +1,16 @@
+{
+  "user_actions": {
+    "action_log": [],
+    "relationship_metrics": {
+      "trust_level": 50,
+      "understanding_score": 50,
+      "compatibility_index": 50,
+      "last_interaction": null
+    },
+    "behavior_patterns": {
+      "preferred_actions": [],
+      "interaction_frequency": "low",
+      "care_style": "neutral"
+    }
+  }
+}

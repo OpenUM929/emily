@@ -1,0 +1,126 @@
+{
+  "effects": {
+    "room_cleanliness": {
+      "korean_name": "방 청결도",
+      "description": "방의 청결 상태를 나타냅니다",
+      "type": "environmental",
+      "max_value": 100,
+      "applies_to": "room",
+      "stat_mapping": null
+    },
+    "affection": {
+      "korean_name": "호감도",
+      "description": "에밀리의 호감도를 나타냅니다",
+      "type": "relationship",
+      "max_value": 100,
+      "applies_to": "emily",
+      "stat_mapping": "affection"
+    },
+    "trust_level": {
+      "korean_name": "신뢰도",
+      "description": "플레이어에 대한 신뢰 수준",
+      "type": "relationship",
+      "max_value": 100,
+      "applies_to": "user",
+      "stat_mapping": "actions.relationship_metrics.trust_level"
+    },
+    "understanding_score": {
+      "korean_name": "이해 점수",
+      "description": "서로를 이해하는 정도",
+      "type": "relationship",
+      "max_value": 100,
+      "applies_to": "user",
+      "stat_mapping": "actions.relationship_metrics.understanding_score"
+    },
+    "compatibility_index": {
+      "korean_name": "호환 지수",
+      "description": "성격 호환 정도",
+      "type": "relationship",
+      "max_value": 100,
+      "applies_to": "user",
+      "stat_mapping": "actions.relationship_metrics.compatibility_index"
+    },
+    "cooking_skill": {
+      "korean_name": "요리 실력",
+      "description": "요리 능력 수준",
+      "type": "skill",
+      "max_value": 100,
+      "applies_to": "emily",
+      "stat_mapping": null
+    },
+    "energy_recovery": {
+      "korean_name": "체력 회복",
+      "description": "체력을 회복시킵니다",
+      "type": "recovery",
+      "max_value": null,
+      "applies_to": "emily",
+      "stat_mapping": "energy"
+    },
+    "knowledge": {
+      "korean_name": "지식",
+      "description": "학문적 지식 수준",
+      "type": "stat",
+      "max_value": 100,
+      "applies_to": "emily",
+      "stat_mapping": "knowledge"
+    },
+    "wisdom": {
+      "korean_name": "현명함",
+      "description": "현명함과 판단력",
+      "type": "stat",
+      "max_value": 100,
+      "applies_to": "emily",
+      "stat_mapping": "wisdom"
+    },
+    "strength": {
+      "korean_name": "힘",
+      "description": "신체적 힘",
+      "type": "stat",
+      "max_value": 100,
+      "applies_to": "emily",
+      "stat_mapping": "strength"
+    },
+    "fatigue": {
+      "korean_name": "피로",
+      "description": "피로도 증가",
+      "type": "negative",
+      "max_value": null,
+      "applies_to": "emily",
+      "stat_mapping": "energy"
+    },
+    "fatigue_reduction": {
+      "korean_name": "피로 감소",
+      "description": "피로도 감소",
+      "type": "recovery",
+      "max_value": null,
+      "applies_to": "emily",
+      "stat_mapping": "energy"
+    },
+    "ether_sensitivity": {
+      "korean_name": "마력 감응",
+      "description": "마력 감응 능력",
+      "type": "stat",
+      "max_value": 100,
+      "applies_to": "emily",
+      "stat_mapping": "ether_sensitivity"
+    },
+    "self_control": {
+      "korean_name": "자기 통제력",
+      "description": "명령 수행 의지 및 자기 통제력",
+      "type": "stat",
+      "max_value": 100,
+      "applies_to": "emily",
+      "stat_mapping": "self_control"
+    },
+    "sensitivity": {
+      "korean_name": "감성 수치",
+      "description": "감성 수치 (형용사 밀도 조절)",
+      "type": "stat",
+      "max_value": 1.0,
+      "applies_to": "emily",
+      "stat_mapping": "sensitivity"
+    }
+  },
+  "version": "v1.0",
+  "last_updated": "2026-02-02T14:45:00"
+}

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 뱃지 - Emily</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .badges-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .badges-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .badges-header h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .badges-stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #007bff;
+            display: block;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .badge-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .badge-card.earned {
+            border-color: #28a745;
+            background: linear-gradient(135deg, #f8fff9 0%, #ffffff 100%);
+        }
+
+        .badge-card.in-progress {
+            border-color: #ffc107;
+            background: linear-gradient(135deg, #fffdf8 0%, #ffffff 100%);
+        }
+
+        .badge-card.unknown {
+            border-color: #6c757d;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+        }
+
+        .badge-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+            text-align: center;
+        }
+
+        .badge-info {
+            text-align: center;
+        }
+
+        .badge-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .badge-desc {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .badge-progress-bar {
+            margin-top: 15px;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .badge-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #007bff, #28a745);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .badge-card.earned .badge-progress-fill {
+            background: linear-gradient(90deg, #28a745, #20c997);
+        }
+
+        .badge-card.in-progress .badge-progress-fill {
+            background: linear-gradient(90deg, #ffc107, #fd7e14);
+        }
+
+        .badge-status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.1);
+            color: #666;
+        }
+
+        .badge-card.earned .badge-status {
+            background: rgba(40, 167, 69, 0.2);
+            color: #155724;
+        }
+
+        .badge-card.in-progress .badge-status {
+            background: rgba(255, 193, 7, 0.2);
+            color: #856404;
+        }
+
+        .badge-details {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #888;
+            text-align: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .refresh-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            background: #0056b3;
+        }
+
+        .notifications {
+            margin-bottom: 20px;
+        }
+
+        .notification {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notification.badge-earned {
+            background: #fff3cd;
+            border-color: #ffeaa7;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏆 내 뱃지</h1>
+            <p>당신의 노력과 성장을 기록합니다</p>
+        </header>
+
+        <nav>
+            <a href="{{ url_for('index') }}">🏠 메인으로</a>
+            <a href="{{ url_for('housing') }}">🏠 하우징</a>
+            <a href="{{ url_for('inventory') }}">📦 인벤토리</a>
+        </nav>
+
+        <div class="notifications">
+            {% for notification in user.notifications %}
+            {% if notification.type == 'badge_earned' %}
+            <div class="notification badge-earned">
+                <span>{{ notification.badge.icon }}</span>
+                <strong>{{ notification.badge.name }}</strong> 뱃지를 획득했습니다!
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="badges-container">
+            <div class="badges-header">
+                <h1>🏆 내 뱃지</h1>
+                <p>당신의 노력과 성장을 기록합니다</p>
+            </div>
+
+            <div class="badges-stats">
+                <div class="stat-item">
+                    <span class="stat-number">{{ user.badges.total_badges }}</span>
+                    <span class="stat-label">총 뱃지</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ user.badges.earned_badges|length }}</span>
+                    <span class="stat-label">획득한 뱃지</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ user.actions.action_log|length }}</span>
+                    <span class="stat-label">총 행동</span>
+                </div>
+            </div>
+
+            <div class="badges-grid" id="badgesGrid">
+                <!-- 뱃지 카드들이 여기에 동적으로 삽입됩니다 -->
+            </div>
+
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <h3>아직 획득한 뱃지가 없습니다</h3>
+                <p>에밀리와 다양한 상호작용을 통해 뱃지를 획득해보세요!</p>
+            </div>
+
+            <button class="refresh-btn" onclick="loadBadges()">🔄 뱃지 새로고침</button>
+        </div>
+    </div>
+
+    <script>
+        // 뱃지 데이터를 서버에서 로드
+        async function loadBadges() {
+            try {
+                const response = await fetch('/api/badges');
+                const data = await response.json();
+                
+                displayBadges(data);
+            } catch (error) {
+                console.error('뱃지 로드 실패:', error);
+            }
+        }
+
+        function displayBadges(data) {
+            const grid = document.getElementById('badgesGrid');
+            const emptyState = document.getElementById('emptyState');
+            grid.innerHTML = '';
+
+            if (data.badge_definitions.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+
+            data.badge_definitions.forEach(badge_def => {
+                const badgeCard = createBadgeCard(badge_def, data.badge_progress[badge_def.badge_id]);
+                grid.appendChild(badgeCard);
+            });
+        }
+
+        function createBadgeCard(badge_def, progress) {
+            const card = document.createElement('div');
+            card.className = `badge-card ${progress.status || 'unknown'}`;
+            
+            const statusText = getStatusText(progress.status);
+            
+            card.innerHTML = `
+                <div class="badge-status">${statusText}</div>
+                <div class="badge-icon">${badge_def.icon}</div>
+                <div class="badge-info">
+                    <div class="badge-name">${badge_def.name}</div>
+                    <div class="badge-desc">${badge_def.description}</div>
+                </div>
+                <div class="badge-progress-bar">
+                    <div class="badge-progress-fill" style="width: ${progress.progress || 0}%"></div>
+                </div>
+                <div class="badge-details">
+                    ${getProgressDetails(progress)}
+                </div>
+            `;
+
+            return card;
+        }
+
+        function getStatusText(status) {
+            switch(status) {
+                case 'earned': return '획득';
+                case 'in_progress': return '진행중';
+                default: return '미해금';
+            }
+        }
+
+        function getProgressDetails(progress) {
+            if (progress.status === 'earned') {
+                return '축하합니다! 뱃지를 획득했습니다.';
+            } else if (progress.status === 'in_progress') {
+                if (progress.current !== undefined && progress.target !== undefined) {
+                    return `${progress.current} / ${progress.target} (${Math.round(progress.progress)}%)`;
+                } else if (progress.current !== undefined) {
+                    return `현재: ${progress.current}`;
+                }
+            }
+            return '조건을 충족하면 획득할 수 있습니다.';
+        }
+
+        // 페이지 로드 시 뱃지 표시
+        document.addEventListener('DOMContentLoaded', loadBadges);
+    </script>
+</body>
+</html>
