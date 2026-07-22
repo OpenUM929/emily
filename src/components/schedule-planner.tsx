@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CalendarCheck, Copy, FileJson, Play } from "lucide-react";
+import { CalendarCheck, CalendarPlus, Copy, FileJson, Play, RotateCcw, X } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -60,6 +60,22 @@ export function SchedulePlanner({ activities, periods, emily, userEnergy }: Prop
       }
     });
 
+  const addToWeekly = (activityId: string) => {
+    const currentSlot = period.toLowerCase() as "am" | "pm";
+    
+    for (const day of DAYS) {
+      if (weekly[day][currentSlot] === NONE) {
+        setWeekly((prev) => ({
+          ...prev,
+          [day]: { ...prev[day], [currentSlot]: activityId },
+        }));
+        toast.success(`${day}요일 ${period === "AM" ? "오전" : "오후"}에 추가되었습니다.`);
+        return;
+      }
+    }
+    toast.error("더 이상 빈칸이 없습니다.");
+  };
+
   const runWeekly = () => {
     const entries = DAYS.map((day) => ({
       day,
@@ -73,6 +89,25 @@ export function SchedulePlanner({ activities, periods, emily, userEnergy }: Prop
       const ok = results.filter((r) => r.result.ok).length;
       toast.info(`주간 스케줄 실행 완료: 성공 ${ok} / 전체 ${results.length}`);
     });
+  };
+
+  const resetWeeklyAll = () => {
+    setWeekly(Object.fromEntries(DAYS.map((d) => [d, { am: NONE, pm: NONE }])));
+    toast.success("주간 계획이 모두 초기화되었습니다.");
+  };
+
+  const resetWeeklyAm = () => {
+    setWeekly((prev) =>
+      Object.fromEntries(DAYS.map((d) => [d, { ...prev[d], am: NONE }]))
+    );
+    toast.success("오전 주간 계획이 초기화되었습니다.");
+  };
+
+  const resetWeeklyPm = () => {
+    setWeekly((prev) =>
+      Object.fromEntries(DAYS.map((d) => [d, { ...prev[d], pm: NONE }]))
+    );
+    toast.success("오후 주간 계획이 초기화되었습니다.");
   };
 
   const llmPayload = JSON.stringify(
@@ -174,9 +209,14 @@ export function SchedulePlanner({ activities, periods, emily, userEnergy }: Prop
                         .map(([k, v]) => `${k} ${v.value > 0 ? "+" : ""}${v.value}`)
                         .join(", ")}
                     </p>
-                    <Button size="sm" disabled={pending} onClick={() => runSingle(activity.id)}>
-                      <Play /> 실행
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button size="sm" variant="outline" disabled={pending} onClick={() => addToWeekly(activity.id)}>
+                        <CalendarPlus /> 주간계획 추가
+                      </Button>
+                      <Button size="sm" disabled={pending} onClick={() => runSingle(activity.id)}>
+                        <Play /> 실행
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               );
@@ -192,9 +232,20 @@ export function SchedulePlanner({ activities, periods, emily, userEnergy }: Prop
               <CardTitle className="text-base">주간 계획</CardTitle>
               <CardDescription>요일별 오전/오후 활동을 고른 뒤 일괄 실행합니다.</CardDescription>
             </div>
-            <Button disabled={pending} onClick={runWeekly}>
-              <CalendarCheck /> 주간 실행
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button disabled={pending} onClick={runWeekly}>
+                <CalendarCheck /> 주간 실행
+              </Button>
+              <Button variant="outline" size="sm" disabled={pending} onClick={resetWeeklyAll}>
+                <RotateCcw /> 주간 초기화
+              </Button>
+              <Button variant="outline" size="sm" disabled={pending} onClick={resetWeeklyAm}>
+                오전 초기화
+              </Button>
+              <Button variant="outline" size="sm" disabled={pending} onClick={resetWeeklyPm}>
+                오후 초기화
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="grid gap-4">
@@ -203,8 +254,8 @@ export function SchedulePlanner({ activities, periods, emily, userEnergy }: Prop
               <thead>
                 <tr className="text-left text-muted-foreground">
                   <th className="w-14 pb-2">요일</th>
-                  <th className="pb-2">오전 (AM)</th>
-                  <th className="pb-2">오후 (PM)</th>
+                  <th className="w-[45%] pb-2">오전 (AM)</th>
+                  <th className="w-[45%] pb-2">오후 (PM)</th>
                 </tr>
               </thead>
               <tbody>
@@ -217,28 +268,46 @@ export function SchedulePlanner({ activities, periods, emily, userEnergy }: Prop
                         a.time_period.includes(periodId)
                       );
                       return (
-                        <td key={slot} className="py-2 pr-3">
-                          <Select
-                            value={weekly[day][slot]}
-                            onValueChange={(value) =>
-                              setWeekly((prev) => ({
-                                ...prev,
-                                [day]: { ...prev[day], [slot]: value },
-                              }))
-                            }
-                          >
-                            <SelectTrigger className="w-full">
-                              <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value={NONE}>없음</SelectItem>
-                              {options.map((a) => (
-                                <SelectItem key={a.id} value={a.id}>
-                                  {a.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                        <td key={slot} className="w-[45%] py-2 pr-3">
+                          <div className="flex items-center gap-1">
+                            <Select
+                              value={weekly[day][slot]}
+                              onValueChange={(value) =>
+                                setWeekly((prev) => ({
+                                  ...prev,
+                                  [day]: { ...prev[day], [slot]: value },
+                                }))
+                              }
+                            >
+                              <SelectTrigger className="w-full">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value={NONE}>없음</SelectItem>
+                                {options.map((a) => (
+                                  <SelectItem key={a.id} value={a.id}>
+                                    {a.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            {weekly[day][slot] !== NONE && (
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 shrink-0"
+                                onClick={() => {
+                                  setWeekly((prev) => ({
+                                    ...prev,
+                                    [day]: { ...prev[day], [slot]: NONE },
+                                  }));
+                                  toast.success(`${day}요일 ${periodId === "AM" ? "오전" : "오후"} 활동이 제거되었습니다.`);
+                                }}
+                              >
+                                <X className="h-4 w-4" />
+                              </Button>
+                            )}
+                          </div>
                         </td>
                       );
                     })}
