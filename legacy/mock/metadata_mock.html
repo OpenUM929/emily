@@ -1,0 +1,339 @@
+
+import React, { useState } from 'react';
+import { 
+  Home, 
+  MapPin, 
+  ChevronRight, 
+  ChevronDown, 
+  Save, 
+  Settings, 
+  Layers, 
+  Coins, 
+  Maximize,
+  Box,
+  Database
+} from 'lucide-react';
+
+const App = () => {
+  // 최신 데이터 상태 유지 (사용자 제공 데이터 기준)
+  const [data, setData] = useState({
+    housing_spaces: [
+      {
+        space_id: "house_rank_01",
+        name: "작은 단칸방",
+        description: "좁지만 아늑한 나만의 첫 공간. 최소한의 가구만 배치할 수 있습니다.",
+        capacity: {
+          total_slots: 20,
+          max_tier_limits: { S: 0, A: 1, B: 10, C: "unlimited", D: 3, F: 5 },
+          _comment: "단칸방은 S급 가구를 수용할 만큼의 공간적 기운이 부족함을 설정함"
+        },
+        economics: {
+          purchase_price: { gold: 5000, ether: 0 },
+          maintenance_cost: { gold: 100 }
+        },
+        visual_info: {
+          grid_size: { x: 5, y: 4 },
+          default_ambiance: "Cramped",
+          render_layer_depth: 1,
+          field_position: { x: 120, y: 340 } 
+        }
+      },
+      {
+        space_id: "house_rank_02",
+        name: "도심 오피스텔",
+        description: "어느 정도 여유가 생긴 용사의 보금자리. 취미 생활을 위한 가구를 들일 수 있습니다.",
+        capacity: {
+          total_slots: 60,
+          max_tier_limits: { S: 1, A: 3, B: "unlimited", C: "unlimited" }
+        },
+        economics: {
+          purchase_price: { gold: 50000, ether: 200 },
+          maintenance_cost: { gold: 500 }
+        },
+        visual_info: {
+          grid_size: { x: 10, y: 8 },
+          default_ambiance: "Modern",
+          render_layer_depth: 2,
+          field_position: { x: 500, y: 200 }
+        }
+      },
+      {
+        space_id: "house_rank_03",
+        name: "교외 대저택",
+        description: "전설적인 용사에게 어울리는 거대한 저택. 다수의 성물과 대형 가구를 자유롭게 배치합니다.",
+        capacity: {
+          total_slots: 250,
+          max_tier_limits: { S: 3, A: 10, B: "unlimited", C: "unlimited" }
+        },
+        economics: {
+          purchase_price: { gold: 500000, ether: 2000 },
+          maintenance_cost: { gold: 2500 }
+        },
+        visual_info: {
+          grid_size: { x: 25, y: 20 },
+          default_ambiance: "Majestic",
+          render_layer_depth: 3,
+          field_position: { x: 850, y: 150 }
+        }
+      }
+    ],
+    system_rules: {
+      calculation_logic: "current_occupied_slots = sum(object.occupancy_weight)",
+      tier_restriction_logic: "if (current_tier_count >= space.max_tier_limits[tier]) block_placement()",
+      expansion_path: "Text_Based_Slots -> 2D/3D_Grid_Cells"
+    },
+    current_space_id: "house_rank_01",
+    system_info: {
+      default_space: "house_rank_01",
+      max_spaces: 3,
+      version: "1.0.1"
+    }
+  });
+
+  const [selectedSpaceId, setSelectedSpaceId] = useState("house_rank_01");
+  const [isHousingTreeOpen, setIsHousingTreeOpen] = useState(true);
+
+  const selectedSpace = data.housing_spaces.find(s => s.space_id === selectedSpaceId);
+
+  // 데이터 업데이트 핸들러 (중첩된 객체 경로 지원)
+  const updateNestedField = (spaceId, path, value) => {
+    setData(prev => {
+      const newData = JSON.parse(JSON.stringify(prev));
+      const spaceIndex = newData.housing_spaces.findIndex(s => s.space_id === spaceId);
+      if (spaceIndex === -1) return prev;
+
+      const keys = path.split('.');
+      let current = newData.housing_spaces[spaceIndex];
+      for (let i = 0; i < keys.length - 1; i++) {
+        if (!current[keys[i]]) current[keys[i]] = {};
+        current = current[keys[i]];
+      }
+      current[keys[keys.length - 1]] = value;
+      return newData;
+    });
+  };
+
+  return (
+    <div className="flex h-screen bg-slate-100 text-slate-800 font-sans overflow-hidden">
+      {/* 좌측 사이드바: 트리 구조 네비게이션 */}
+      <aside className="w-64 border-r border-slate-300 bg-white flex flex-col shadow-sm font-sans">
+        <div className="p-4 border-b border-slate-200 bg-slate-50">
+          <div className="flex items-center gap-2">
+            <Settings className="w-5 h-5 text-slate-600" />
+            <h1 className="font-bold text-lg">데이터 에디터</h1>
+          </div>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto p-2">
+          <div>
+            <button 
+              onClick={() => setIsHousingTreeOpen(!isHousingTreeOpen)}
+              className="w-full flex items-center justify-between p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors"
+            >
+              <div className="flex items-center gap-2">
+                <Home size={16} />
+                <span className="font-semibold text-sm">하우징 시스템</span>
+              </div>
+              {isHousingTreeOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+            </button>
+
+            {isHousingTreeOpen && (
+              <div className="ml-4 mt-1 space-y-1 border-l border-slate-200">
+                {data.housing_spaces.map((space) => (
+                  <button
+                    key={space.space_id}
+                    onClick={() => setSelectedSpaceId(space.space_id)}
+                    className={`w-full text-left py-1.5 px-3 text-xs transition-colors ${
+                      selectedSpaceId === space.space_id 
+                      ? 'bg-blue-50 text-blue-700 font-bold border-l-2 border-blue-600' 
+                      : 'text-slate-500 hover:bg-slate-50'
+                    }`}
+                  >
+                    {space.name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          
+          <button className="w-full flex items-center gap-2 p-2 mt-2 rounded hover:bg-slate-100 text-slate-500 text-sm">
+            <Layers size={16} />
+            <span>시스템 공통 규칙</span>
+          </button>
+        </nav>
+
+        <div className="p-4 border-t border-slate-200 bg-slate-50">
+          <button className="w-full bg-slate-800 hover:bg-slate-700 text-white py-2 px-4 rounded text-sm flex items-center justify-center gap-2 transition-colors font-medium">
+            <Save size={16} />
+            전체 데이터 저장
+          </button>
+        </div>
+      </aside>
+
+      {/* 메인 에디터 영역 */}
+      <main className="flex-1 overflow-y-auto bg-slate-100 p-6">
+        <div className="max-w-5xl mx-auto">
+          <header className="mb-6 flex justify-between items-center">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900">{selectedSpace?.name} 상세 설정</h2>
+              <p className="text-sm text-slate-500 mt-1 uppercase tracking-tighter font-mono">ID: {selectedSpace?.space_id}</p>
+            </div>
+            <div className="text-xs text-slate-400 font-mono">
+              System Version: {data.system_info.version}
+            </div>
+          </header>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* 필드 위치 좌표 수정 (요청하신 핵심 기능) */}
+            <div className="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
+              <div className="flex items-center gap-2 mb-4 border-b border-slate-100 pb-2">
+                <MapPin className="text-red-500" size={18} />
+                <h3 className="font-bold text-slate-700">필드 위치 이동 좌표</h3>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase">X Coordinate</label>
+                  <input 
+                    type="number" 
+                    value={selectedSpace?.visual_info.field_position.x || 0}
+                    onChange={(e) => updateNestedField(selectedSpaceId, 'visual_info.field_position.x', parseInt(e.target.value) || 0)}
+                    className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase">Y Coordinate</label>
+                  <input 
+                    type="number" 
+                    value={selectedSpace?.visual_info.field_position.y || 0}
+                    onChange={(e) => updateNestedField(selectedSpaceId, 'visual_info.field_position.y', parseInt(e.target.value) || 0)}
+                    className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                  />
+                </div>
+              </div>
+              <p className="mt-3 text-[11px] text-slate-400 italic font-medium">* 월드맵 필드에서 해당 공간이 노출될 위치 좌표입니다.</p>
+            </div>
+
+            {/* 그리드 정보 */}
+            <div className="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
+              <div className="flex items-center gap-2 mb-4 border-b border-slate-100 pb-2">
+                <Maximize className="text-slate-500" size={18} />
+                <h3 className="font-bold text-slate-700">그리드 사이즈 설정</h3>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase">가로 (X Tiles)</label>
+                  <input 
+                    type="number" 
+                    value={selectedSpace?.visual_info.grid_size.x || 0}
+                    onChange={(e) => updateNestedField(selectedSpaceId, 'visual_info.grid_size.x', parseInt(e.target.value) || 0)}
+                    className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase">세로 (Y Tiles)</label>
+                  <input 
+                    type="number" 
+                    value={selectedSpace?.visual_info.grid_size.y || 0}
+                    onChange={(e) => updateNestedField(selectedSpaceId, 'visual_info.grid_size.y', parseInt(e.target.value) || 0)}
+                    className="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 수용량 및 티어 제한 */}
+            <div className="bg-white p-5 rounded-lg border border-slate-200 shadow-sm md:col-span-2">
+              <div className="flex items-center gap-2 mb-4 border-b border-slate-100 pb-2">
+                <Database className="text-green-600" size={18} />
+                <h3 className="font-bold text-slate-700">수용량 및 티어별 배치 제한</h3>
+              </div>
+              <div className="mb-6 flex items-center justify-between bg-slate-50 p-3 rounded-lg border border-slate-100">
+                <div className="space-y-1 flex-1 mr-6">
+                  <label className="block text-xs font-bold text-slate-500 uppercase mb-1">총 가구 배치 슬롯 수</label>
+                  <input 
+                    type="range" min="10" max="500" step="5"
+                    value={selectedSpace?.capacity.total_slots || 20}
+                    onChange={(e) => updateNestedField(selectedSpaceId, 'capacity.total_slots', parseInt(e.target.value))}
+                    className="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                  />
+                </div>
+                <div className="text-2xl font-black text-slate-700 bg-white px-4 py-2 rounded-md border border-slate-200 min-w-[60px] text-center shadow-sm">
+                  {selectedSpace?.capacity.total_slots}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                {Object.entries(selectedSpace?.capacity.max_tier_limits || {}).map(([tier, limit]) => (
+                  tier !== '_comment' && (
+                    <div key={tier} className="bg-slate-50 p-2 rounded border border-slate-200 text-center hover:border-blue-400 transition-colors">
+                      <span className="text-[10px] font-bold text-slate-400 block mb-1">{tier} TIER</span>
+                      <input 
+                        type="text"
+                        value={limit}
+                        onChange={(e) => updateNestedField(selectedSpaceId, `capacity.max_tier_limits.${tier}`, e.target.value)}
+                        className="w-full bg-transparent text-center font-bold text-slate-800 outline-none text-sm"
+                      />
+                    </div>
+                  )
+                ))}
+              </div>
+              {selectedSpace?.capacity._comment && (
+                <p className="mt-4 text-[11px] text-blue-500/70 font-medium px-2 italic">
+                   ℹ {selectedSpace.capacity._comment}
+                </p>
+              )}
+            </div>
+
+            {/* 경제 정보 */}
+            <div className="bg-white p-5 rounded-lg border border-slate-200 shadow-sm md:col-span-2">
+              <div className="flex items-center gap-2 mb-4 border-b border-slate-100 pb-2">
+                <Coins className="text-yellow-500" size={18} />
+                <h3 className="font-bold text-slate-700">경제 및 구매 설정</h3>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase">Purchase Price (Gold)</label>
+                  <input 
+                    type="number" 
+                    value={selectedSpace?.economics.purchase_price.gold || 0} 
+                    onChange={(e) => updateNestedField(selectedSpaceId, 'economics.purchase_price.gold', parseInt(e.target.value) || 0)}
+                    className="w-full border border-slate-300 rounded p-2 text-sm font-semibold"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase">Purchase Price (Ether)</label>
+                  <input 
+                    type="number" 
+                    value={selectedSpace?.economics.purchase_price.ether || 0} 
+                    onChange={(e) => updateNestedField(selectedSpaceId, 'economics.purchase_price.ether', parseInt(e.target.value) || 0)}
+                    className="w-full border border-slate-300 rounded p-2 text-sm font-semibold"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-[10px] font-bold text-slate-400 uppercase text-red-400">Daily Maintenance (Gold)</label>
+                  <input 
+                    type="number" 
+                    value={selectedSpace?.economics.maintenance_cost.gold || 0} 
+                    onChange={(e) => updateNestedField(selectedSpaceId, 'economics.maintenance_cost.gold', parseInt(e.target.value) || 0)}
+                    className="w-full border-red-200 bg-red-50 border rounded p-2 text-sm font-bold text-red-600 outline-none focus:ring-2 focus:ring-red-400"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 실시간 JSON 데이터 프리뷰 */}
+          <div className="mt-8 mb-10">
+            <h4 className="text-xs font-bold text-slate-400 mb-2 uppercase flex items-center gap-1">
+              <Box size={14} /> 실시간 데이터 프리뷰 (JSON)
+            </h4>
+            <pre className="bg-slate-800 text-slate-300 p-4 rounded text-[11px] overflow-x-auto shadow-inner border border-slate-700 leading-relaxed font-mono">
+              {JSON.stringify(selectedSpace, null, 2)}
+            </pre>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default App;

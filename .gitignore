@@ -1,0 +1,34 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+
+# production
+build/
+dist/
+
+# env & secrets
+.env
+.env.*
+!.env.example
+
+# database
+*.db
+*.db-journal
+*.sqlite
+
+# logs
+*.log
+archive/
+
+# python (legacy)
+venv/
+__pycache__/
+*.pyc
+
+# misc
+.DS_Store
+*.tsbuildinfo

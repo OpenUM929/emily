@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}에밀리 하우징 시스템{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        header {
+            display: none !important;
+        }
+
+        .footer {
+            text-align: center;
+            margin: 20px 0 0 0;
+            color: #666;
+            font-size: 0.8rem;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            padding: 15px 0 0 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 0 0 12px 12px;
+        }
+
+        /* 모바일 대응 */
+        @media (max-width: 768px) {
+            .status-bar {
+                gap: 8px;
+                padding: 10px;
+                margin: 15px;
+            }
+            
+            .status-item {
+                min-width: 50px;
+                padding: 6px 8px;
+            }
+            
+            .status-label {
+                font-size: 0.7rem;
+            }
+            
+            .status-value {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 왼쪽 세로 메뉴 -->
+        <nav class="sidebar">
+            <div class="menu-section">
+                <h4>📱 메인 메뉴</h4>
+                <ul class="menu-list">
+                    <li><a href="/" class="menu-item {% if request.path == '/' %}active{% endif %}">🏠 메인</a></li>
+                    <li><a href="/housing" class="menu-item {% if request.path == '/housing' or request.path.startswith('/shop') or request.path.startswith('/placement') %}active{% endif %}">🏠 하우징</a></li>
+                    <li><a href="/inventory" class="menu-item {% if request.path == '/inventory' %}active{% endif %}">🎒 인벤토리</a></li>
+                    <li><a href="/schedule" class="menu-item {% if request.path == '/schedule' %}active{% endif %}">📅 스케줄</a></li>
+                    <li><a href="/badges" class="menu-item {% if request.path == '/badges' %}active{% endif %}">🏆 뱃지</a></li>
+                </ul>
+            </div>
+            
+            <!-- 하우징 서브 메뉴 -->
+            {% if request.path == '/housing' or request.path.startswith('/shop') or request.path.startswith('/placement') %}
+            <div class="menu-section">
+                <h4>🛒 하우징 메뉴</h4>
+                <ul class="menu-list">
+                    <li><a href="/shop/furniture" class="menu-item {% if request.path == '/shop/furniture' %}active{% endif %}">🪑 가구상점</a></li>
+                    <li><a href="/shop/accessory" class="menu-item {% if request.path == '/shop/accessory' %}active{% endif %}">💎 악세사리상점</a></li>
+                    <li><a href="/placement/furniture" class="menu-item {% if request.path == '/placement/furniture' %}active{% endif %}">🪑 가구배치</a></li>
+                    <li><a href="/placement/accessory" class="menu-item {% if request.path == '/placement/accessory' %}active{% endif %}">✨ 악세사리배치</a></li>
+                </ul>
+            </div>
+            {% endif %}
+        </nav>
+
+        <div class="main-content">
+            {% block content %}{% endblock %}
+            
+            <div class="log-layer">
+                <h4>시스템 로그</h4>
+                <div id="log-content">
+                    <div class="log-entry">
+                        <span class="log-timestamp">[12:00:00]</span>
+                        <span>서버 시작됨</span>
+                    </div>
+                    <div class="log-entry">
+                        <span class="log-timestamp">[12:00:01]</span>
+                        <span>데이터베이스 연결됨</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(messageDiv, container.firstChild);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        function updateStatus() {
+            fetch('/api/status')
+                .then(response => response.json())
+                .then(data => {
+                    // 상태 업데이트 로직
+                    console.log('Status updated:', data);
+                })
+                .catch(error => {
+                    console.error('Status update error:', error);
+                });
+        }
+
+        // 페이지 로드 시 상태 업데이트
+        document.addEventListener('DOMContentLoaded', updateStatus);
+    </script>
+</body>
+</html>

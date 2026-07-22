@@ -1,0 +1,373 @@
+{% extends "base.html" %}
+
+{% block title %}에밀리와 대화{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="main-content">
+            <div class="card">
+                <h3>💬 에밀리와 대화</h3>
+                
+                <!-- 대화 기록 영역 -->
+                <div id="conversation-history" class="conversation-history">
+                    {% if conversation_history %}
+                        {% for message in conversation_history %}
+                            <div class="message {{ message.role }}">
+                                <div class="message-avatar">{{ message.avatar }}</div>
+                                <div class="message-content">
+                                    <div class="message-text">{{ message.text }}</div>
+                                    <div class="message-time">{{ message.time }}</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="message welcome">
+                            <div class="message-avatar">👋</div>
+                            <div class="message-content">
+                                <div class="message-text">안녕하세요! 에밀리예요. 어떤 이야기 나누고 싶으신가요?</div>
+                                <div class="message-time">{{ current_time }}</div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- 입력 영역 -->
+                <div class="conversation-input">
+                    <input type="text" id="user-message" placeholder="메시지를 입력하세요..." class="message-input">
+                    <button id="send-button" class="btn btn-primary">보내기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .conversation-history {
+            height: 400px;
+            overflow-y: scroll;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f5f5f5;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+        
+        .message {
+            display: flex;
+            margin-bottom: 15px;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.assistant {
+            flex-direction: row;
+        }
+        
+        .message.user {
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin: 0 10px;
+            flex-shrink: 0;
+        }
+        
+        .message.assistant .message-avatar {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .message.user .message-avatar {
+            background-color: #2196F3;
+            color: white;
+        }
+        
+        .message-content {
+            flex: 1;
+            max-width: 70%;
+        }
+        
+        .message-text {
+            padding: 10px 15px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+        
+        .message.assistant .message-text {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .message.user .message-text {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .message-time {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+            padding: 0 15px;
+        }
+        
+        .message.welcome .message-text {
+            background-color: #fff3e0;
+            color: #ef6c00;
+            border-radius: 18px;
+        }
+        
+        .conversation-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .message-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .message-input:focus {
+            border-color: #2196F3;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+        }
+        
+        .conversation-input button {
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        /* 로딩 인디케이터 스타일 */
+        .loading-indicator {
+            display: inline-flex;
+            align-items: center;
+        }
+        
+        .loading-indicator .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #4CAF50;
+            margin: 0 2px;
+            animation: pulse 1.4s infinite ease-in-out;
+        }
+        
+        .loading-indicator .dot:nth-child(2) {
+            animation-delay: -0.32s;
+        }
+        
+        .loading-indicator .dot:nth-child(3) {
+            animation-delay: -0.16s;
+        }
+        
+        @keyframes pulse {
+            0%, 80%, 100% {
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+            40% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+        
+        /* 스크롤바 스타일 */
+        .conversation-history::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .conversation-history::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+        
+        .conversation-history::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+        
+        .conversation-history::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        /* 로딩 상태 스타일 */
+        .message.loading .message-text {
+            background-color: #f0f8ff;
+            color: #666;
+            font-style: italic;
+        }
+        
+        /* 버튼 로딩 상태 */
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const messageInput = document.getElementById('user-message');
+            const sendButton = document.getElementById('send-button');
+            const conversationHistory = document.getElementById('conversation-history');
+            
+            // 엔터 키로 메시지 보내기
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            sendButton.addEventListener('click', sendMessage);
+            
+            // 메시지 보내기 함수
+            function sendMessage() {
+                const message = messageInput.value.trim();
+                
+                if (message === '') {
+                    return;
+                }
+                
+                // 로딩 상태 표시
+                sendButton.disabled = true;
+                sendButton.textContent = '전송 중...';
+                messageInput.disabled = true;
+                
+                // 사용자 메시지 추가
+                addMessage('user', message);
+                messageInput.value = '';
+                
+                // 로딩 메시지 추가
+                const loadingMessageId = 'loading_' + Date.now();
+                addLoadingMessage(loadingMessageId);
+                
+                // 에밀리 응답 요청
+                fetch('/conversation/send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ message: message })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    // 로딩 메시지 제거
+                    removeLoadingMessage(loadingMessageId);
+                    
+                    if (data.success) {
+                        addMessage('assistant', data.response);
+                    } else {
+                        addMessage('assistant', '죄송해요. 대화 중 오류가 발생했어요.');
+                        console.error(data.error);
+                    }
+                })
+                .catch(error => {
+                    // 로딩 메시지 제거
+                    removeLoadingMessage(loadingMessageId);
+                    
+                    addMessage('assistant', '죄송해요. 대화 중 오류가 발생했어요.');
+                    console.error('Error:', error);
+                })
+                .finally(() => {
+                    // 로딩 상태 제거
+                    sendButton.disabled = false;
+                    sendButton.textContent = '보내기';
+                    messageInput.disabled = false;
+                    messageInput.focus();
+                });
+            }
+            
+            // 로딩 메시지 추가 함수
+            function addLoadingMessage(loadingId) {
+                const messageDiv = document.createElement('div');
+                messageDiv.id = loadingId;
+                messageDiv.className = 'message assistant loading';
+                
+                const currentTime = new Date().toLocaleTimeString('ko-KR', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">💬</div>
+                    <div class="message-content">
+                        <div class="message-text">
+                            <div class="loading-indicator">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                            <span style="margin-left: 8px;">에밀리가 답변을 준비 중입니다...</span>
+                        </div>
+                        <div class="message-time">${currentTime}</div>
+                    </div>
+                `;
+                
+                conversationHistory.appendChild(messageDiv);
+                conversationHistory.scrollTop = conversationHistory.scrollHeight;
+            }
+            
+            // 로딩 메시지 제거 함수
+            function removeLoadingMessage(loadingId) {
+                const loadingMessage = document.getElementById(loadingId);
+                if (loadingMessage) {
+                    loadingMessage.remove();
+                }
+            }
+            
+            // 메시지 추가 함수
+            function addMessage(role, text) {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${role}`;
+                
+                const avatar = role === 'user' ? '👤' : '💬';
+                const currentTime = new Date().toLocaleTimeString('ko-KR', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+                
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">${avatar}</div>
+                    <div class="message-content">
+                        <div class="message-text">${escapeHtml(text)}</div>
+                        <div class="message-time">${currentTime}</div>
+                    </div>
+                `;
+                
+                conversationHistory.appendChild(messageDiv);
+                conversationHistory.scrollTop = conversationHistory.scrollHeight;
+            }
+            
+            // HTML 이스케이프 함수
+            function escapeHtml(text) {
+                const map = {
+                    '&': '&',
+                    '<': '<',
+                    '>': '>',
+                    '"': '"',
+                    "'": '&#039;'
+                };
+                
+                return text.replace(/[&<>"]/g, function(m) { return map[m]; });
+            }
+        });
+    </script>
+{% endblock %}

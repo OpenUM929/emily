@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>하우징 시스템 메타데이터 관리</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .field-item {
+            transition: all 0.2s ease;
+        }
+        .field-item:hover {
+            background-color: #f3f4f6;
+        }
+        .json-preview {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 11px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+        /* 왼쪽 레이어 SVG 아이콘 크기 강제 설정 */
+        aside svg {
+            width: 25px !important;
+            height: 25px !important;
+        }
+        /* 상단 로고 아이콘 크기 유지 */
+        aside .p-4 svg {
+            width: 20px !important;
+            height: 20px !important;
+        }
+        /* +, -, 수정 아이콘 크기 설정 */
+        aside button[title="카드 추가"] svg,
+        aside button[title="카드 수정"] svg,
+        aside button[title="카드 삭제"] svg {
+            width: 10px !important;
+            height: 10px !important;
+        }
+        /* 하우징 시스템 상단 버튼 아이콘 크기 유지 */
+        aside .flex.items-center.justify-between.p-3 button:first-child svg,
+        aside #system-rules-btn svg {
+            width: 25px !important;
+            height: 25px !important;
+        }
+        /* Debug: 시스템 공통 규칙 버튼 가시성 강조 */
+        #system-rules-btn {
+            background-color: yellow !important;
+            z-index: 9999 !important;
+            position: relative !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-100">
+    <div class="flex h-screen overflow-hidden">
+        <!-- 좌측 사이드바: 트리 구조 네비게이션 -->
+        <aside class="w-64 bg-white border-r border-slate-300 flex flex-col shadow-sm">
+            <div class="p-4 border-b border-slate-200 bg-slate-50">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <h1 class="font-bold text-lg">데이터 에디터</h1>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-2">
+                <div class="space-y-2">
+                    <!-- 시스템 공통 규칙 버튼을 가장 위에 위치시켜 다른 요소와 겹치지 않게 함 -->
+                    <div style="z-index: 1000; position: relative;">
+                        <button 
+                            id="system-rules-btn"
+                            onclick="event.stopPropagation(); alert('시스템 공통 규칙 버튼이 클릭되었습니다!'); loadSystemRules();"
+                            class="w-full flex items-center justify-between p-3 rounded-lg hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer border-2 border-red-500"
+                            style="pointer-events: auto; z-index: 1000;"
+                        >
+                            <div class="flex items-center gap-3">
+                                <svg class="w-[25px] h-[25px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                                </svg>
+                                <span class="font-semibold text-sm">시스템 공통 규칙</span>
+                            </div>
+                            <svg class="w-[25px] h-[25px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between p-3">
+            <button 
+                onclick="showDefaultHousingData()"
+                class="flex-1 flex items-center justify-between p-3 rounded-lg hover:bg-slate-100 text-slate-700 transition-colors"
+            >
+                <div class="flex items-center gap-3">
+                    <svg className="w-[25px] h-[25px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    <span class="font-semibold text-sm">하우징 시스템</span>
+                </div>
+                <svg id="housing-tree-toggle" className="w-[25px] h-[25px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+            </button>
+            <button 
+                onclick="addSpace()"
+                class="ml-2 p-2 rounded-lg hover:bg-green-100 text-green-700 transition-colors"
+                title="카드 추가"
+            >
+                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+            </button>
+                        </div>
+                        <div id="housing-tree" class="ml-8 mt-1 space-y-2 border-l-2 border-slate-200 pl-3">
+                            <div class="flex items-center justify-between">
+                                <button onclick="selectSpace('house_rank_01')" id="space-house_rank_01" class="flex-1 text-left py-2 px-4 text-xs transition-colors bg-blue-50 text-blue-700 font-bold rounded-lg border-l-2 border-blue-600">작은 단칸방</button>
+                                <div class="flex items-center gap-1">
+                                    <button 
+                                        onclick="editSpace('house_rank_01')"
+                                        class="p-1 rounded-lg hover:bg-yellow-100 text-yellow-700 transition-colors"
+                                        title="카드 수정"
+                                    >
+                                        <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                                        </svg>
+                                    </button>
+                                    <button 
+                                        onclick="removeSpace('house_rank_01')"
+                                        class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                        title="카드 삭제"
+                                    >
+                                        <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <button onclick="selectSpace('house_rank_02')" id="space-house_rank_02" class="flex-1 text-left py-2 px-4 text-xs transition-colors text-slate-500 hover:bg-slate-100 rounded-lg border-l-2 border-transparent hover:border-slate-300">도심 오피스텔</button>
+                                <div class="flex items-center gap-1">
+                                    <button 
+                                        onclick="editSpace('house_rank_02')"
+                                        class="p-1 rounded-lg hover:bg-yellow-100 text-yellow-700 transition-colors"
+                                        title="카드 수정"
+                                    >
+                                        <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                                        </svg>
+                                    </button>
+                                    <button 
+                                        onclick="removeSpace('house_rank_02')"
+                                        class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                        title="카드 삭제"
+                                    >
+                                        <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <button onclick="selectSpace('house_rank_03')" id="space-house_rank_03" class="flex-1 text-left py-2 px-4 text-xs transition-colors text-slate-500 hover:bg-slate-100 rounded-lg border-l-2 border-transparent hover:border-slate-300">교외 대저택</button>
+                                <div class="flex items-center gap-1">
+                                    <button 
+                                        onclick="editSpace('house_rank_03')"
+                                        class="p-1 rounded-lg hover:bg-yellow-100 text-yellow-700 transition-colors"
+                                        title="카드 수정"
+                                    >
+                                        <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                                        </svg>
+                                    </button>
+                                    <button 
+                                        onclick="removeSpace('house_rank_03')"
+                                        class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                        title="카드 삭제"
+                                    >
+                                        <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="p-4 border-t border-slate-200 bg-slate-50">
+                <button 
+                    onclick="saveMetadata()"
+                    className="w-full bg-slate-800 hover:bg-slate-700 text-white py-2 px-4 rounded text-sm flex items-center justify-center gap-2 transition-colors font-medium"
+                >
+                    <svg className="w-[25px] h-[25px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
+                    </svg>
+                    전체 데이터 저장
+                </button>
+            </div>
+        </aside>
+
+        <!-- 메인 에디터 영역 -->
+        <main class="flex-1">
+            <div style="background-color: #f3f4f6; padding: 24px; overflow-y: scroll; height: 100vh;">
+                <div class="max-w-5xl mx-auto">
+                <header class="mb-6 flex justify-between items-center">
+                    <div>
+                        <h2 id="space-name" class="text-2xl font-bold text-slate-900">작은 단칸방 상세 설정</h2>
+                        <p id="space-id" class="text-sm text-slate-500 mt-1">ID: house_rank_01</p>
+                        <p id="system-version" class="text-xs text-slate-400">System Version: 1.0.1</p>
+                    </div>
+                </header>
+
+                <!-- 필드 위치 이동 좌표 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6" id="field-position-card">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-red-500 rounded-full"></span>
+                            필드 위치 이동 좌표
+                        </h3>
+                        <div class="flex items-center gap-1">
+                            <button 
+                                onclick="addFieldPositionItem()"
+                                class="p-1 rounded-lg hover:bg-green-100 text-green-700 transition-colors"
+                                title="내부 객체 추가"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                            </button>
+                            <button 
+                                onclick="removeFieldPositionCard()"
+                                class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                title="카드 삭제"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4" id="field-position-items">
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">X Coordinate</label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="field-x" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                                <button 
+                                    onclick="removeFieldPositionItem(this)"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">Y Coordinate</label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="field-y" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                                <button 
+                                    onclick="removeFieldPositionItem(this)"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 그리드 사이즈 설정 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6" id="grid-size-card">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-blue-500 rounded-full"></span>
+                            그리드 사이즈 설정
+                        </h3>
+                        <div class="flex items-center gap-1">
+                            <button 
+                                onclick="addGridSizeItem()"
+                                class="p-1 rounded-lg hover:bg-green-100 text-green-700 transition-colors"
+                                title="내부 객체 추가"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                            </button>
+                            <button 
+                                onclick="removeGridSizeCard()"
+                                class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                title="카드 삭제"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4" id="grid-size-items">
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">가로(Tiles)</label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="grid-x" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                <button 
+                                    onclick="removeGridSizeItem(this)"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">세로(Tiles)</label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="grid-y" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                <button 
+                                    onclick="removeGridSizeItem(this)"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 수용량 및 티어별 배치 제한 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6" id="capacity-tier-card">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+                            수용량 및 티어별 배치 제한
+                        </h3>
+                        <div class="flex items-center gap-1">
+                            <button 
+                                onclick="addCapacityTierItem()"
+                                class="p-1 rounded-lg hover:bg-green-100 text-green-700 transition-colors"
+                                title="내부 객체 추가"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                            </button>
+                            <button 
+                                onclick="removeCapacityTierCard()"
+                                class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                title="카드 삭제"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-4" id="total-slots-container">
+                        <label class="block text-sm font-medium text-slate-600 mb-1">총 가구 배치 슬롯 수</label>
+                        <div class="flex items-center gap-1">
+                            <input type="number" id="total-slots" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-green-500 outline-none">
+                            <button 
+                                onclick="removeCapacityTierItem('total-slots')"
+                                class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                title="내부 객체 삭제"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-6 gap-2" id="tier-items">
+                        <div class="field-item">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">S TIER</label>
+                            <div class="flex items-center gap-1">
+                                <input type="text" id="tier-s" class="flex-1 border border-slate-300 rounded p-1 text-xs focus:ring-2 focus:ring-green-500 outline-none">
+                                <button 
+                                    onclick="removeCapacityTierItem('tier-s')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">A TIER</label>
+                            <div class="flex items-center gap-1">
+                                <input type="text" id="tier-a" class="flex-1 border border-slate-300 rounded p-1 text-xs focus:ring-2 focus:ring-green-500 outline-none">
+                                <button 
+                                    onclick="removeCapacityTierItem('tier-a')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">B TIER</label>
+                            <div class="flex items-center gap-1">
+                                <input type="text" id="tier-b" class="flex-1 border border-slate-300 rounded p-1 text-xs focus:ring-2 focus:ring-green-500 outline-none">
+                                <button 
+                                    onclick="removeCapacityTierItem('tier-b')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">C TIER</label>
+                            <div class="flex items-center gap-1">
+                                <input type="text" id="tier-c" class="flex-1 border border-slate-300 rounded p-1 text-xs focus:ring-2 focus:ring-green-500 outline-none">
+                                <button 
+                                    onclick="removeCapacityTierItem('tier-c')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">D TIER</label>
+                            <div class="flex items-center gap-1">
+                                <input type="text" id="tier-d" class="flex-1 border border-slate-300 rounded p-1 text-xs focus:ring-2 focus:ring-green-500 outline-none">
+                                <button 
+                                    onclick="removeCapacityTierItem('tier-d')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="block text-xs font-medium text-slate-600 mb-1">F TIER</label>
+                            <div class="flex items-center gap-1">
+                                <input type="text" id="tier-f" class="flex-1 border border-slate-300 rounded p-1 text-xs focus:ring-2 focus:ring-green-500 outline-none">
+                                <button 
+                                    onclick="removeCapacityTierItem('tier-f')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="tier-comment" class="text-xs text-slate-500 mt-2"></p>
+                </div>
+
+                <!-- 경제 및 구매 설정 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6" id="economic-purchase-card">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-yellow-500 rounded-full"></span>
+                            경제 및 구매 설정
+                        </h3>
+                        <div class="flex items-center gap-1">
+                            <button 
+                                onclick="addEconomicPurchaseItem()"
+                                class="p-1 rounded-lg hover:bg-green-100 text-green-700 transition-colors"
+                                title="내부 객체 추가"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                            </button>
+                            <button 
+                                onclick="removeEconomicPurchaseCard()"
+                                class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                title="카드 삭제"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4" id="economic-purchase-items">
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">Purchase Price (Gold)</label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="price-gold" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-yellow-500 outline-none">
+                                <button 
+                                    onclick="removeEconomicPurchaseItem('price-gold')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">Purchase Price (Ether)</label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="price-ether" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-yellow-500 outline-none">
+                                <button 
+                                    onclick="removeEconomicPurchaseItem('price-ether')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">Daily Maintenance (Gold)</label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="maintenance-cost" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                                <button 
+                                    onclick="removeEconomicPurchaseItem('maintenance-cost')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 실시간 데이터 프리뷰 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-purple-500 rounded-full"></span>
+                            실시간 데이터 프리뷰 (JSON)
+                        </h3>
+                    </div>
+                    <pre class="bg-slate-800 text-slate-300 p-4 rounded text-[11px] overflow-x-auto shadow-inner border border-slate-700 leading-relaxed font-mono json-preview" id="json-preview"></pre>
+                </div>
+
+                <!-- 추가 콘텐츠: 시각적 효과 설정 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6" id="visual-effects-card">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-indigo-500 rounded-full"></span>
+                            시각적 효과 설정
+                        </h3>
+                        <div class="flex items-center gap-1">
+                            <button 
+                                onclick="addVisualEffectsItem()"
+                                class="p-1 rounded-lg hover:bg-green-100 text-green-700 transition-colors"
+                                title="내부 객체 추가"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                            </button>
+                            <button 
+                                onclick="removeVisualEffectsCard()"
+                                class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                title="카드 삭제"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4" id="visual-effects-items">
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">기본 분위기</label>
+                            <div class="flex items-center gap-1">
+                                <input type="text" id="ambiance" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <button 
+                                    onclick="removeVisualEffectsItem('ambiance')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">렌더링 레이어 깊이</label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="render-depth" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <button 
+                                    onclick="removeVisualEffectsItem('render-depth')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 추가 콘텐츠: 시스템 규칙 설정 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6" id="system-rules-card">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-pink-500 rounded-full"></span>
+                            시스템 규칙 설정
+                        </h3>
+                        <div class="flex items-center gap-1">
+                            <button 
+                                onclick="addSystemRulesItem()"
+                                class="p-1 rounded-lg hover:bg-green-100 text-green-700 transition-colors"
+                                title="내부 객체 추가"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                            </button>
+                            <button 
+                                onclick="removeSystemRulesCard()"
+                                class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                title="카드 삭제"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 gap-4" id="system-rules-items">
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">계산 로직</label>
+                            <div class="flex items-center gap-1">
+                                <input type="text" id="calc-logic" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-pink-500 outline-none">
+                                <button 
+                                    onclick="removeSystemRulesItem('calc-logic')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">티어 제한 로직</label>
+                            <div class="flex items-center gap-1">
+                                <input type="text" id="tier-logic" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-pink-500 outline-none">
+                                <button 
+                                    onclick="removeSystemRulesItem('tier-logic')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">확장 경로</label>
+                            <div class="flex items-center gap-1">
+                                <input type="text" id="expansion-path" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-pink-500 outline-none">
+                                <button 
+                                    onclick="removeSystemRulesItem('expansion-path')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 추가 콘텐츠: 추가 설정 1 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6" id="additional1-card">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-orange-500 rounded-full"></span>
+                            추가 설정 1
+                        </h3>
+                        <div class="flex items-center gap-1">
+                            <button 
+                                onclick="addAdditional1Item()"
+                                class="p-1 rounded-lg hover:bg-green-100 text-green-700 transition-colors"
+                                title="내부 객체 추가"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                            </button>
+                            <button 
+                                onclick="removeAdditional1Card()"
+                                class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                title="카드 삭제"
+                            >
+                                <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4" id="additional1-items">
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">설정 1</label>
+                            <div class="flex items-center gap-1">
+                                <input type="text" id="setting1" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
+                                <button 
+                                    onclick="removeAdditional1Item('setting1')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">설정 2</label>
+                            <div class="flex items-center gap-1">
+                                <input type="text" id="setting2" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
+                                <button 
+                                    onclick="removeAdditional1Item('setting2')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field-item">
+                            <label class="block text-sm font-medium text-slate-600 mb-1">설정 3</label>
+                            <div class="flex items-center gap-1">
+                                <input type="text" id="setting3" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-orange-500 outline-none">
+                                <button 
+                                    onclick="removeAdditional1Item('setting3')"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                                    title="내부 객체 삭제"
+                                >
+                                    <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 추가 콘텐츠: 추가 설정 2 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-teal-500 rounded-full"></span>
+                            추가 설정 2
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">옵션 1</label>
+                            <input type="text" id="option1" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">옵션 2</label>
+                            <input type="text" id="option2" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 추가 콘텐츠: 마지막 설정 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-gray-500 rounded-full"></span>
+                            마지막 설정
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">마지막 필드</label>
+                            <input type="text" id="last-field" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-gray-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 추가 콘텐츠: 더 많은 설정 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-cyan-500 rounded-full"></span>
+                            시스템 환경 설정
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">서버 주소</label>
+                            <input type="text" id="server-address" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">포트 번호</label>
+                            <input type="number" id="server-port" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">API 키</label>
+                            <input type="text" id="api-key" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">타임아웃</label>
+                            <input type="number" id="timeout" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 추가 콘텐츠: 로그 설정 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-amber-500 rounded-full"></span>
+                            로그 설정
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">로그 레벨</label>
+                            <input type="text" id="log-level" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">로그 파일 경로</label>
+                            <input type="text" id="log-path" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">로그 파일 크기</label>
+                            <input type="number" id="log-size" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 추가 콘텐츠: 디버그 설정 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-red-500 rounded-full"></span>
+                            디버그 설정
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">디버그 모드</label>
+                            <input type="text" id="debug-mode" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">프로파일링</label>
+                            <input type="text" id="profiling" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">메모리 모니터</label>
+                            <input type="text" id="memory-monitor" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 추가 콘텐츠: 성능 설정 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-green-500 rounded-full"></span>
+                            성능 설정
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">캐시 크기</label>
+                            <input type="number" id="cache-size" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-green-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">스레드 수</label>
+                            <input type="number" id="thread-count" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-green-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">메모리 제한</label>
+                            <input type="text" id="memory-limit" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-green-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">디스크 캐시</label>
+                            <input type="text" id="disk-cache" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-green-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 추가 콘텐츠: 백업 설정 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-gray-600 rounded-full"></span>
+                            백업 설정
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">백업 주기</label>
+                            <input type="text" id="backup-interval" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-gray-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">백업 경로</label>
+                            <input type="text" id="backup-path" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-gray-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">보관 기간</label>
+                            <input type="text" id="retention-period" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-gray-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">자동 백업</label>
+                            <input type="text" id="auto-backup" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-gray-600 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 추가 콘텐츠: 통계 설정 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-purple-500 rounded-full"></span>
+                            통계 설정
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">수집 주기</label>
+                            <input type="text" id="stats-interval" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">기간</label>
+                            <input type="text" id="stats-period" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">보고서 형식</label>
+                            <input type="text" id="report-format" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-purple-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 추가 콘텐츠: 보안 설정 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-red-500 rounded-full"></span>
+                            보안 설정
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">접근 권한</label>
+                            <input type="text" id="access-permissions" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">로그인 방법</label>
+                            <input type="text" id="login-method" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">암호화</label>
+                            <input type="text" id="encryption" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">2차 인증</label>
+                            <input type="text" id="two-factor" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 추가 콘텐츠: 알림 설정 -->
+                <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm mb-6">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700 flex items-center gap-2">
+                            <span class="w-3 h-3 bg-yellow-500 rounded-full"></span>
+                            알림 설정
+                        </h3>
+                    </div>
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">이메일 알림</label>
+                            <input type="text" id="email-notifications" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-yellow-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">SMS 알림</label>
+                            <input type="text" id="sms-notifications" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-yellow-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">푸시 알림</label>
+                            <input type="text" id="push-notifications" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-yellow-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-600 mb-1">알림 우선순위</label>
+                            <input type="text" id="notification-priority" class="w-full border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-yellow-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 대형 더미 콘텐츠 -->
+                <div class="bg-gray-100 p-8 rounded-lg border border-gray-300 shadow-sm mb-6">
+                    <h3 class="font-bold text-lg text-gray-700 mb-4">대형 더미 콘텐츠 영역</h3>
+                    <p class="text-gray-600 mb-4">이 영역은 스크롤 기능을 테스트하기 위한 대형 콘텐츠 블록입니다.</p>
+                    <div class="h-96 bg-gray-200 rounded p-4 flex items-center justify-center">
+                        <p class="text-gray-500 text-center">이 블록의 높이: 384px</p>
+                    </div>
+                </div>
+
+                <!-- 추가 대형 더미 콘텐츠 -->
+                <div class="bg-gray-100 p-8 rounded-lg border border-gray-300 shadow-sm mb-6">
+                    <h3 class="font-bold text-lg text-gray-700 mb-4">또 다른 대형 콘텐츠 블록</h3>
+                    <p class="text-gray-600 mb-4">이 영역은 추가적인 스크롤 테스트를 위한 콘텐츠입니다.</p>
+                    <div class="h-80 bg-gray-200 rounded p-4 flex items-center justify-center">
+                        <p class="text-gray-500 text-center">이 블록의 높이: 320px</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 추가 설정 필드 값 초기화 함수
+        function initializeAdditionalFields() {
+            const currentSpace = housingData.housing_spaces.find(space => space.space_id === currentSpaceId);
+            if (!currentSpace) return;
+            
+            document.getElementById('ambiance').value = currentSpace.visual_info.default_ambiance || '';
+            document.getElementById('render-depth').value = currentSpace.visual_info.render_layer_depth || 0;
+            document.getElementById('calc-logic').value = housingData.system_rules.calculation_logic || '';
+            document.getElementById('tier-logic').value = housingData.system_rules.tier_restriction_logic || '';
+            document.getElementById('expansion-path').value = housingData.system_rules.expansion_path || '';
+            document.getElementById('setting1').value = '값1';
+            document.getElementById('setting2').value = '값2';
+            document.getElementById('setting3').value = '값3';
+            document.getElementById('option1').value = '옵션1';
+            document.getElementById('option2').value = '옵션2';
+            document.getElementById('last-field').value = '마지막 필드 값';
+        }
+        let housingData = {
+            housing_spaces: [
+                {
+                    space_id: "house_rank_01",
+                    name: "작은 단칸방",
+                    description: "좁지만 아늑한 나만의 첫 공간. 최소한의 가구만 배치할 수 있습니다.",
+                    capacity: {
+                        total_slots: 20,
+                        max_tier_limits: { S: 0, A: 1, B: 10, C: "unlimited", D: 3, F: 5 },
+                        _comment: "단칸방은 S급 가구를 수용할 만큼의 공간적 기운이 부족함을 설정함"
+                    },
+                    economics: {
+                        purchase_price: { gold: 5000, ether: 0 },
+                        maintenance_cost: { gold: 100 }
+                    },
+                    visual_info: {
+                        grid_size: { x: 5, y: 4 },
+                        default_ambiance: "Cramped",
+                        render_layer_depth: 1,
+                        field_position: { x: 120, y: 340 } 
+                    }
+                },
+                {
+                    space_id: "house_rank_02",
+                    name: "도심 오피스텔",
+                    description: "어느 정도 여유가 생긴 용사의 보금자리. 취미 생활을 위한 가구를 들일 수 있습니다.",
+                    capacity: {
+                        total_slots: 60,
+                        max_tier_limits: { S: 1, A: 3, B: "unlimited", C: "unlimited" }
+                    },
+                    economics: {
+                        purchase_price: { gold: 50000, ether: 200 },
+                        maintenance_cost: { gold: 500 }
+                    },
+                    visual_info: {
+                        grid_size: { x: 10, y: 8 },
+                        default_ambiance: "Modern",
+                        render_layer_depth: 2,
+                        field_position: { x: 500, y: 200 }
+                    }
+                },
+                {
+                    space_id: "house_rank_03",
+                    name: "교외 대저택",
+                    description: "전설적인 용사에게 어울리는 거대한 저택. 다수의 성물과 대형 가구를 자유롭게 배치합니다.",
+                    capacity: {
+                        total_slots: 250,
+                        max_tier_limits: { S: 3, A: 10, B: "unlimited", C: "unlimited" }
+                    },
+                    economics: {
+                        purchase_price: { gold: 500000, ether: 2000 },
+                        maintenance_cost: { gold: 2500 }
+                    },
+                    visual_info: {
+                        grid_size: { x: 25, y: 20 },
+                        default_ambiance: "Majestic",
+                        render_layer_depth: 3,
+                        field_position: { x: 850, y: 150 }
+                    }
+                }
+            ],
+            system_rules: {
+                calculation_logic: "current_occupied_slots = sum(object.occupancy_weight)",
+                tier_restriction_logic: "if (current_tier_count >= space.max_tier_limits[tier]) block_placement()",
+                expansion_path: "Text_Based_Slots -> 2D/3D_Grid_Cells"
+            },
+            current_space_id: "house_rank_01",
+            system_info: {
+                default_space: "house_rank_01",
+                max_spaces: 3,
+                version: "1.0.1"
+            }
+        };
+        
+        let currentSpaceId = 'house_rank_01';
+
+        function loadHousingData() {
+            document.getElementById('system-version').textContent = `System Version: ${housingData.system_info.version}`;
+            renderCurrentSpace();
+        }
+
+        function selectSpace(spaceId) {
+            currentSpaceId = spaceId;
+            
+            document.querySelectorAll('[id^="space-"]').forEach(button => {
+                button.className = 'w-full text-left py-2 px-4 text-xs transition-colors text-slate-500 hover:bg-slate-100 rounded-lg border-l-2 border-transparent hover:border-slate-300';
+            });
+            document.getElementById(`space-${spaceId}`).className = 'w-full text-left py-2 px-4 text-xs transition-colors bg-blue-50 text-blue-700 font-bold rounded-lg border-l-2 border-blue-600';
+            
+            renderCurrentSpace();
+        }
+
+        function renderCurrentSpace() {
+            const currentSpace = housingData.housing_spaces.find(space => space.space_id === currentSpaceId);
+            
+            if (!currentSpace) return;
+            
+            document.getElementById('space-name').textContent = `${currentSpace.name} 상세 설정`;
+            document.getElementById('space-id').textContent = `ID: ${currentSpace.space_id}`;
+            
+            document.getElementById('field-x').value = currentSpace.visual_info.field_position?.x || 0;
+            document.getElementById('field-y').value = currentSpace.visual_info.field_position?.y || 0;
+            
+            document.getElementById('grid-x').value = currentSpace.visual_info.grid_size.x;
+            document.getElementById('grid-y').value = currentSpace.visual_info.grid_size.y;
+            
+            document.getElementById('total-slots').value = currentSpace.capacity.total_slots;
+            
+            document.getElementById('tier-s').value = currentSpace.capacity.max_tier_limits.S;
+            document.getElementById('tier-a').value = currentSpace.capacity.max_tier_limits.A;
+            document.getElementById('tier-b').value = currentSpace.capacity.max_tier_limits.B;
+            document.getElementById('tier-c').value = currentSpace.capacity.max_tier_limits.C;
+            document.getElementById('tier-d').value = currentSpace.capacity.max_tier_limits.D;
+            document.getElementById('tier-f').value = currentSpace.capacity.max_tier_limits.F;
+            
+            document.getElementById('tier-comment').textContent = `ℹ ${currentSpace.capacity._comment}`;
+            
+            document.getElementById('price-gold').value = currentSpace.economics.purchase_price.gold;
+            document.getElementById('price-ether').value = currentSpace.economics.purchase_price.ether;
+            document.getElementById('maintenance-cost').value = currentSpace.economics.maintenance_cost.gold;
+            
+            document.getElementById('json-preview').textContent = JSON.stringify(currentSpace, null, 2);
+        }
+
+        function updateField(path, value) {
+            const currentSpace = housingData.housing_spaces.find(space => space.space_id === currentSpaceId);
+            
+            if (!currentSpace) return;
+            
+            const keys = path.split('.');
+            let current = currentSpace;
+            
+            for (let i = 0; i < keys.length - 1; i++) {
+                const key = keys[i];
+                if (!current[key]) {
+                    current[key] = {};
+                }
+                current = current[key];
+            }
+            
+            const parsedValue = !isNaN(value) ? parseInt(value) : value;
+            current[keys[keys.length - 1]] = parsedValue;
+            
+            document.getElementById('json-preview').textContent = JSON.stringify(currentSpace, null, 2);
+        }
+
+        function toggleHousingTree() {
+            const housingTree = document.getElementById('housing-tree');
+            const toggleIcon = document.getElementById('housing-tree-toggle');
+            
+            if (housingTree.style.display === 'none') {
+                housingTree.style.display = 'block';
+                toggleIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>';
+            } else {
+                housingTree.style.display = 'none';
+                toggleIcon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>';
+            }
+        }
+        
+        function addSpace() {
+            const newSpaceId = `house_rank_${housingData.housing_spaces.length + 1}`;
+            const newSpace = {
+                space_id: newSpaceId,
+                name: `새로운 공간 ${housingData.housing_spaces.length + 1}`,
+                description: "새로 추가된 하우징 공간",
+                capacity: {
+                    total_slots: 20,
+                    max_tier_limits: { S: 0, A: 1, B: 10, C: "unlimited", D: 3, F: 5 },
+                    _comment: "기본 설정된 하우징 공간"
+                },
+                economics: {
+                    purchase_price: { gold: 5000, ether: 0 },
+                    maintenance_cost: { gold: 100 }
+                },
+                visual_info: {
+                    grid_size: { x: 5, y: 4 },
+                    default_ambiance: "Normal",
+                    render_layer_depth: 1,
+                    field_position: { x: 120, y: 340 } 
+                }
+            };
+            
+            housingData.housing_spaces.push(newSpace);
+            
+            // 하우징 트리에 새 공간 버튼 추가
+            const housingTree = document.getElementById('housing-tree');
+            const newSpaceDiv = document.createElement('div');
+            newSpaceDiv.className = 'flex items-center justify-between';
+            newSpaceDiv.innerHTML = `
+                <button onclick="selectSpace('${newSpaceId}')" id="space-${newSpaceId}" class="flex-1 text-left py-2 px-4 text-xs transition-colors text-slate-500 hover:bg-slate-100 rounded-lg border-l-2 border-transparent hover:border-slate-300">${newSpace.name}</button>
+                <div class="flex items-center gap-1">
+                    <button 
+                        onclick="editSpace('${newSpaceId}')"
+                        class="p-1 rounded-lg hover:bg-yellow-100 text-yellow-700 transition-colors"
+                        title="카드 수정"
+                    >
+                        <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                        </svg>
+                    </button>
+                    <button 
+                        onclick="removeSpace('${newSpaceId}')"
+                        class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                        title="카드 삭제"
+                    >
+                        <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            housingTree.appendChild(newSpaceDiv);
+            
+            // 새 공간 선택
+            selectSpace(newSpaceId);
+        }
+        
+        function editSpace(spaceId) {
+            const spaceButton = document.getElementById(`space-${spaceId}`);
+            if (!spaceButton) {
+                alert('공간을 찾을 수 없습니다.');
+                return;
+            }
+            
+            // 현재 텍스트 가져오기
+            const currentName = spaceButton.textContent.trim();
+            
+            // 버튼을 입력 필드로 변경
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = currentName;
+            input.className = 'flex-1 text-left py-2 px-4 text-xs border border-slate-300 rounded bg-white';
+            input.style.maxWidth = '150px';
+            
+            // 입력 필드로 교체
+            const parentDiv = spaceButton.parentNode;
+            parentDiv.insertBefore(input, spaceButton);
+            parentDiv.removeChild(spaceButton);
+            
+            // 입력 필드에 포커스
+            input.focus();
+            input.select();
+            
+            // 입력 완료 이벤트
+            input.addEventListener('blur', function() {
+                saveSpaceName(spaceId, input.value, parentDiv);
+            });
+            
+            input.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter') {
+                    saveSpaceName(spaceId, input.value, parentDiv);
+                } else if (event.key === 'Escape') {
+                    // ESC 키로 입력 취소
+                    parentDiv.insertBefore(spaceButton, input);
+                    parentDiv.removeChild(input);
+                }
+            });
+        }
+        
+        function saveSpaceName(spaceId, newName, parentDiv) {
+            const trimmedName = newName.trim();
+            if (trimmedName === '') {
+                alert('이름을 입력해야 합니다.');
+                // 입력 필드를 다시 버튼으로 변경
+                const space = housingData.housing_spaces.find(space => space.space_id === spaceId);
+                createSpaceButton(spaceId, space.name, parentDiv);
+                return;
+            }
+            
+            // 하우징 데이터에서 공간 찾기
+            const space = housingData.housing_spaces.find(space => space.space_id === spaceId);
+            if (!space) {
+                alert('공간을 찾을 수 없습니다.');
+                return;
+            }
+            
+            // 공간 이름 수정
+            space.name = trimmedName;
+            
+            // 입력 필드를 버튼으로 변경
+            createSpaceButton(spaceId, trimmedName, parentDiv);
+            
+            // 현재 선택된 공간이 수정된 공간인 경우, 메인 영역도 업데이트
+            if (currentSpaceId === spaceId) {
+                renderCurrentSpace();
+            }
+        }
+        
+        function createSpaceButton(spaceId, name, parentDiv) {
+            // 기존 입력 필드 찾기 및 삭제
+            const existingInput = parentDiv.querySelector('input');
+            if (existingInput) {
+                parentDiv.removeChild(existingInput);
+            }
+            
+            // 새로운 버튼 생성
+            const spaceButton = document.createElement('button');
+            spaceButton.id = `space-${spaceId}`;
+            spaceButton.className = 'flex-1 text-left py-2 px-4 text-xs transition-colors text-slate-500 hover:bg-slate-100 rounded-lg border-l-2 border-transparent hover:border-slate-300';
+            if (currentSpaceId === spaceId) {
+                spaceButton.className = 'flex-1 text-left py-2 px-4 text-xs transition-colors bg-blue-50 text-blue-700 font-bold rounded-lg border-l-2 border-blue-600';
+            }
+            spaceButton.textContent = name;
+            spaceButton.onclick = function() {
+                selectSpace(spaceId);
+            };
+            
+            // 버튼 추가
+            parentDiv.insertBefore(spaceButton, parentDiv.firstChild);
+        }
+        
+        function removeSpace(spaceId) {
+            if (housingData.housing_spaces.length <= 1) {
+                alert('최소한 하나의 공간은 유지해야 합니다.');
+                return;
+            }
+            
+            if (!confirm('정말로 이 공간을 삭제하시겠습니까?')) {
+                return;
+            }
+            
+            // 하우징 데이터에서 공간 삭제
+            const index = housingData.housing_spaces.findIndex(space => space.space_id === spaceId);
+            if (index > -1) {
+                housingData.housing_spaces.splice(index, 1);
+            }
+            
+            // 하우징 트리에서 버튼 삭제
+            const spaceButton = document.getElementById(`space-${spaceId}`);
+            if (spaceButton) {
+                spaceButton.parentElement.remove();
+            }
+            
+            // 첫 번째 공간 선택
+            selectSpace(housingData.housing_spaces[0].space_id);
+        }
+        
+        function showDefaultHousingData() {
+            // 하우징 시스템 기본 데이터 보여주기
+            document.getElementById('space-name').textContent = '하우징 시스템 기본 설정';
+            document.getElementById('space-id').textContent = 'ID: housing_system';
+            document.getElementById('json-preview').textContent = JSON.stringify(housingData.system_info, null, 2);
+            
+            // 입력 필드에 시스템 정보 데이터 채우기
+            document.getElementById('calc-logic').value = housingData.system_rules.calculation_logic || '';
+            document.getElementById('tier-logic').value = housingData.system_rules.tier_restriction_logic || '';
+            document.getElementById('expansion-path').value = housingData.system_rules.expansion_path || '';
+            
+            // 기존 하우징 데이터 필드는 비우기
+            document.getElementById('field-x').value = '';
+            document.getElementById('field-y').value = '';
+            document.getElementById('grid-x').value = '';
+            document.getElementById('grid-y').value = '';
+            document.getElementById('total-slots').value = '';
+            document.getElementById('tier-s').value = '';
+            document.getElementById('tier-a').value = '';
+            document.getElementById('tier-b').value = '';
+            document.getElementById('tier-c').value = '';
+            document.getElementById('tier-d').value = '';
+            document.getElementById('tier-f').value = '';
+            document.getElementById('price-gold').value = '';
+            document.getElementById('price-ether').value = '';
+            document.getElementById('maintenance-cost').value = '';
+            document.getElementById('tier-comment').textContent = '';
+        }
+        
+        function loadSystemRules() {
+            // 시스템 공통 규칙 로드 로직
+            document.getElementById('space-name').textContent = '시스템 공통 규칙';
+            document.getElementById('space-id').textContent = 'ID: system_rules';
+            document.getElementById('json-preview').textContent = JSON.stringify(housingData.system_rules, null, 2);
+            
+            // 입력 필드에 시스템 규칙 데이터 채우기
+            document.getElementById('calc-logic').value = housingData.system_rules.calculation_logic || '';
+            document.getElementById('tier-logic').value = housingData.system_rules.tier_restriction_logic || '';
+            document.getElementById('expansion-path').value = housingData.system_rules.expansion_path || '';
+            
+            // 기존 하우징 데이터 필드는 비우기
+            document.getElementById('field-x').value = '';
+            document.getElementById('field-y').value = '';
+            document.getElementById('grid-x').value = '';
+            document.getElementById('grid-y').value = '';
+            document.getElementById('total-slots').value = '';
+            document.getElementById('tier-s').value = '';
+            document.getElementById('tier-a').value = '';
+            document.getElementById('tier-b').value = '';
+            document.getElementById('tier-c').value = '';
+            document.getElementById('tier-d').value = '';
+            document.getElementById('tier-f').value = '';
+            document.getElementById('price-gold').value = '';
+            document.getElementById('price-ether').value = '';
+            document.getElementById('maintenance-cost').value = '';
+            document.getElementById('tier-comment').textContent = '';
+        }
+
+        async function saveMetadata() {
+            try {
+                const response = await fetch('/api/metadata/housing/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ data: housingData })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('메타데이터가 성공적으로 저장되었습니다.');
+                } else {
+                    alert('메타데이터 저장 실패: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error saving metadata:', error);
+                alert('메타데이터 저장 중 오류가 발생했습니다.');
+            }
+        }
+
+        // 필드 위치 이동 좌표 카드 및 내부 객체 관리 함수
+        function addFieldPositionItem() {
+            const itemsContainer = document.getElementById('field-position-items');
+            const itemCount = itemsContainer.children.length;
+            
+            const newItem = document.createElement('div');
+            newItem.className = 'field-item';
+            newItem.innerHTML = `
+                <label class="block text-sm font-medium text-slate-600 mb-1">Z Coordinate ${itemCount + 1}</label>
+                <div class="flex items-center gap-1">
+                    <input type="number" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+                    <button 
+                        onclick="removeFieldPositionItem(this)"
+                        class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                        title="내부 객체 삭제"
+                    >
+                        <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            
+            itemsContainer.appendChild(newItem);
+        }
+        
+        function removeFieldPositionItem(button) {
+            const itemCount = document.getElementById('field-position-items').children.length;
+            
+            if (itemCount <= 2) {
+                alert('최소한 2개의 필드 위치 이동 좌표는 유지해야 합니다.');
+                return;
+            }
+            
+            const itemDiv = button.closest('.field-item');
+            itemDiv.remove();
+        }
+        
+        function removeFieldPositionCard() {
+            const card = document.getElementById('field-position-card');
+            const cardCount = document.querySelectorAll('.bg-white.p-5.rounded-lg.border.border-slate-200.shadow-sm.mb-6').length;
+            
+            if (cardCount <= 1) {
+                alert('최소한 1개의 필드 위치 이동 좌표 카드는 유지해야 합니다.');
+                return;
+            }
+            
+            if (confirm('정말로 필드 위치 이동 좌표 카드를 삭제하시겠습니까?')) {
+                card.remove();
+            }
+        }
+        
+        // 그리드 사이즈 설정 카드 및 내부 객체 관리 함수
+        function addGridSizeItem() {
+            const itemsContainer = document.getElementById('grid-size-items');
+            const itemCount = itemsContainer.children.length;
+            
+            const newItem = document.createElement('div');
+            newItem.className = 'field-item';
+            newItem.innerHTML = `
+                <label class="block text-sm font-medium text-slate-600 mb-1">Z Size ${itemCount + 1}</label>
+                <div class="flex items-center gap-1">
+                    <input type="number" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    <button 
+                        onclick="removeGridSizeItem(this)"
+                        class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                        title="내부 객체 삭제"
+                    >
+                        <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            
+            itemsContainer.appendChild(newItem);
+        }
+        
+        function removeGridSizeItem(button) {
+            const itemCount = document.getElementById('grid-size-items').children.length;
+            
+            if (itemCount <= 2) {
+                alert('최소한 2개의 그리드 사이즈 값은 유지해야 합니다.');
+                return;
+            }
+            
+            const itemDiv = button.closest('.field-item');
+            itemDiv.remove();
+        }
+        
+        function removeGridSizeCard() {
+            const card = document.getElementById('grid-size-card');
+            const cardCount = document.querySelectorAll('.bg-white.p-5.rounded-lg.border.border-slate-200.shadow-sm.mb-6').length;
+            
+            if (cardCount <= 1) {
+                alert('최소한 1개의 그리드 사이즈 카드는 유지해야 합니다.');
+                return;
+            }
+            
+            if (confirm('정말로 그리드 사이즈 설정 카드를 삭제하시겠습니까?')) {
+                card.remove();
+            }
+        }
+        
+        // 수용량 및 티어별 배치 제한 카드 및 내부 객체 관리 함수
+        function addCapacityTierItem() {
+            const itemsContainer = document.getElementById('tier-items');
+            const itemCount = itemsContainer.children.length;
+            
+            const newItem = document.createElement('div');
+            newItem.className = 'field-item';
+            newItem.innerHTML = `
+                <label class="block text-xs font-medium text-slate-600 mb-1">G TIER</label>
+                <div class="flex items-center gap-1">
+                    <input type="text" class="flex-1 border border-slate-300 rounded p-1 text-xs focus:ring-2 focus:ring-green-500 outline-none">
+                    <button 
+                        onclick="removeCapacityTierItem(this)"
+                        class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                        title="내부 객체 삭제"
+                    >
+                        <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            
+            itemsContainer.appendChild(newItem);
+        }
+        
+        function removeCapacityTierItem(target) {
+            if (target === 'total-slots') {
+                alert('총 가구 배치 슬롯 수 필드는 삭제할 수 없습니다.');
+                return;
+            }
+            
+            const itemsContainer = document.getElementById('tier-items');
+            const tierInputs = itemsContainer.querySelectorAll('input');
+            
+            if (tierInputs.length <= 6) {
+                alert('최소한 6개의 티어 입력 필드는 유지해야 합니다.');
+                return;
+            }
+            
+            if (typeof target === 'string') {
+                const inputElement = document.getElementById(target);
+                if (inputElement) {
+                    const itemDiv = inputElement.closest('.field-item');
+                    itemDiv.remove();
+                }
+            } else {
+                const itemDiv = target.closest('.field-item');
+                itemDiv.remove();
+            }
+        }
+        
+        function removeCapacityTierCard() {
+            const card = document.getElementById('capacity-tier-card');
+            const cardCount = document.querySelectorAll('.bg-white.p-5.rounded-lg.border.border-slate-200.shadow-sm.mb-6').length;
+            
+            if (cardCount <= 1) {
+                alert('최소한 1개의 수용량 및 티어별 배치 제한 카드는 유지해야 합니다.');
+                return;
+            }
+            
+            if (confirm('정말로 수용량 및 티어별 배치 제한 카드를 삭제하시겠습니까?')) {
+                card.remove();
+            }
+        }
+        
+        // 경제 및 구매 설정 카드 및 내부 객체 관리 함수
+        function addEconomicPurchaseItem() {
+            const itemsContainer = document.getElementById('economic-purchase-items');
+            const itemCount = itemsContainer.children.length;
+            
+            const newItem = document.createElement('div');
+            newItem.className = 'field-item';
+            newItem.innerHTML = `
+                <label class="block text-sm font-medium text-slate-600 mb-1">Daily Maintenance (Ether)</label>
+                <div class="flex items-center gap-1">
+                    <input type="number" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-yellow-500 outline-none">
+                    <button 
+                        onclick="removeEconomicPurchaseItem(this)"
+                        class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                        title="내부 객체 삭제"
+                    >
+                        <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            
+            itemsContainer.appendChild(newItem);
+        }
+        
+        function removeEconomicPurchaseItem(target) {
+            const itemsContainer = document.getElementById('economic-purchase-items');
+            const economicInputs = itemsContainer.querySelectorAll('input');
+            
+            if (economicInputs.length <= 3) {
+                alert('최소한 3개의 경제 설정 필드는 유지해야 합니다.');
+                return;
+            }
+            
+            if (typeof target === 'string') {
+                const inputElement = document.getElementById(target);
+                if (inputElement) {
+                    const itemDiv = inputElement.closest('.field-item');
+                    itemDiv.remove();
+                }
+            } else {
+                const itemDiv = target.closest('.field-item');
+                itemDiv.remove();
+            }
+        }
+        
+        function removeEconomicPurchaseCard() {
+            const card = document.getElementById('economic-purchase-card');
+            const cardCount = document.querySelectorAll('.bg-white.p-5.rounded-lg.border.border-slate-200.shadow-sm.mb-6').length;
+            
+            if (cardCount <= 1) {
+                alert('최소한 1개의 경제 및 구매 설정 카드는 유지해야 합니다.');
+                return;
+            }
+            
+            if (confirm('정말로 경제 및 구매 설정 카드를 삭제하시겠습니까?')) {
+                card.remove();
+            }
+        }
+        
+        // 시각적 효과 설정 카드 및 내부 객체 관리 함수
+        function addVisualEffectsItem() {
+            const itemsContainer = document.getElementById('visual-effects-items');
+            const itemCount = itemsContainer.children.length;
+            
+            const newItem = document.createElement('div');
+            newItem.className = 'field-item';
+            newItem.innerHTML = `
+                <label class="block text-sm font-medium text-slate-600 mb-1">조명 강도</label>
+                <div class="flex items-center gap-1">
+                    <input type="number" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <button 
+                        onclick="removeVisualEffectsItem(this)"
+                        class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                        title="내부 객체 삭제"
+                    >
+                        <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            
+            itemsContainer.appendChild(newItem);
+        }
+        
+        function removeVisualEffectsItem(target) {
+            const itemsContainer = document.getElementById('visual-effects-items');
+            const visualInputs = itemsContainer.querySelectorAll('input');
+            
+            if (visualInputs.length <= 2) {
+                alert('최소한 2개의 시각적 효과 설정 필드는 유지해야 합니다.');
+                return;
+            }
+            
+            if (typeof target === 'string') {
+                const inputElement = document.getElementById(target);
+                if (inputElement) {
+                    const itemDiv = inputElement.closest('.field-item');
+                    itemDiv.remove();
+                }
+            } else {
+                const itemDiv = target.closest('.field-item');
+                itemDiv.remove();
+            }
+        }
+        
+        function removeVisualEffectsCard() {
+            const card = document.getElementById('visual-effects-card');
+            const cardCount = document.querySelectorAll('.bg-white.p-5.rounded-lg.border.border-slate-200.shadow-sm.mb-6').length;
+            
+            if (cardCount <= 1) {
+                alert('최소한 1개의 시각적 효과 설정 카드는 유지해야 합니다.');
+                return;
+            }
+            
+            if (confirm('정말로 시각적 효과 설정 카드를 삭제하시겠습니까?')) {
+                card.remove();
+            }
+        }
+        
+        // 시스템 규칙 설정 카드 및 내부 객체 관리 함수
+        function addSystemRulesItem() {
+            const itemsContainer = document.getElementById('system-rules-items');
+            const itemCount = itemsContainer.children.length;
+            
+            const newItem = document.createElement('div');
+            newItem.className = 'field-item';
+            newItem.innerHTML = `
+                <label class="block text-sm font-medium text-slate-600 mb-1">추가 규칙 ${itemCount + 1}</label>
+                <div class="flex items-center gap-1">
+                    <input type="text" class="flex-1 border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-pink-500 outline-none">
+                    <button 
+                        onclick="removeSystemRulesItem(this)"
+                        class="p-1 rounded-lg hover:bg-red-100 text-red-700 transition-colors"
+                        title="내부 객체 삭제"
+                    >
+                        <svg class="w-[10px] h-[10px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            
+            itemsContainer.appendChild(newItem);
+        }
+        
+        function removeSystemRulesItem(target) {
+            const itemsContainer = document.getElementById('system-rules-items');
+            const systemInputs = itemsContainer.querySelectorAll('input');
+            
+            if (systemInputs.length <= 3) {
+                alert('최소한 3개의 시스템 규칙 설정 필드는 유지해야 합니다.');
+                return;
+            }
+            
+            if (typeof target === 'string') {
+                const inputElement = document.getElementById(target);
+                if (inputElement) {
+                    const itemDiv = inputElement.closest('.field-item');
+                    itemDiv.remove();
+                }
+            } else {
+                const itemDiv = target.closest('.field-item');
+                itemDiv.remove();
+            }
+        }
+        
+        function removeSystemRulesCard() {
+            const card = document.getElementById('system-rules-card');
+            const cardCount = document.querySelectorAll('.bg-white.p-5.rounded-lg.border.border-slate-200.shadow-sm.mb-6').length;
+            
+            if (cardCount <= 1) {
+                alert('최소한 1개의 시스템 규칙 설정 카드는 유지해야 합니다.');
+                return;
+            }
+            
+            if (confirm('정말로 시스템 규칙 설정 카드를 삭제하시겠습니까?')) {
+                card.remove();
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHousingData();
+            initializeAdditionalFields();
+            // 시스템 공통 규칙 버튼 클릭 이벤트
+            const systemRulesBtn = document.getElementById('system-rules-btn');
+            console.log('systemRulesBtn:', systemRulesBtn); // 디버그용 로그
+            
+            // 강력한 이벤트 리스너 연결
+            if (systemRulesBtn) {
+                systemRulesBtn.onclick = function(event) {
+                    console.log('System rules button clicked', event); // 디버그용 로그
+                    alert('시스템 공통 규칙 버튼이 클릭되었습니다!'); // 직접 alert로 확인
+                    loadSystemRules();
+                };
+                // 추가로 이벤트 리스너도 연결
+                systemRulesBtn.addEventListener('click', function(event) {
+                    console.log('System rules button clicked (addEventListener)', event);
+                });
+            } else {
+                console.error('시스템 공통 규칙 버튼을 찾을 수 없습니다.');
+            }
+            
+            // Scroll test - Check content height and container height
+            setTimeout(() => {
+                const contentArea = document.querySelector('.flex-1.overflow-y-auto');
+                if (!contentArea) {
+                    console.error('Content area not found');
+                    return;
+                }
+                
+                // Find the max-w-5xl container inside the main content area
+                const contentContainer = contentArea.querySelector('.max-w-5xl');
+                if (!contentContainer) {
+                    console.error('Main content container not found');
+                    return;
+                }
+                
+                const contentHeight = contentContainer.scrollHeight;
+                const containerHeight = contentArea.clientHeight;
+                
+                console.log(`Content height: ${contentHeight}px, Container height: ${containerHeight}px`);
+                console.log(`Content overflows: ${contentHeight > containerHeight}`);
+                
+                // Add visual indicator if content should overflow
+                if (contentHeight > containerHeight) {
+                    console.log('Scroll functionality should be enabled');
+                } else {
+                    console.log('Content does not overflow, scroll functionality disabled');
+                    // Add some dummy content to force overflow for testing
+                    const dummyContent = document.createElement('div');
+                    dummyContent.className = 'h-96 bg-gray-100 rounded mt-6';
+                    dummyContent.textContent = 'Dummy content to force scrolling';
+                    contentContainer.appendChild(dummyContent);
+                    console.log('Added dummy content to force overflow');
+                }
+            }, 1000);
+            
+            document.getElementById('total-slots').addEventListener('input', function() {
+                updateField('capacity.total_slots', this.value);
+            });
+            
+            document.getElementById('field-x').addEventListener('input', function() {
+                updateField('visual_info.field_position.x', this.value);
+            });
+            document.getElementById('field-y').addEventListener('input', function() {
+                updateField('visual_info.field_position.y', this.value);
+            });
+            
+            document.getElementById('grid-x').addEventListener('input', function() {
+                updateField('visual_info.grid_size.x', this.value);
+            });
+            document.getElementById('grid-y').addEventListener('input', function() {
+                updateField('visual_info.grid_size.y', this.value);
+            });
+            
+            document.getElementById('tier-s').addEventListener('input', function() {
+                updateField('capacity.max_tier_limits.S', this.value);
+            });
+            document.getElementById('tier-a').addEventListener('input', function() {
+                updateField('capacity.max_tier_limits.A', this.value);
+            });
+            document.getElementById('tier-b').addEventListener('input', function() {
+                updateField('capacity.max_tier_limits.B', this.value);
+            });
+            document.getElementById('tier-c').addEventListener('input', function() {
+                updateField('capacity.max_tier_limits.C', this.value);
+            });
+            document.getElementById('tier-d').addEventListener('input', function() {
+                updateField('capacity.max_tier_limits.D', this.value);
+            });
+            document.getElementById('tier-f').addEventListener('input', function() {
+                updateField('capacity.max_tier_limits.F', this.value);
+            });
+            
+            document.getElementById('price-gold').addEventListener('input', function() {
+                updateField('economics.purchase_price.gold', this.value);
+            });
+            document.getElementById('price-ether').addEventListener('input', function() {
+                updateField('economics.purchase_price.ether', this.value);
+            });
+            document.getElementById('maintenance-cost').addEventListener('input', function() {
+                updateField('economics.maintenance_cost.gold', this.value);
+            });
+        });
+    </script>
+</body>
+</html>

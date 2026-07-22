@@ -1,0 +1,83 @@
+{
+  "inventory_objects": [
+    {
+      "object_id": "OBJ_CHAIR_F_001",
+      "name": "F 등급 의자",
+      "tier": "F",
+      "metadata": {
+        "base_price": { "gold": 100, "ether": 0 },
+        "spatial_volume": 1
+      },
+      "owned_count": 0,
+      "last_purchased": null,
+      "current_value": { "gold": 100, "ether": 0 }
+    },
+    {
+      "object_id": "OBJ_TABLE_D_001",
+      "name": "D 등급 테이블",
+      "tier": "D",
+      "metadata": {
+        "base_price": { "gold": 200, "ether": 0 },
+        "spatial_volume": 2
+      },
+      "owned_count": 0,
+      "last_purchased": null,
+      "current_value": { "gold": 200, "ether": 0 }
+    },
+    {
+      "object_id": "OBJ_LAMP_C_001",
+      "name": "C 등급 램프",
+      "tier": "C",
+      "metadata": {
+        "base_price": { "gold": 150, "ether": 0 },
+        "spatial_volume": 1
+      },
+      "owned_count": 0,
+      "last_purchased": null,
+      "current_value": { "gold": 150, "ether": 0 }
+    },
+    {
+      "object_id": "OBJ_BED_B_001",
+      "name": "B 등급 침대",
+      "tier": "B",
+      "metadata": {
+        "base_price": { "gold": 300, "ether": 0 },
+        "spatial_volume": 8
+      },
+      "owned_count": 0,
+      "last_purchased": null,
+      "current_value": { "gold": 300, "ether": 0 }
+    },
+    {
+      "object_id": "OBJ_SOFA_A_001",
+      "name": "A 등급 소파",
+      "tier": "A",
+      "metadata": {
+        "base_price": { "gold": 500, "ether": 0 },
+        "spatial_volume": 6
+      },
+      "owned_count": 0,
+      "last_purchased": null,
+      "current_value": { "gold": 500, "ether": 0 }
+    },
+    {
+      "object_id": "OBJ_CHAIR_S_001",
+      "name": "S 등급 의자",
+      "tier": "S",
+      "metadata": {
+        "base_price": { "gold": 1000, "ether": 0 },
+        "spatial_volume": 1
+      },
+      "owned_count": 0,
+      "last_purchased": null,
+      "current_value": { "gold": 1000, "ether": 0 }
+    }
+  ],
+  "system_rules": {
+    "max_inventory_size": 100,
+    "price_calculation": {
+      "base_formula": "base_price * level_multiplier",
+      "level_multiplier": "1.0 + (emily_level * 0.05)"
+    }
+  }
+}

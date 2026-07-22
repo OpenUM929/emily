@@ -1,0 +1,233 @@
+{
+  "schedule_system": {
+    "time_periods": {
+      "morning": {
+        "id": "AM",
+        "name": "오전",
+        "start_time": "06:00",
+        "end_time": "12:00",
+        "description": "주요 활동 시간대"
+      },
+      "afternoon": {
+        "id": "PM",
+        "name": "오후",
+        "start_time": "12:00",
+        "end_time": "18:00",
+        "description": "보조 활동 시간대"
+      }
+    },
+    "activities": [
+      {
+        "id": "ACT_CLEANING",
+        "name": "청소",
+        "time_period": ["AM", "PM"],
+        "energy_cost": {
+          "user": 10,
+          "emily": 15
+        },
+        "effects": {
+          "room_cleanliness": {
+            "value": 10,
+            "metadata_ref": "effect_metadata.json/effects/room_cleanliness"
+          },
+          "affection": {
+            "value": 3,
+            "metadata_ref": "effect_metadata.json/effects/affection"
+          },
+          "trust_level": {
+            "value": 1,
+            "metadata_ref": "effect_metadata.json/effects/trust_level"
+          }
+        },
+        "requirements": {
+          "user_energy_min": 20,
+          "emily_energy_min": 20,
+          "environment_objects": ["desk", "bookshelf"]
+        },
+        "description": "방을 청소하며 정리정돈",
+        "persona_refusal_dialogue": "죄송합니다... 아직 체력이 충분하지 않아 청소를 시작하기가 두려워요. 이 낡은 책상 위에 먼지만 살살 털어도 될까요?"
+      },
+      {
+        "id": "ACT_COOKING",
+        "name": "요리",
+        "time_period": ["AM", "PM"],
+        "energy_cost": {
+          "user": 15,
+          "emily": -5
+        },
+        "effects": {
+          "cooking_skill": {
+            "value": 5,
+            "metadata_ref": "effect_metadata.json/effects/cooking_skill"
+          },
+          "affection": {
+            "value": 5,
+            "metadata_ref": "effect_metadata.json/effects/affection"
+          },
+          "energy_recovery": {
+            "value": 10,
+            "metadata_ref": "effect_metadata.json/effects/energy_recovery"
+          }
+        },
+        "requirements": {
+          "user_energy_min": 25,
+          "kitchen_available": true
+        },
+        "description": "요리를 통해 요리 실력 상승"
+      },
+      {
+        "id": "ACT_EXERCISE",
+        "name": "운동",
+        "time_period": ["AM"],
+        "energy_cost": {
+          "user": -5,
+          "emily": 10
+        },
+        "effects": {
+          "strength": {
+            "value": 3,
+            "metadata_ref": "effect_metadata.json/effects/strength"
+          },
+          "affection": {
+            "value": 1,
+            "metadata_ref": "effect_metadata.json/effects/affection"
+          },
+          "fatigue": {
+            "value": 10,
+            "metadata_ref": "effect_metadata.json/effects/fatigue"
+          }
+        },
+        "requirements": {
+          "user_energy_min": 30,
+          "outdoor_space": true
+        },
+        "description": "운동을 통해 체력 강화"
+      },
+      {
+        "id": "ACT_STUDY",
+        "name": "공부",
+        "time_period": ["AM", "PM"],
+        "energy_cost": {
+          "user": 10,
+          "emily": 5
+        },
+        "effects": {
+          "knowledge": {
+            "value": 5,
+            "metadata_ref": "effect_metadata.json/effects/knowledge"
+          },
+          "wisdom": {
+            "value": 3,
+            "metadata_ref": "effect_metadata.json/effects/wisdom"
+          },
+          "affection": {
+            "value": 2,
+            "metadata_ref": "effect_metadata.json/effects/affection"
+          }
+        },
+        "requirements": {
+          "user_energy_min": 20,
+          "library_available": true,
+          "environment_objects": ["desk", "books"]
+        },
+        "description": "학문적 지식 습득",
+        "ether_options": {
+          "enhanced_study": {
+            "cost": {
+              "ether": 10
+            },
+            "effects": {
+              "knowledge": {
+                "value": 8,
+                "metadata_ref": "effect_metadata.json/effects/knowledge"
+              },
+              "wisdom": {
+                "value": 5,
+                "metadata_ref": "effect_metadata.json/effects/wisdom"
+              },
+              "affection": {
+                "value": 4,
+                "metadata_ref": "effect_metadata.json/effects/affection"
+              },
+              "ether_sensitivity": {
+                "value": 2,
+                "metadata_ref": "effect_metadata.json/effects/ether_sensitivity"
+              }
+            },
+            "description": "에테르를 사용해 마력 감응을 높인 집중 학습"
+          }
+        },
+        "environment_interaction": "낡은 오크 책상 위에 펼쳐진 마법 이론서를 읽으며 깊은 사색에 잠깁니다"
+      },
+      {
+        "id": "ACT_REST",
+        "name": "휴식",
+        "time_period": ["AM", "PM"],
+        "energy_cost": {
+          "user": -20,
+          "emily": -25
+        },
+        "effects": {
+          "energy_recovery": {
+            "value": 25,
+            "metadata_ref": "effect_metadata.json/effects/energy_recovery"
+          },
+          "fatigue_reduction": {
+            "value": -20,
+            "metadata_ref": "effect_metadata.json/effects/fatigue_reduction"
+          },
+          "affection": {
+            "value": 1,
+            "metadata_ref": "effect_metadata.json/effects/affection"
+          }
+        },
+        "requirements": {
+          "user_energy_max": 100,
+          "emily_energy_max": 100
+        },
+        "description": "휴식을 통해 체력 회복"
+      },
+      {
+        "id": "ACT_CONVERSATION",
+        "name": "대화",
+        "time_period": ["AM", "PM"],
+        "energy_cost": {
+          "user": 5,
+          "emily": 5
+        },
+        "effects": {
+          "affection": {
+            "value": 8,
+            "metadata_ref": "effect_metadata.json/effects/affection"
+          },
+          "trust_level": {
+            "value": 5,
+            "metadata_ref": "effect_metadata.json/effects/trust_level"
+          },
+          "understanding_score": {
+            "value": 3,
+            "metadata_ref": "effect_metadata.json/effects/understanding_score"
+          }
+        },
+        "requirements": {
+          "user_energy_min": 10,
+          "emily_energy_min": 10,
+          "environment_objects": ["desk", "chair"]
+        },
+        "description": "대화를 통해 관계 강화",
+        "environment_interaction": "책상에 마주 앉아 조용히 대화를 나눕니다",
+        "persona_dialogue": "당신의 따뜻한 미소가 제 마음을 녹여줍니다..."
+      }
+    ],
+    "activity_rules": {
+      "max_daily_activities": 6,
+      "energy_threshold": 20,
+      "fatigue_accumulation": true,
+      "skill_progression": true,
+      "period_limit": {
+        "AM": 1,
+        "PM": 1
+      }
+    }
+  }
+}

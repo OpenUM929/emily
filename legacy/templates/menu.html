@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}에밀리 하우징 시스템{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="main-content">
+            <div class="grid">
+                <div class="card">
+                    <h3>📊 에밀리 상태</h3>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <div class="status-label">다음 일정</div>
+                            <div class="status-value">청소 (15분 후)</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">에너지</div>
+                            <div class="status-value">{{ emily.energy }}%</div>
+                        </div>
+                    </div>
+
+                    <div class="message success" style="margin-top: 20px;">
+                        <strong>💡 오늘의 선택:</strong> 에밀리와 함께 방을 꾸미는 시간을 가질까요?
+                    </div>
+
+                    <div class="controls" style="margin-top: 30px;">
+                        <button class="btn btn-primary" onclick="window.location.href='/housing'">
+                            🏠 하우징 시작
+                        </button>
+                        <button class="btn btn-secondary" onclick="window.location.href='/inventory'">
+                            🎒 인벤토리
+                        </button>
+                        <button class="btn btn-secondary" onclick="window.location.href='/schedule'">
+                            📅 스케줄 진행
+                        </button>
+                        <button class="btn btn-info" onclick="window.location.href='/conversation'">
+                            💬 에밀리와 대화
+                        </button>
+                        <button class="btn btn-danger" onclick="restEmily()">
+                            😴 에밀리 휴식
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📊 에밀리 상세 정보</h3>
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <div class="status-label">성격</div>
+                            <div class="status-value">{{ emily.mbti }}</div>
+                        </div>
+                        <div class="status-item">
+                            <div class="status-label">레벨</div>
+                            <div class="status-value">{{ emily.level }}</div>
+                        </div>
+                    </div>
+
+                    <div class="message" style="margin-top: 20px; background: #e3f2fd; color: #1565c0; border-color: #90caf9;">
+                        <strong>📋 선택 옵션:</strong>
+                        <br>• <kbd>하우징</kbd> - 방 꾸미기와 가구 배치
+                        <br>• <kbd>스케줄</kbd> - 일정에 따라 청소, 요리, 훈련 진행
+                        <br>• <kbd>휴식</kbd> - 에밀리의 에너지 회복
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            container.insertBefore(messageDiv, container.firstChild);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        function restEmily() {
+            fetch('/emily/rest', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    showMessage(data.message, data.success ? 'success' : 'error');
+                    if (data.success) {
+                        setTimeout(() => location.reload(), 1500);
+                    }
+                });
+        }
+    </script>
+{% endblock %}

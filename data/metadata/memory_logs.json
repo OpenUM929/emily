@@ -1,0 +1,55 @@
+{
+  "memory_logs": [
+    {
+      "log_id": "LOG_MEMORY_001",
+      "timestamp": "2026-01-29T10:00:00",
+      "type": "anchor",
+      "tier": "S",
+      "content": "플레이어가 처음 선물해준 낡은 오크 책상",
+      "emotional_impact": 10,
+      "tags": ["선물", "첫만남", "책상"],
+      "context": {
+        "location": "플레이어의 방",
+        "participants": ["에밀리", "플레이어"],
+        "related_objects": ["오크 책상"]
+      },
+      "importance": 1.0
+    },
+    {
+      "log_id": "LOG_MEMORY_002",
+      "timestamp": "2026-01-29T17:30:00",
+      "type": "anchor",
+      "tier": "S",
+      "content": "스테인드글라스 창문에서 함께 본 노을",
+      "emotional_impact": 8,
+      "tags": ["노을", "대화", "창문"],
+      "context": {
+        "location": "플레이어의 방",
+        "participants": ["에밀리", "플레이어"],
+        "related_objects": ["스테인드글라스 창문"]
+      },
+      "importance": 0.9
+    },
+    {
+      "log_id": "LOG_MEMORY_003",
+      "timestamp": "2026-01-30T13:00:00",
+      "type": "recent",
+      "tier": "B",
+      "content": "플레이어가 선물해준 낡은 책을 선반에 정리했다.",
+      "emotional_impact": 5,
+      "tags": ["책", "선반", "정리"],
+      "context": {
+        "location": "도서관",
+        "participants": ["에밀리"],
+        "related_objects": ["낡은 책", "선반"]
+      },
+      "importance": 0.7
+    }
+  ],
+  "compression_threshold": 100,
+  "compression_rules": {
+    "emotional_impact_threshold": 3,
+    "age_threshold_days": 30,
+    "frequency_threshold": 1
+  }
+}

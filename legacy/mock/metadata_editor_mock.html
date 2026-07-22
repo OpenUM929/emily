@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>메타데이터 관리 시스템</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .field-item {
+            transition: all 0.2s ease;
+        }
+        .field-item:hover {
+            background-color: #f3f4f6;
+        }
+        .field-item.dragging {
+            opacity: 0.5;
+            transform: scale(1.02);
+        }
+        .field-item.drag-over {
+            border-top: 2px solid #3b82f6;
+        }
+        .json-preview {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body class="bg-slate-100">
+    <div class="flex h-screen overflow-hidden">
+        <!-- 좌측 사이드바 -->
+        <aside class="w-64 bg-white border-r border-slate-300 flex flex-col shadow-sm">
+            <div class="p-4 border-b border-slate-200 bg-slate-50">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <h1 class="font-bold text-lg">메타데이터 에디터</h1>
+                </div>
+            </div>
+
+            <!-- 메타데이터 카테고리 -->
+            <nav class="flex-1 overflow-y-auto p-2">
+                <div class="space-y-1">
+                    <button 
+                        onclick="loadMetadata('housing')"
+                        class="w-full flex items-center gap-2 p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors text-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        <span>하우징 시스템</span>
+                    </button>
+
+                    <button 
+                        onclick="loadMetadata('object')"
+                        class="w-full flex items-center gap-2 p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors text-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path>
+                        </svg>
+                        <span>오브젝트</span>
+                    </button>
+
+                    <button 
+                        onclick="loadMetadata('schedule')"
+                        class="w-full flex items-center gap-2 p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors text-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <span>스케줄</span>
+                    </button>
+
+                    <button 
+                        onclick="loadMetadata('effect')"
+                        class="w-full flex items-center gap-2 p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors text-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        <span>효과</span>
+                    </button>
+
+                    <button 
+                        onclick="loadMetadata('emily')"
+                        class="w-full flex items-center gap-2 p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors text-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>에밀리</span>
+                    </button>
+
+                    <button 
+                        onclick="loadMetadata('user')"
+                        class="w-full flex items-center gap-2 p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors text-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                        <span>사용자</span>
+                    </button>
+
+                    <button 
+                        onclick="loadMetadata('warehouse')"
+                        class="w-full flex items-center gap-2 p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors text-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                        <span>창고</span>
+                    </button>
+
+                    <button 
+                        onclick="loadMetadata('quest')"
+                        class="w-full flex items-center gap-2 p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors text-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>퀘스트</span>
+                    </button>
+
+                    <button 
+                        onclick="loadMetadata('economy')"
+                        class="w-full flex items-center gap-2 p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors text-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>경제</span>
+                    </button>
+
+                    <button 
+                        onclick="loadMetadata('animation')"
+                        class="w-full flex items-center gap-2 p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors text-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>애니메이션</span>
+                    </button>
+
+                    <button 
+                        onclick="loadMetadata('system')"
+                        class="w-full flex items-center gap-2 p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors text-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                        <span>시스템</span>
+                    </button>
+
+                    <button 
+                        onclick="loadMetadata('user_actions')"
+                        class="w-full flex items-center gap-2 p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors text-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        <span>사용자 행동</span>
+                    </button>
+
+                    <button 
+                        onclick="loadMetadata('user_badges')"
+                        class="w-full flex items-center gap-2 p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors text-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                        </svg>
+                        <span>사용자 뱃지</span>
+                    </button>
+
+                    <button 
+                        onclick="loadMetadata('memory_logs')"
+                        class="w-full flex items-center gap-2 p-2 rounded hover:bg-slate-100 text-slate-700 transition-colors text-sm"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>메모리 로그</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- 저장 버튼 -->
+            <div class="p-4 border-t border-slate-200 bg-slate-50">
+                <button 
+                    onclick="saveMetadata()"
+                    class="w-full bg-slate-800 hover:bg-slate-700 text-white py-2 px-4 rounded text-sm flex items-center justify-center gap-2 transition-colors font-medium"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path>
+                    </svg>
+                    전체 데이터 저장
+                </button>
+            </div>
+        </aside>
+
+        <!-- 메인 에디터 영역 -->
+        <main class="flex-1 overflow-y-auto bg-slate-100 p-6">
+            <div class="max-w-5xl mx-auto">
+                <header class="mb-6 flex justify-between items-center">
+                    <div>
+                        <h2 id="metadata-title" class="text-2xl font-bold text-slate-900">메타데이터 선택</h2>
+                        <p id="metadata-description" class="text-sm text-slate-500 mt-1">수정할 메타데이터 카테고리를 선택하세요</p>
+                    </div>
+                </header>
+
+                <!-- 필드 관리 인터페이스 -->
+                <div id="field-editor" class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-2">
+                        <h3 class="font-bold text-slate-700">필드 관리</h3>
+                        <div class="flex gap-2">
+                            <button 
+                                onclick="validateMetadata()"
+                                class="text-xs bg-blue-100 text-blue-700 px-3 py-1 rounded hover:bg-blue-200 transition-colors"
+                            >
+                                ✔️ 유효성 검증
+                            </button>
+                            <button 
+                                onclick="clearChanges()"
+                                class="text-xs bg-red-100 text-red-700 px-3 py-1 rounded hover:bg-red-200 transition-colors"
+                            >
+                                🔄 변경 취소
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 필드 목록 -->
+                    <div id="field-list" class="space-y-2"></div>
+
+                    <!-- 추가 버튼 -->
+                    <button 
+                        onclick="addField()"
+                        class="mt-4 w-full bg-green-100 text-green-700 py-2 px-4 rounded hover:bg-green-200 transition-colors text-sm flex items-center justify-center gap-2"
+                    >
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        새로운 필드 추가
+                    </button>
+                </div>
+
+                <!-- 실시간 JSON 프리뷰 -->
+                <div class="mt-8 mb-10">
+                    <h4 class="text-xs font-bold text-slate-400 mb-2 uppercase flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg> 실시간 데이터 프리뷰 (JSON)
+                    </h4>
+                    <pre class="bg-slate-800 text-slate-300 p-4 rounded text-[11px] overflow-x-auto shadow-inner border border-slate-700 leading-relaxed font-mono json-preview" id="json-preview"></pre>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentMetadata = null;
+        let currentCategory = null;
+        let originalMetadata = null;
+
+        // 메타데이터 로드
+        async function loadMetadata(category) {
+            try {
+                const response = await fetch(`/api/metadata/${category}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    currentMetadata = result.data;
+                    originalMetadata = JSON.parse(JSON.stringify(result.data));
+                    currentCategory = category;
+                    
+                    // 메타데이터 카테고리별 에디터 표시
+                    document.getElementById('metadata-title').textContent = `${category} 메타데이터`;
+                    document.getElementById('metadata-description').textContent = `${category} 메타데이터를 수정할 수 있습니다.`;
+                    
+                    // 필드 목록 렌더링
+                    renderFields();
+                    
+                    // JSON 프리뷰 업데이트
+                    document.getElementById('json-preview').textContent = JSON.stringify(currentMetadata, null, 2);
+                } else {
+                    alert('메타데이터 로드 실패: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error loading metadata:', error);
+                alert('메타데이터 로드 중 오류가 발생했습니다.');
+            }
+        }
+
+        // 필드 목록 렌더링
+        function renderFields() {
+            const fieldList = document.getElementById('field-list');
+            fieldList.innerHTML = '';
+            
+            if (!currentMetadata) {
+                fieldList.innerHTML = '<p class="text-center text-slate-500 py-10">메타데이터를 선택하세요</p>';
+                return;
+            }
+            
+            renderFieldRecursive('', currentMetadata, fieldList);
+        }
+
+        // 재귀적 필드 렌더링
+        function renderFieldRecursive(path, value, parentElement) {
+            if (typeof value === 'object' && value !== null) {
+                if (Array.isArray(value)) {
+                    renderArrayField(path, value, parentElement);
+                } else {
+                    renderObjectField(path, value, parentElement);
+                }
+            } else {
+                renderPrimitiveField(path, value, parentElement);
+            }
+        }
+
+        // 원시 타입 필드 렌더링
+        function renderPrimitiveField(path, value, parentElement) {
+            const fieldId = path || 'root';
+            const fieldType = typeof value;
+            
+            const fieldItem = document.createElement('div');
+            fieldItem.className = 'field-item p-3 rounded border border-slate-200 bg-slate-50';
+            fieldItem.innerHTML = `
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-bold text-slate-600">${fieldId}</span>
+                    <div class="flex gap-1">
+                        <span class="text-xs text-slate-500">${fieldType}</span>
+                        <button 
+                            onclick="copyField('${path}')"
+                            class="text-xs text-blue-500 hover:text-blue-700"
+                            title="복제"
+                        >
+                            📄
+                        </button>
+                        <button 
+                            onclick="removeField('${path}')"
+                            class="text-xs text-red-500 hover:text-red-700"
+                            title="삭제"
+                        >
+                            ×
+                        </button>
+                    </div>
+                </div>
+                <input 
+                    type="${fieldType === 'boolean' ? 'checkbox' : 'text'}"
+                    ${fieldType === 'boolean' ? (value ? 'checked' : '') : `value="${value}"`}
+                    onchange="updateField('${path}', this)"
+                    class="w-full ${fieldType === 'boolean' ? 'w-auto' : 'border border-slate-300 rounded p-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none'}"
+                >
+            `;
+            
+            parentElement.appendChild(fieldItem);
+        }
+
+        // 객체 타입 필드 렌더링
+        function renderObjectField(path, value, parentElement) {
+            const fieldId = path || 'root';
+            
+            const fieldItem = document.createElement('div');
+            fieldItem.className = 'field-item p-3 rounded border border-slate-200 bg-slate-50';
+            fieldItem.innerHTML = `
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-bold text-slate-600">${fieldId}</span>
+                    <div class="flex gap-1">
+                        <span class="text-xs text-slate-500">object</span>
+                        <button 
+                            onclick="addSubField('${path}')"
+                            class="text-xs text-green-500 hover:text-green-700"
+                            title="하위 필드 추가"
+                        >
+                            +
+                        </button>
+                        <button 
+                            onclick="copyField('${path}')"
+                            class="text-xs text-blue-500 hover:text-blue-700"
+                            title="복제"
+                        >
+                            📄
+                        </button>
+                        <button 
+                            onclick="removeField('${path}')"
+                            class="text-xs text-red-500 hover:text-red-700"
+                            title="삭제"
+                        >
+                            ×
+                        </button>
+                    </div>
+                </div>
+                <div class="ml-4 space-y-2" id="subfields-${fieldId}"></div>
+            `;
+            
+            parentElement.appendChild(fieldItem);
+            
+            // 하위 필드 렌더링
+            const subFieldsContainer = fieldItem.querySelector(`#subfields-${fieldId}`);
+            Object.entries(value).forEach(([key, val]) => {
+                const subPath = path ? `${path}.${key}` : key;
+                renderFieldRecursive(subPath, val, subFieldsContainer);
+            });
+        }
+
+        // 배열 타입 필드 렌더링
+        function renderArrayField(path, value, parentElement) {
+            const fieldId = path || 'root';
+            
+            const fieldItem = document.createElement('div');
+            fieldItem.className = 'field-item p-3 rounded border border-slate-200 bg-slate-50';
+            fieldItem.innerHTML = `
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-bold text-slate-600">${fieldId}</span>
+                    <div class="flex gap-1">
+                        <span class="text-xs text-slate-500">array</span>
+                        <button 
+                            onclick="addArrayItem('${path}')"
+                            class="text-xs text-green-500 hover:text-green-700"
+                            title="항목 추가"
+                        >
+                            +
+                        </button>
+                        <button 
+                            onclick="copyField('${path}')"
+                            class="text-xs text-blue-500 hover:text-blue-700"
+                            title="복제"
+                        >
+                            📄
+                        </button>
+                        <button 
+                            onclick="removeField('${path}')"
+                            class="text-xs text-red-500 hover:text-red-700"
+                            title="삭제"
+                        >
+                            ×
+                        </button>
+                    </div>
+                </div>
+                <div class="ml-4 space-y-2" id="array-items-${fieldId}"></div>
+            `;
+            
+            parentElement.appendChild(fieldItem);
+            
+            // 배열 항목 렌더링
+            const arrayItemsContainer = fieldItem.querySelector(`#array-items-${fieldId}`);
+            value.forEach((item, index) => {
+                const itemPath = path ? `${path}[${index}]` : `[${index}]`;
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'p-2 bg-white rounded border border-slate-200';
+                itemDiv.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500">항목 ${index + 1}</span>
+                        <div class="flex gap-1">
+                            <button 
+                                onclick="moveArrayItem('${path}', ${index}, -1)"
+                                class="text-xs text-slate-500 hover:text-blue-700"
+                                title="위로"
+                            >
+                                ↑
+                            </button>
+                            <button 
+                                onclick="moveArrayItem('${path}', ${index}, 1)"
+                                class="text-xs text-slate-500 hover:text-blue-700"
+                                title="아래로"
+                            >
+                                ↓
+                            </button>
+                            <button 
+                                onclick="addArrayItem('${path}', ${index + 1})"
+                                class="text-xs text-green-500 hover:text-green-700"
+                                title="삽입"
+                            >
+                                +
+                            </button>
+                            <button 
+                                onclick="copyArrayItem('${path}', ${index})"
+                                class="text-xs text-blue-500 hover:text-blue-700"
+                                title="복제"
+                            >
+                                📄
+                            </button>
+                            <button 
+                                onclick="removeArrayItem('${path}', ${index})"
+                                class="text-xs text-red-500 hover:text-red-700"
+                                title="삭제"
+                            >
+                                ×
+                            </button>
+                        </div>
+                    </div>
+                    <div id="array-item-${index}"></div>
+                `;
+                
+                arrayItemsContainer.appendChild(itemDiv);
+                
+                // 항목 내용 렌더링
+                const itemContent = itemDiv.querySelector(`#array-item-${index}`);
+                renderFieldRecursive(itemPath, item, itemContent);
+            });
+        }
+
+        // 필드 업데이트
+        function updateField(path, element) {
+            let value;
+            
+            if (element.type === 'checkbox') {
+                value = element.checked;
+            } else if (!isNaN(element.value)) {
+                value = parseFloat(element.value);
+            } else if (element.value.startsWith('{') || element.value.startsWith('[')) {
+                try {
+                    value = JSON.parse(element.value);
+                } catch (e) {
+                    value = element.value;
+                }
+            } else {
+                value = element.value;
+            }
+            
+            updatePath(currentMetadata, path, value);
+            document.getElementById('json-preview').textContent = JSON.stringify(currentMetadata, null, 2);
+        }
+
+        // 경로 기반 값 업데이트
+        function updatePath(obj, path, value) {
+            if (!path) {
+                currentMetadata = value;
+                return;
+            }
+            
+            const keys = parsePath(path);
+            let current = obj;
+            
+            for (let i = 0; i < keys.length - 1; i++) {
+                const key = keys[i];
+                if (!current[key]) {
+                    current[key] = isNaN(parseInt(keys[i + 1])) ? {} : [];
+                }
+                current = current[key];
+            }
+            
+            current[keys[keys.length - 1]] = value;
+        }
+
+        // 경로 파싱
+        function parsePath(path) {
+            const keys = [];
+            let currentKey = '';
+            let inBracket = false;
+            
+            for (let i = 0; i < path.length; i++) {
+                const char = path[i];
+                
+                if (char === '[') {
+                    inBracket = true;
+                    if (currentKey) {
+                        keys.push(currentKey);
+                        currentKey = '';
+                    }
+                } else if (char === ']') {
+                    inBracket = false;
+                    if (currentKey) {
+                        keys.push(parseInt(currentKey));
+                        currentKey = '';
+                    }
+                } else if (char === '.' && !inBracket) {
+                    if (currentKey) {
+                        keys.push(currentKey);
+                        currentKey = '';
+                    }
+                } else {
+                    currentKey += char;
+                }
+            }
+            
+            if (currentKey) {
+                keys.push(isNaN(parseInt(currentKey)) ? currentKey : parseInt(currentKey));
+            }
+            
+            return keys;
+        }
+
+        // 필드 추가
+        function addField() {
+            const fieldName = prompt('필드 이름을 입력하세요:');
+            if (!fieldName) return;
+            
+            const fieldValue = prompt('필드 값을 입력하세요:');
+            const parsedValue = parseValue(fieldValue);
+            
+            if (currentMetadata) {
+                if (typeof currentMetadata === 'object') {
+                    currentMetadata[fieldName] = parsedValue;
+                    renderFields();
+                    document.getElementById('json-preview').textContent = JSON.stringify(currentMetadata, null, 2);
+                } else {
+                    alert('루트 레벨에 필드를 추가할 수 없습니다.');
+                }
+            } else {
+                currentMetadata = { [fieldName]: parsedValue };
+                renderFields();
+                document.getElementById('json-preview').textContent = JSON.stringify(currentMetadata, null, 2);
+            }
+        }
+
+        // 하위 필드 추가
+        function addSubField(path) {
+            const fieldName = prompt('필드 이름을 입력하세요:');
+            if (!fieldName) return;
+            
+            const fieldValue = prompt('필드 값을 입력하세요:');
+            const parsedValue = parseValue(fieldValue);
+            
+            const keys = parsePath(path);
+            let current = currentMetadata;
+            
+            for (let i = 0; i < keys.length; i++) {
+                const key = keys[i];
+                if (!current[key]) {
+                    current[key] = isNaN(parseInt(key)) ? {} : [];
+                }
+                current = current[key];
+            }
+            
+            current[fieldName] = parsedValue;
+            renderFields();
+            document.getElementById('json-preview').textContent = JSON.stringify(currentMetadata, null, 2);
+        }
+
+        // 배열 항목 추가
+        function addArrayItem(path, index = -1) {
+            const itemValue = prompt('항목 값을 입력하세요:');
+            const parsedValue = parseValue(itemValue);
+            
+            const keys = parsePath(path);
+            let current = currentMetadata;
+            
+            for (let i = 0; i < keys.length; i++) {
+                const key = keys[i];
+                if (!current[key]) {
+                    current[key] = [];
+                }
+                current = current[key];
+            }
+            
+            if (index === -1) {
+                current.push(parsedValue);
+            } else {
+                current.splice(index, 0, parsedValue);
+            }
+            
+            renderFields();
+            document.getElementById('json-preview').textContent = JSON.stringify(currentMetadata, null, 2);
+        }
+
+        // 필드 삭제
+        function removeField(path) {
+            if (!confirm('이 필드를 삭제하시겠습니까?')) return;
+            
+            if (!path) {
+                currentMetadata = null;
+            } else {
+                const keys = parsePath(path);
+                let current = currentMetadata;
+                
+                for (let i = 0; i < keys.length - 1; i++) {
+                    current = current[keys[i]];
+                }
+                
+                delete current[keys[keys.length - 1]];
+            }
+            
+            renderFields();
+            document.getElementById('json-preview').textContent = JSON.stringify(currentMetadata, null, 2);
+        }
+
+        // 배열 항목 삭제
+        function removeArrayItem(path, index) {
+            if (!confirm('이 항목을 삭제하시겠습니까?')) return;
+            
+            const keys = parsePath(path);
+            let current = currentMetadata;
+            
+            for (let i = 0; i < keys.length; i++) {
+                current = current[keys[i]];
+            }
+            
+            current.splice(index, 1);
+            renderFields();
+            document.getElementById('json-preview').textContent = JSON.stringify(currentMetadata, null, 2);
+        }
+
+        // 배열 항목 이동
+        function moveArrayItem(path, index, direction) {
+            const keys = parsePath(path);
+            let current = currentMetadata;
+            
+            for (let i = 0; i < keys.length; i++) {
+                current = current[keys[i]];
+            }
+            
+            if (direction === -1 && index > 0) {
+                [current[index], current[index - 1]] = [current[index - 1], current[index]];
+            } else if (direction === 1 && index < current.length - 1) {
+                [current[index], current[index + 1]] = [current[index + 1], current[index]];
+            }
+            
+            renderFields();
+            document.getElementById('json-preview').textContent = JSON.stringify(currentMetadata, null, 2);
+        }
+
+        // 필드 복제
+        function copyField(path) {
+            const copyName = prompt('복제할 필드 이름을 입력하세요:');
+            if (!copyName) return;
+            
+            const keys = parsePath(path);
+            let current = currentMetadata;
+            
+            for (let i = 0; i < keys.length; i++) {
+                current = current[keys[i]];
+            }
+            
+            const copiedValue = JSON.parse(JSON.stringify(current));
+            
+            if (path) {
+                const parentKeys = parsePath(path.split(/[.\[\]]/).filter(key => key).slice(0, -1).join('.'));
+                let parent = currentMetadata;
+                
+                for (let i = 0; i < parentKeys.length; i++) {
+                    parent = parent[parentKeys[i]];
+                }
+                
+                parent[copyName] = copiedValue;
+            } else {
+                currentMetadata = copiedValue;
+            }
+            
+            renderFields();
+            document.getElementById('json-preview').textContent = JSON.stringify(currentMetadata, null, 2);
+        }
+
+        // 배열 항목 복제
+        function copyArrayItem(path, index) {
+            const keys = parsePath(path);
+            let current = currentMetadata;
+            
+            for (let i = 0; i < keys.length; i++) {
+                current = current[keys[i]];
+            }
+            
+            const copiedValue = JSON.parse(JSON.stringify(current[index]));
+            current.splice(index + 1, 0, copiedValue);
+            
+            renderFields();
+            document.getElementById('json-preview').textContent = JSON.stringify(currentMetadata, null, 2);
+        }
+
+        // 값 파싱
+        function parseValue(value) {
+            if (value === 'true') return true;
+            if (value === 'false') return false;
+            if (!isNaN(value)) return parseFloat(value);
+            if (value.startsWith('{') || value.startsWith('[')) {
+                try {
+                    return JSON.parse(value);
+                } catch (e) {
+                    return value;
+                }
+            }
+            return value;
+        }
+
+        // 유효성 검증
+        function validateMetadata() {
+            try {
+                // 간단한 유효성 검증
+                JSON.parse(JSON.stringify(currentMetadata));
+                alert('유효성 검증 성공!');
+                return true;
+            } catch (error) {
+                console.error('Validation error:', error);
+                alert('유효성 검증 실패:\n' + error.message);
+                return false;
+            }
+        }
+
+        // 변경 취소
+        function clearChanges() {
+            if (confirm('모든 변경사항을 취소하시겠습니까?')) {
+                currentMetadata = JSON.parse(JSON.stringify(originalMetadata));
+                renderFields();
+                document.getElementById('json-preview').textContent = JSON.stringify(currentMetadata, null, 2);
+            }
+        }
+
+        // 메타데이터 저장
+        async function saveMetadata() {
+            if (!currentMetadata || !currentCategory) {
+                alert('저장할 메타데이터가 선택되지 않았습니다.');
+                return;
+            }
+            
+            if (!validateMetadata()) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/metadata/${currentCategory}/save`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ data: currentMetadata })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('메타데이터가 성공적으로 저장되었습니다.');
+                    originalMetadata = JSON.parse(JSON.stringify(currentMetadata));
+                } else {
+                    alert('메타데이터 저장 실패: ' + result.message);
+                }
+            } catch (error) {
+                console.error('Error saving metadata:', error);
+                alert('메타데이터 저장 중 오류가 발생했습니다.');
+            }
+        }
+
+        // 초기 로드
+        document.addEventListener('DOMContentLoaded', function() {
+            renderFields();
+        });
+    </script>
+</body>
+</html>
