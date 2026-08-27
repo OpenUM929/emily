@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { BedDouble, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -15,16 +16,23 @@ import {
 } from "@/components/ui/dialog";
 import { restEmily, resetGame, type ActionResponse } from "@/app/actions";
 
-export function notifyResult(result: ActionResponse) {
+export function notifyResult(result: ActionResponse & { backupPath?: string }, push?: (path: string) => void) {
   if (result.ok) {
     toast.success(result.message);
     result.newBadges?.forEach((name) => toast.info(`🏆 배지 획득: ${name}`));
+    if (result.backupPath) {
+      toast.info(`백업 저장: ${result.backupPath}`);
+    }
+    if (result.pendingEventId) {
+      push?.("/events");
+    }
   } else {
     toast.error(result.message);
   }
 }
 
 export function DashboardActions() {
+  const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [resetOpen, setResetOpen] = useState(false);
 
@@ -32,7 +40,9 @@ export function DashboardActions() {
     <div className="flex gap-2 pt-1">
       <Button
         disabled={pending}
-        onClick={() => startTransition(async () => notifyResult(await restEmily()))}
+        onClick={() =>
+          startTransition(async () => notifyResult(await restEmily(), router.push.bind(router)))
+        }
       >
         <BedDouble /> 휴식하기 (+25)
       </Button>
@@ -59,7 +69,7 @@ export function DashboardActions() {
               disabled={pending}
               onClick={() =>
                 startTransition(async () => {
-                  notifyResult(await resetGame());
+                  notifyResult(await resetGame(), router.push.bind(router));
                   setResetOpen(false);
                 })
               }

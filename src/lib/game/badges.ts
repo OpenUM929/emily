@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   actionLogs,
@@ -10,6 +10,7 @@ import {
   userState,
 } from "@/db/schema";
 import { getBadgeDefs, getHousingSpaces, getSpace, type BadgeDef } from "@/lib/metadata";
+import { getActiveSlotId } from "./slot";
 
 /** 배지 criteria의 action_type과 실제 로그 타입 매핑 */
 const ACTION_TYPE_ALIASES: Record<string, string[]> = {
@@ -37,11 +38,12 @@ interface BadgeContext {
 
 async function buildContext(): Promise<BadgeContext> {
   const db = await getDb();
-  const logs = await db.select().from(actionLogs);
-  const [user] = await db.select().from(userState).where(eq(userState.id, 1));
-  const [emily] = await db.select().from(emilyState).where(eq(emilyState.id, 1));
-  const spaces = await db.select().from(ownedSpaces);
-  const inventory = await db.select().from(inventoryItems);
+  const slotId = await getActiveSlotId();
+  const logs = await db.select().from(actionLogs).where(eq(actionLogs.slotId, slotId));
+  const [user] = await db.select().from(userState).where(and(eq(userState.slotId, slotId), eq(userState.id, 1)));
+  const [emily] = await db.select().from(emilyState).where(and(eq(emilyState.slotId, slotId), eq(emilyState.id, 1)));
+  const spaces = await db.select().from(ownedSpaces).where(eq(ownedSpaces.slotId, slotId));
+  const inventory = await db.select().from(inventoryItems).where(eq(inventoryItems.slotId, slotId));
 
   const counts: Record<string, number> = {};
   for (const log of logs) counts[log.actionType] = (counts[log.actionType] ?? 0) + 1;
@@ -153,8 +155,9 @@ function evaluate(badge: BadgeDef, ctx: BadgeContext): { met: boolean; progress:
 /** 미획득 배지 판정 → 신규 획득 처리. 획득한 배지 이름 목록 반환 */
 export async function checkBadges(): Promise<string[]> {
   const db = await getDb();
+  const slotId = await getActiveSlotId();
   const ctx = await buildContext();
-  const earned = await db.select().from(earnedBadges);
+  const earned = await db.select().from(earnedBadges).where(eq(earnedBadges.slotId, slotId));
   const earnedIds = new Set(earned.map((b) => b.badgeId));
   const newlyEarned: string[] = [];
 
@@ -162,8 +165,9 @@ export async function checkBadges(): Promise<string[]> {
     if (earnedIds.has(badge.badge_id)) continue;
     if (!evaluate(badge, ctx).met) continue;
     const now = new Date().toISOString();
-    await db.insert(earnedBadges).values({ badgeId: badge.badge_id, earnedAt: now });
+    await db.insert(earnedBadges).values({ slotId, badgeId: badge.badge_id, earnedAt: now });
     await db.insert(notifications).values({
+      slotId,
       type: "badge_earned",
       message: `배지 획득: ${badge.icon} ${badge.name}`,
       createdAt: now,
@@ -181,8 +185,9 @@ export interface BadgeProgress extends BadgeDef {
 
 export async function getBadgeProgress(): Promise<BadgeProgress[]> {
   const db = await getDb();
+  const slotId = await getActiveSlotId();
   const ctx = await buildContext();
-  const earned = await db.select().from(earnedBadges);
+  const earned = await db.select().from(earnedBadges).where(eq(earnedBadges.slotId, slotId));
   const earnedMap = new Map(earned.map((b) => [b.badgeId, b.earnedAt]));
 
   return getBadgeDefs().map((badge) => {

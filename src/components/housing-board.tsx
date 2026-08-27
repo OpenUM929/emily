@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { ArrowUpRight, Eraser, MousePointerClick, PackageOpen, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -66,6 +67,7 @@ export function HousingBoard({
   ether,
 }: Props) {
   const [pending, startTransition] = useTransition();
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>({ kind: "idle" });
   const [selectedPlaced, setSelectedPlaced] = useState<number | null>(null);
 
@@ -84,6 +86,10 @@ export function HousingBoard({
       if (result.ok) {
         toast.success(result.message);
         result.newBadges?.forEach((n) => toast.info(`🏆 배지 획득: ${n}`));
+        if (result.pendingEventId) {
+          router.push("/events");
+          return;
+        }
       } else {
         toast.error(result.message);
       }

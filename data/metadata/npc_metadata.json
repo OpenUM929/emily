@@ -1,0 +1,161 @@
+{
+  "categories": {
+    "main": {
+      "name": "주요 등장인물",
+      "description": "스토리에 직접 등장하는 핵심 NPC",
+      "npcs": [
+        {
+          "id": "emily",
+          "name": "에밀리",
+          "grade": "S",
+          "job": "견습 용사",
+          "affiliation": "용사 길드",
+          "mbti_dimensions": {
+            "introversion_extroversion": -80,
+            "intuition_sensing": 60,
+            "thinking_feeling": -40,
+            "judging_perceiving": 30
+          },
+          "personality": "중재자",
+          "style": "조용하고 은유적이며 사색적임",
+          "traits": ["성실함", "약골", "심미안", "지식에 대한 갈망"],
+          "stats": {
+            "energy": { "current": 70, "max": 80 },
+            "self_control": { "current": 60, "max": 80 },
+            "knowledge": { "current": 45, "max": 80 },
+            "wisdom": { "current": 55, "max": 80 },
+            "strength": { "current": 20, "max": 80 },
+            "ether_sensitivity": { "current": 65, "max": 80 },
+            "affection": { "current": 80, "max": 80 }
+          },
+          "image": "/portraits/emily.png",
+          "color": "#8b5cf6",
+          "description": "견습 용사 에밀리"
+        },
+        {
+          "id": "player",
+          "name": "플레이어",
+          "grade": "B",
+          "job": "인테리어 디렉터",
+          "affiliation": "디자인 연합",
+          "mbti_dimensions": {
+            "introversion_extroversion": 10,
+            "intuition_sensing": 40,
+            "thinking_feeling": 20,
+            "judging_perceiving": -30
+          },
+          "personality": "현실주의자",
+          "style": "실용적이고 꼼꼼함",
+          "traits": ["프로 정신", "공간 감각"],
+          "stats": {
+            "energy": { "current": 50, "max": 60 },
+            "self_control": { "current": 50, "max": 60 },
+            "knowledge": { "current": 40, "max": 60 },
+            "wisdom": { "current": 45, "max": 60 },
+            "strength": { "current": 35, "max": 60 },
+            "ether_sensitivity": { "current": 30, "max": 60 },
+            "affection": { "current": 50, "max": 60 }
+          },
+          "image": "/portraits/player.png",
+          "color": "#3b82f6",
+          "description": "플레이어 본인"
+        }
+      ]
+    },
+    "support": {
+      "name": "조연",
+      "description": "주변 인물 및 조연급 NPC",
+      "npcs": [
+        {
+          "id": "NPC_LIBRARIAN_LOREN",
+          "name": "사서 로렌",
+          "grade": "B",
+          "job": "도서관 사서",
+          "affiliation": "에밀리 마을 도서관",
+          "mbti_dimensions": {
+            "introversion_extroversion": -60,
+            "intuition_sensing": 50,
+            "thinking_feeling": 20,
+            "judging_perceiving": 40
+          },
+          "personality": "학자",
+          "style": "조용하고 정확하며 책 벌레",
+          "traits": ["지식 욕구", "완벽주의", "고서 감정"],
+          "stats": {
+            "knowledge": { "current": 78, "max": 80 },
+            "wisdom": { "current": 70, "max": 80 },
+            "energy": { "current": 40, "max": 60 }
+          },
+          "color": "#0ea5e9",
+          "description": "고탑의 기록을 아는 유일한 사람. M4 고서 조사와 열쇠 힌트를 담당한다."
+        },
+        {
+          "id": "NPC_MERCHANT_PERO",
+          "name": "잡화상 페로",
+          "grade": "C",
+          "job": "행상",
+          "affiliation": "떠돌이 상단",
+          "mbti_dimensions": {
+            "introversion_extroversion": 70,
+            "intuition_sensing": -30,
+            "thinking_feeling": 30,
+            "judging_perceiving": -20
+          },
+          "personality": "활동가",
+          "style": "수다스럽고 눈치 빠름",
+          "traits": ["감각", "흥정", "소문 수집"],
+          "stats": {
+            "energy": { "current": 55, "max": 60 },
+            "self_control": { "current": 35, "max": 60 }
+          },
+          "color": "#f59e0b",
+          "description": "마을 잡화점을 돌보는 행상. 소모품 판매와 재료 매입을 맡는다."
+        },
+        {
+          "id": "NPC_BLACKSMITH_GARON",
+          "name": "대장장이 가론",
+          "grade": "B",
+          "job": "대장장이",
+          "affiliation": "가론 대장간",
+          "mbti_dimensions": {
+            "introversion_extroversion": 20,
+            "intuition_sensing": 60,
+            "thinking_feeling": 50,
+            "judging_perceiving": 30
+          },
+          "personality": "현실주의자",
+          "style": "말수 적고 손끝이 정확함",
+          "traits": ["장인 기질", "무뚝뚝", "의외로 다정"],
+          "stats": {
+            "strength": { "current": 75, "max": 80 },
+            "self_control": { "current": 65, "max": 80 }
+          },
+          "color": "#ef4444",
+          "description": "마을 유일의 대장장이. 무기 제작과 각성의 열쇠 복원(M9)을 맡는다."
+        },
+        {
+          "id": "NPC_GUILD_CLERK_MIA",
+          "name": "길드 접수원 미아",
+          "grade": "C",
+          "job": "길드 접수원",
+          "affiliation": "용사 길드 에밀리 마을 지부",
+          "mbti_dimensions": {
+            "introversion_extroversion": 40,
+            "intuition_sensing": 20,
+            "thinking_feeling": -20,
+            "judging_perceiving": 50
+          },
+          "personality": "관리자",
+          "style": "밝고 부지런하며 서류 천재",
+          "traits": ["친절", "꼼꼼함", "토벌 의뢰 관리"],
+          "stats": {
+            "knowledge": { "current": 45, "max": 60 },
+            "energy": { "current": 50, "max": 60 }
+          },
+          "color": "#22c55e",
+          "description": "용사 길드 접수원. 데일리 토벌 의뢰와 늑대의 시련 안내를 맡는다."
+        }
+      ]
+    }
+  }
+}

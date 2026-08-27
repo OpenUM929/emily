@@ -5,23 +5,25 @@ import { usePathname } from "next/navigation";
 import {
   Award,
   CalendarDays,
-  Database,
+  Compass,
   Home,
   House,
   Package,
+  Settings,
   ShoppingBag,
   Sparkles,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
-  { href: "/", label: "대시보드", icon: Home },
+  { href: "/dashboard", label: "대시보드", icon: Home },
+  { href: "/adventure", label: "모험", icon: Compass },
   { href: "/housing", label: "하우징", icon: House },
   { href: "/shop", label: "상점", icon: ShoppingBag },
   { href: "/inventory", label: "인벤토리", icon: Package },
   { href: "/schedule", label: "스케줄", icon: CalendarDays },
   { href: "/badges", label: "배지", icon: Award },
-  { href: "/admin/metadata", label: "메타데이터", icon: Database },
+  { href: "/settings", label: "설정", icon: Settings },
 ];
 
 export function AppSidebar() {
@@ -36,7 +38,7 @@ export function AppSidebar() {
       <nav className="flex flex-1 flex-col gap-1 p-3">
         {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
           const active =
-            href === "/" ? pathname === "/" : pathname.startsWith(href);
+            href === "/dashboard" ? pathname.startsWith("/dashboard") : pathname.startsWith(href);
           return (
             <Link
               key={href}

@@ -1,0 +1,201 @@
+{
+  "skills": [
+    {
+      "skill_id": "SK_POWER_STRIKE",
+      "name": "강력한 일격",
+      "type": "attack",
+      "target": "enemy",
+      "max_level": 5,
+      "required_level": 1,
+      "base_damage": [12, 15, 18, 22, 26],
+      "stat_scaling": { "strength": 0.8 },
+      "level_scaling": 1.2,
+      "cost": { "energy": 10 },
+      "cooldown": 1,
+      "description": "힘을 실은 강한 공격을 날린다."
+    },
+    {
+      "skill_id": "SK_MAGIC_ARROW",
+      "name": "마력 화살",
+      "type": "attack",
+      "target": "enemy",
+      "max_level": 5,
+      "required_level": 1,
+      "base_damage": [10, 13, 16, 20, 24],
+      "stat_scaling": { "ether_sensitivity": 0.9 },
+      "level_scaling": 1.1,
+      "cost": { "energy": 12 },
+      "cooldown": 1,
+      "description": "마력을 응축한 화살을 쏜다."
+    },
+    {
+      "skill_id": "SK_SELF_HEAL",
+      "name": "자기 회복",
+      "type": "heal",
+      "target": "self",
+      "max_level": 5,
+      "required_level": 1,
+      "heal": [15, 22, 30, 40, 52],
+      "stat_scaling": { "wisdom": 0.7 },
+      "level_scaling": 1,
+      "cost": { "energy": 15 },
+      "cooldown": 2,
+      "description": "자신의 체력을 회복한다."
+    },
+    {
+      "skill_id": "SK_GUARD",
+      "name": "방어 태세",
+      "type": "buff",
+      "target": "self",
+      "max_level": 5,
+      "required_level": 3,
+      "effects": [
+        { "stat": "defense", "value": [8, 10, 12, 14, 16], "unit": "percent", "duration": 1 }
+      ],
+      "cost": { "energy": 8 },
+      "cooldown": 2,
+      "description": "방어 태세를 취해 방어력을 높인다."
+    },
+    {
+      "skill_id": "SK_WEAKEN",
+      "name": "약화",
+      "type": "debuff",
+      "target": "enemy",
+      "max_level": 5,
+      "required_level": 3,
+      "effects": [
+        { "stat": "attack", "value": [6, 8, 10, 12, 14], "unit": "percent", "duration": 2 }
+      ],
+      "cost": { "energy": 10 },
+      "cooldown": 2,
+      "description": "적의 공격력을 약화시킨다."
+    },
+    {
+      "skill_id": "SK_STEALTH",
+      "name": "은신의 인장",
+      "type": "buff",
+      "target": "self",
+      "max_level": 5,
+      "required_level": 5,
+      "encounter_mult": [0.85, 0.78, 0.72, 0.66, 0.6],
+      "cost": { "energy": 0 },
+      "cooldown": 0,
+      "description": "기척을 숨겨 몬스터와의 조우 확률을 낮춘다. 보유만으로 효과가 적용된다."
+    },
+    {
+      "skill_id": "SK_FIRE_BOLT",
+      "name": "화염볼트",
+      "type": "attack",
+      "target": "enemy",
+      "max_level": 5,
+      "required_level": 7,
+      "base_damage": [18, 24, 30, 37, 45],
+      "stat_scaling": { "ether_sensitivity": 0.9 },
+      "level_scaling": 1.1,
+      "cost": { "energy": 14 },
+      "cooldown": 1,
+      "description": "응축한 화염탄을 적에게 쏘아붙인다."
+    },
+    {
+      "skill_id": "SK_HEAL_WAVE",
+      "name": "치유의 파동",
+      "type": "heal",
+      "target": "self",
+      "max_level": 5,
+      "required_level": 10,
+      "heal": [30, 42, 56, 72, 90],
+      "stat_scaling": { "wisdom": 0.8 },
+      "level_scaling": 1.05,
+      "cost": { "energy": 22 },
+      "cooldown": 3,
+      "description": "따뜻한 파동으로 몸을 감싸 크게 회복한다."
+    },
+    {
+      "skill_id": "SK_TAUNT",
+      "name": "도발",
+      "type": "buff",
+      "target": "self",
+      "max_level": 5,
+      "required_level": 13,
+      "taunt": true,
+      "effects": [
+        { "stat": "defense", "value": [10, 12, 14, 16, 18], "unit": "percent", "duration": 2 }
+      ],
+      "cost": { "energy": 12 },
+      "cooldown": 3,
+      "description": "적의 주의를 끌어당기고 방어 태세를 갖춘다."
+    },
+    {
+      "skill_id": "SK_MAGIC_BARRIER",
+      "name": "마법 장벽",
+      "type": "buff",
+      "target": "self",
+      "max_level": 5,
+      "required_level": 16,
+      "effects": [
+        { "stat": "defense", "value": [15, 18, 21, 24, 28], "unit": "percent", "duration": 2 }
+      ],
+      "cost": { "energy": 16 },
+      "cooldown": 3,
+      "description": "마력의 장벽을 세워 방어력을 크게 높인다."
+    },
+    {
+      "skill_id": "SK_HOLY_SMITE",
+      "name": "성스러운 스마이트",
+      "type": "attack",
+      "target": "enemy",
+      "max_level": 5,
+      "required_level": 19,
+      "base_damage": [40, 50, 61, 73, 86],
+      "stat_scaling": { "strength": 0.6, "ether_sensitivity": 0.6 },
+      "attribute_bonus": { "undead": 1.5 },
+      "level_scaling": 1.1,
+      "cost": { "energy": 24 },
+      "cooldown": 2,
+      "description": "성스러운 빛으로 내려친다. 언데드에게 큰 피해."
+    },
+    {
+      "skill_id": "SK_BLOOD_STEAL",
+      "name": "흡혈 검격",
+      "type": "attack",
+      "target": "enemy",
+      "max_level": 5,
+      "required_level": 22,
+      "base_damage": [48, 60, 73, 87, 102],
+      "stat_scaling": { "strength": 1.0 },
+      "drain_ratio": 0.5,
+      "level_scaling": 1.1,
+      "cost": { "energy": 26 },
+      "cooldown": 3,
+      "description": "준 피해의 절반을 생명력으로 흡수한다."
+    },
+    {
+      "skill_id": "SK_THUNDER_RUIN",
+      "name": "뇌전 격파",
+      "type": "attack",
+      "target": "enemy",
+      "max_level": 5,
+      "required_level": 25,
+      "base_damage": [58, 72, 87, 103, 120],
+      "stat_scaling": { "ether_sensitivity": 1.1 },
+      "level_scaling": 1.1,
+      "cost": { "energy": 30 },
+      "cooldown": 2,
+      "description": "하늘이 갈라지는 뇌격을 떨어뜨린다."
+    },
+    {
+      "skill_id": "SK_METEOR_CALL",
+      "name": "유성 소환",
+      "type": "attack",
+      "target": "enemy",
+      "max_level": 5,
+      "required_level": 28,
+      "base_damage": [90, 110, 131, 153, 176],
+      "stat_scaling": { "ether_sensitivity": 1.2, "strength": 0.8 },
+      "level_scaling": 1.15,
+      "cost": { "energy": 45 },
+      "cooldown": 5,
+      "description": "하늘에서 유성을 불러내는 궁극의 일격."
+    }
+  ]
+}

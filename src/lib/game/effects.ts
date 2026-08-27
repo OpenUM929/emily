@@ -1,9 +1,10 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { emilyState, userState } from "@/db/schema";
 import { getActivities, getEffectDefs, type Activity } from "@/lib/metadata";
 import { clamp } from "./state";
 import { logAction } from "./log";
+import { getActiveSlotId } from "./slot";
 
 type EmilyNumericCol =
   | "affection"
@@ -40,6 +41,8 @@ export interface AppliedEffect {
   koreanName: string;
   delta: number;
   target: "emily" | "user" | "none";
+  beforeValue?: number;
+  afterValue?: number;
 }
 
 export interface ActivityResult {
@@ -48,6 +51,7 @@ export interface ActivityResult {
   refusalDialogue?: string;
   applied?: AppliedEffect[];
   activityName?: string;
+  pendingEventId?: string;
 }
 
 /**
@@ -56,7 +60,8 @@ export interface ActivityResult {
  */
 export async function runActivity(
   activityId: string,
-  timePeriod: string
+  timePeriod: string,
+  slotLabel?: string
 ): Promise<ActivityResult> {
   const activity = getActivities().find((a) => a.id === activityId);
   if (!activity) return { ok: false, message: `존재하지 않는 활동입니다: ${activityId}` };
@@ -65,8 +70,9 @@ export async function runActivity(
   }
 
   const db = await getDb();
-  const [user] = await db.select().from(userState).where(eq(userState.id, 1));
-  const [emily] = await db.select().from(emilyState).where(eq(emilyState.id, 1));
+  const slotId = await getActiveSlotId();
+  const [user] = await db.select().from(userState).where(and(eq(userState.slotId, slotId), eq(userState.id, 1)));
+  const [emily] = await db.select().from(emilyState).where(and(eq(emilyState.slotId, slotId), eq(emilyState.id, 1)));
 
   const cost = activity.energy_cost;
   const exhaustThreshold = 20;
@@ -102,13 +108,13 @@ export async function runActivity(
       const col = EMILY_STAT_COLUMNS[def.stat_mapping];
       const base = (nextEmily[col] ?? (emily[col] as number)) as number;
       const next = clamp(base + effect.value, 0, max);
-      applied.push({ key, koreanName: def.korean_name, delta: next - base, target: "emily" });
+      applied.push({ key, koreanName: def.korean_name, delta: next - base, target: "emily", beforeValue: base, afterValue: next });
       nextEmily[col] = next;
     } else if (def.applies_to === "user" && def.stat_mapping && USER_STAT_COLUMNS[def.stat_mapping]) {
       const col = USER_STAT_COLUMNS[def.stat_mapping];
       const base = (nextUser[col] ?? (user[col] as number)) as number;
       const next = clamp(base + effect.value, 0, max);
-      applied.push({ key, koreanName: def.korean_name, delta: next - base, target: "user" });
+      applied.push({ key, koreanName: def.korean_name, delta: next - base, target: "user", beforeValue: base, afterValue: next });
       nextUser[col] = next;
     } else {
       // room_cleanliness 등 스탯 매핑이 없는 환경 효과는 기록만 남김
@@ -116,12 +122,13 @@ export async function runActivity(
     }
   }
 
-  await db.update(emilyState).set(nextEmily).where(eq(emilyState.id, 1));
-  await db.update(userState).set(nextUser).where(eq(userState.id, 1));
+  await db.update(emilyState).set(nextEmily).where(and(eq(emilyState.slotId, slotId), eq(emilyState.id, 1)));
+  await db.update(userState).set(nextUser).where(and(eq(userState.slotId, slotId), eq(userState.id, 1)));
   await logAction("schedule_executed", {
     activity_id: activity.id,
     activity_name: activity.name,
     time_period: timePeriod,
+    slot_label: slotLabel ?? null,
     effects: applied,
   });
 

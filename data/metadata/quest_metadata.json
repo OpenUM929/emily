@@ -13,8 +13,13 @@
       "rewards": {
         "gold": 200,
         "ether": 10,
-        "items": ["OBJ_LIB_001"],
-        "unlock_features": ["Library Access"]
+        "items": [
+          "OBJ_LIB_001"
+        ],
+        "unlock_features": [
+          "Library Access"
+        ],
+        "exp": 100
       },
       "steps": [
         {
@@ -49,13 +54,20 @@
       "requirements": {
         "level": 10,
         "affection_min": 50,
-        "completed_quests": ["Q_LIBRARIAN_01"]
+        "completed_quests": [
+          "Q_LIBRARIAN_01"
+        ]
       },
       "rewards": {
         "gold": 2000,
         "ether": 500,
-        "items": ["OBJ_S_001"],
-        "unlock_features": ["Mystic Meditation"]
+        "items": [
+          "OBJ_S_001"
+        ],
+        "unlock_features": [
+          "Mystic Meditation"
+        ],
+        "exp": 500
       },
       "steps": [
         {
@@ -91,18 +103,21 @@
     "Q_DAILY_001": {
       "quest_id": "Q_DAILY_001",
       "name": "일상: 에밀리와 차 마시기",
-      "description": "에밀리와 함께 차를 마시며 대화를 나눕니다",
+      "description": "일상: 에밀리와 차 마시기",
       "type": "Daily",
       "difficulty": "Easy",
       "requirements": {
         "level": 1,
-        "affection_min": 10
+        "affection_min": 0
       },
       "rewards": {
         "gold": 50,
-        "ether": 5,
-        "affection_gain": 5,
-        "stat_bonus": { "energy": 10, "hygiene": 5 }
+        "ether": 0,
+        "exp": 100,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": [],
+        "affection_gain": 5
       },
       "steps": [
         {
@@ -120,11 +135,1226 @@
           "completion_criteria": "Share Tea with Emily"
         }
       ]
+    },
+    "Q_MAIN_01": {
+      "quest_id": "Q_MAIN_01",
+      "name": "마을의 소리",
+      "description": "마을 사람들의 이야기를 듣고 모험의 첫걸음을 내딛는다.",
+      "type": "Main",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 1,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 100,
+        "ether": 0,
+        "exp": 200,
+        "items": [],
+        "unlock_features": [
+          "Meadow Path"
+        ],
+        "unlock_locations": [
+          "meadow_path"
+        ]
+      },
+      "steps": [
+        {
+          "step_id": "Q_MAIN_01_01",
+          "description": "사서 로렌과 대화",
+          "type": "Dialogue",
+          "target_object": null,
+          "completion_criteria": "Talk to Loren"
+        },
+        {
+          "step_id": "Q_MAIN_01_02",
+          "description": "잡화상 페로와 대화",
+          "type": "Dialogue",
+          "target_object": null,
+          "completion_criteria": "Talk to Pero"
+        },
+        {
+          "step_id": "Q_MAIN_01_03",
+          "description": "대장장이 가론과 대화",
+          "type": "Dialogue",
+          "target_object": null,
+          "completion_criteria": "Talk to Garon"
+        }
+      ]
+    },
+    "Q_MAIN_02": {
+      "quest_id": "Q_MAIN_02",
+      "name": "초원의 첫 사냥",
+      "description": "들꽃 초원에서 사냥 감각을 익힌다.",
+      "type": "Main",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 2,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 150,
+        "ether": 0,
+        "exp": 300,
+        "items": [
+          "CON_HERB_TEA"
+        ],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_MAIN_02_01",
+          "description": "들판 슬라임 5마리 처치",
+          "type": "Hunt",
+          "target_object": 5,
+          "completion_criteria": "ENC_MEADOW_SLIME"
+        }
+      ]
+    },
+    "Q_MAIN_03": {
+      "quest_id": "Q_MAIN_03",
+      "name": "숲의 수호자",
+      "description": "깊은 숲의 알파늑대를 물리치고 호수로 가는 길을 연다.",
+      "type": "Main",
+      "difficulty": "Normal",
+      "requirements": {
+        "level": 6,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 300,
+        "ether": 0,
+        "exp": 500,
+        "items": [],
+        "unlock_features": [
+          "Lake Front"
+        ],
+        "unlock_locations": [
+          "lake_front"
+        ]
+      },
+      "steps": [
+        {
+          "step_id": "Q_MAIN_03_01",
+          "description": "알파늑대의 흔적 찾기",
+          "type": "Collection",
+          "target_object": "MAT_ALPHA_FANG",
+          "completion_criteria": "Collect 1"
+        },
+        {
+          "step_id": "Q_MAIN_03_02",
+          "description": "숲의 알파늑대 격파",
+          "type": "Hunt",
+          "target_object": 1,
+          "completion_criteria": "ENC_FOREST_ALPHA"
+        }
+      ]
+    },
+    "Q_MAIN_04": {
+      "quest_id": "Q_MAIN_04",
+      "name": "사서의 고서",
+      "description": "도서관의 고서에서 고탑의 비밀을 조사한다.",
+      "type": "Main",
+      "difficulty": "Normal",
+      "requirements": {
+        "level": 8,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 300,
+        "ether": 0,
+        "exp": 500,
+        "items": [],
+        "unlock_features": [
+          "Old Tower Entrance"
+        ],
+        "unlock_locations": [
+          "old_tower_entrance"
+        ]
+      },
+      "steps": [
+        {
+          "step_id": "Q_MAIN_04_01",
+          "description": "사서 로렌에게 고탑 문의",
+          "type": "Dialogue",
+          "target_object": null,
+          "completion_criteria": "Ask about the old tower"
+        },
+        {
+          "step_id": "Q_MAIN_04_02",
+          "description": "고탑 기록 조사",
+          "type": "Collection",
+          "target_object": "MAT_CRYSTAL_SHARD",
+          "completion_criteria": "Collect 2"
+        }
+      ]
+    },
+    "Q_MAIN_05": {
+      "quest_id": "Q_MAIN_05",
+      "name": "호수의 비밀",
+      "description": "호수를 깊이 탐험해 비밀 동굴의 위치를 찾는다.",
+      "type": "Main",
+      "difficulty": "Normal",
+      "requirements": {
+        "level": 11,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 350,
+        "ether": 0,
+        "exp": 600,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_MAIN_05_01",
+          "description": "호수 이해도 100% 달성",
+          "type": "Exploration",
+          "target_object": null,
+          "completion_criteria": "Reach 100% lake understanding"
+        },
+        {
+          "step_id": "Q_MAIN_05_02",
+          "description": "물 정령 관찰(격파)",
+          "type": "Hunt",
+          "target_object": 1,
+          "completion_criteria": "ENC_WATER_SPIRIT"
+        }
+      ]
+    },
+    "Q_MAIN_06": {
+      "quest_id": "Q_MAIN_06",
+      "name": "동굴의 왕",
+      "description": "비밀 동굴의 호수의 지배자를 격파한다.",
+      "type": "Main",
+      "difficulty": "Hard",
+      "requirements": {
+        "level": 14,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 500,
+        "ether": 0,
+        "exp": 800,
+        "items": [
+          "MAT_KING_SCALE"
+        ],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_MAIN_06_01",
+          "description": "호수의 지배자 격파",
+          "type": "Hunt",
+          "target_object": 1,
+          "completion_criteria": "ENC_LAKE_KING"
+        }
+      ]
+    },
+    "Q_MAIN_07": {
+      "quest_id": "Q_MAIN_07",
+      "name": "열쇠의 파편",
+      "description": "고탑 상층으로 통하는 열쇠를 손에 넣는다.",
+      "type": "Main",
+      "difficulty": "Hard",
+      "requirements": {
+        "level": 15,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 400,
+        "ether": 0,
+        "exp": 700,
+        "items": [],
+        "unlock_features": [
+          "Old Tower Upper"
+        ],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_MAIN_07_01",
+          "description": "고탑의 열쇠 입수",
+          "type": "Collection",
+          "target_object": "MAT_TOWER_KEY",
+          "completion_criteria": "Collect 1"
+        }
+      ]
+    },
+    "Q_MAIN_08": {
+      "quest_id": "Q_MAIN_08",
+      "name": "상층의 기사",
+      "description": "고탑 상층의 룬 기사를 물리친다.",
+      "type": "Main",
+      "difficulty": "Hard",
+      "requirements": {
+        "level": 18,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 500,
+        "ether": 0,
+        "exp": 800,
+        "items": [
+          "CON_POTION_LARGE"
+        ],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_MAIN_08_01",
+          "description": "룬 기사 격파",
+          "type": "Hunt",
+          "target_object": 1,
+          "completion_criteria": "ENC_RUNE_KNIGHT"
+        }
+      ]
+    },
+    "Q_MAIN_09": {
+      "quest_id": "Q_MAIN_09",
+      "name": "파수꾼의 인장",
+      "description": "파수꾼의 인장을 가론에게 가져가 각성의 열쇠를 만든다.",
+      "type": "Main",
+      "difficulty": "Hard",
+      "requirements": {
+        "level": 19,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 600,
+        "ether": 100,
+        "exp": 900,
+        "items": [
+          "KEY_AWAKENING"
+        ],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_MAIN_09_01",
+          "description": "파수꾼 인장 회수",
+          "type": "Collection",
+          "target_object": "MAT_WARDEN_SIGIL",
+          "completion_criteria": "Collect 1"
+        },
+        {
+          "step_id": "Q_MAIN_09_02",
+          "description": "가론에게 열쇠 제작 의뢰",
+          "type": "Dialogue",
+          "target_object": null,
+          "completion_criteria": "Ask Garon to forge the key"
+        }
+      ]
+    },
+    "Q_MAIN_10": {
+      "quest_id": "Q_MAIN_10",
+      "name": "달빛의 계시",
+      "description": "달빛 숲에서 달빛 이슬을 모아 심층 입장 의식을 치른다.",
+      "type": "Main",
+      "difficulty": "Hard",
+      "requirements": {
+        "level": 21,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 600,
+        "ether": 100,
+        "exp": 900,
+        "items": [],
+        "unlock_features": [
+          "Cave Depths"
+        ],
+        "unlock_locations": [
+          "cave_depths"
+        ]
+      },
+      "steps": [
+        {
+          "step_id": "Q_MAIN_10_01",
+          "description": "달빛 이슬 3개 채집",
+          "type": "Collection",
+          "target_object": "MAT_MOONDEW",
+          "completion_criteria": "Collect 3"
+        }
+      ]
+    },
+    "Q_MAIN_11": {
+      "quest_id": "Q_MAIN_11",
+      "name": "심연의 문",
+      "description": "동굴 심층의 고대 수호상을 물리치고 최심부로 나아간다.",
+      "type": "Main",
+      "difficulty": "Legendary",
+      "requirements": {
+        "level": 24,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 700,
+        "ether": 0,
+        "exp": 1000,
+        "items": [
+          "CON_POTION_LARGE"
+        ],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_MAIN_11_01",
+          "description": "고대 수호상 격파",
+          "type": "Hunt",
+          "target_object": 1,
+          "completion_criteria": "ENC_ANCIENT_GUARDIAN"
+        }
+      ]
+    },
+    "Q_MAIN_12": {
+      "quest_id": "Q_MAIN_12",
+      "name": "각성",
+      "description": "각성한 호수의 지배자와 운명의 대결을 벌인다.",
+      "type": "Main",
+      "difficulty": "Legendary",
+      "requirements": {
+        "level": 28,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 1000,
+        "ether": 500,
+        "exp": 1200,
+        "items": [
+          "MAT_KING_HEART"
+        ],
+        "unlock_features": [
+          "Stage 1 Complete"
+        ],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_MAIN_12_01",
+          "description": "각성한 호수의 지배자 격파",
+          "type": "Hunt",
+          "target_object": 1,
+          "completion_criteria": "ENC_AWAKENED_KING"
+        }
+      ]
+    },
+    "Q_SIDE_VILLAGE_01": {
+      "quest_id": "Q_SIDE_VILLAGE_01",
+      "name": "사서의 서고 정리",
+      "description": "도서관 서고를 정리하며 고탑 문서를 발견한다.",
+      "type": "Side",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 1,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 80,
+        "ether": 0,
+        "exp": 220,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": [],
+        "affection_gain": 2
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_VILLAGE_01_01",
+          "description": "로렌과 서고 정리",
+          "type": "Dialogue",
+          "target_object": null,
+          "completion_criteria": "Organize shelves with Loren"
+        }
+      ]
+    },
+    "Q_SIDE_VILLAGE_02": {
+      "quest_id": "Q_SIDE_VILLAGE_02",
+      "name": "페로의 특송 화물",
+      "description": "잡화점 화물을 마을 곳곳에 배달한다.",
+      "type": "Side",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 2,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 90,
+        "ether": 0,
+        "exp": 240,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_VILLAGE_02_01",
+          "description": "화물 3곳 배달",
+          "type": "Delivery",
+          "target_object": null,
+          "completion_criteria": "Deliver parcels to 3 places"
+        }
+      ]
+    },
+    "Q_SIDE_VILLAGE_03": {
+      "quest_id": "Q_SIDE_VILLAGE_03",
+      "name": "가론의 망치 수리",
+      "description": "망치 손잡이용 단단한 재료를 구해온다.",
+      "type": "Side",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 3,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 100,
+        "ether": 0,
+        "exp": 260,
+        "items": [
+          "WPN_TRAVELER_SWORD"
+        ],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_VILLAGE_03_01",
+          "description": "멧돼지 엄니 납품",
+          "type": "Collection",
+          "target_object": "MAT_BOAR_TUSK",
+          "completion_criteria": "Collect 1"
+        }
+      ]
+    },
+    "Q_SIDE_VILLAGE_04": {
+      "quest_id": "Q_SIDE_VILLAGE_04",
+      "name": "미아의 모험가 등록",
+      "description": "용사 길드에 정식으로 등록한다.",
+      "type": "Side",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 1,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 60,
+        "ether": 0,
+        "exp": 200,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_VILLAGE_04_01",
+          "description": "미아와 등록 서류 작성",
+          "type": "Dialogue",
+          "target_object": null,
+          "completion_criteria": "Register at guild"
+        }
+      ]
+    },
+    "Q_SIDE_MEADOW_01": {
+      "quest_id": "Q_SIDE_MEADOW_01",
+      "name": "들토끼 털 모으기",
+      "description": "들토끼 털 모으기",
+      "type": "Side",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 2,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 80,
+        "ether": 0,
+        "exp": 230,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_MEADOW_01_01",
+          "description": "토끼 털 3개",
+          "type": "Collection",
+          "target_object": "MAT_RABBIT_FUR",
+          "completion_criteria": "Collect 3"
+        }
+      ]
+    },
+    "Q_SIDE_MEADOW_02": {
+      "quest_id": "Q_SIDE_MEADOW_02",
+      "name": "슬라임 핵 조사",
+      "description": "슬라임 핵 조사",
+      "type": "Side",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 3,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 90,
+        "ether": 0,
+        "exp": 250,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_MEADOW_02_01",
+          "description": "슬라임 핵 2개",
+          "type": "Collection",
+          "target_object": "MAT_SLIME_CORE",
+          "completion_criteria": "Collect 2"
+        }
+      ]
+    },
+    "Q_SIDE_MEADOW_03": {
+      "quest_id": "Q_SIDE_MEADOW_03",
+      "name": "초원의 꽃다발",
+      "description": "에밀리에게 줄 꽃다발을 만들자.",
+      "type": "Side",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 2,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 50,
+        "ether": 0,
+        "exp": 210,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": [],
+        "affection_gain": 5
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_MEADOW_03_01",
+          "description": "들풀 10개",
+          "type": "Collection",
+          "target_object": "MAT_HERB_001",
+          "completion_criteria": "Collect 10"
+        }
+      ]
+    },
+    "Q_SIDE_MEADOW_04": {
+      "quest_id": "Q_SIDE_MEADOW_04",
+      "name": "첫 사냥 명인",
+      "description": "첫 사냥 명인",
+      "type": "Side",
+      "difficulty": "Normal",
+      "requirements": {
+        "level": 4,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 120,
+        "ether": 0,
+        "exp": 280,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_MEADOW_04_01",
+          "description": "슬라임 10마리 처치",
+          "type": "Hunt",
+          "target_object": 10,
+          "completion_criteria": "ENC_MEADOW_SLIME"
+        }
+      ]
+    },
+    "Q_SIDE_FOREST_01": {
+      "quest_id": "Q_SIDE_FOREST_01",
+      "name": "늑대 가죽 장갑",
+      "description": "늑대 가죽 장갑",
+      "type": "Side",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 4,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 100,
+        "ether": 0,
+        "exp": 250,
+        "items": [
+          "ARM_TRAVELER_COAT"
+        ],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_FOREST_01_01",
+          "description": "늑대 가죽 3개",
+          "type": "Collection",
+          "target_object": "MAT_WOLF_PELT",
+          "completion_criteria": "Collect 3"
+        }
+      ]
+    },
+    "Q_SIDE_FOREST_02": {
+      "quest_id": "Q_SIDE_FOREST_02",
+      "name": "독버섯 밭 정리",
+      "description": "독버섯 밭 정리",
+      "type": "Side",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 6,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 110,
+        "ether": 0,
+        "exp": 260,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_FOREST_02_01",
+          "description": "독버섯 포자 4개",
+          "type": "Collection",
+          "target_object": "MAT_MUSH_SPORE",
+          "completion_criteria": "Collect 4"
+        }
+      ]
+    },
+    "Q_SIDE_FOREST_03": {
+      "quest_id": "Q_SIDE_FOREST_03",
+      "name": "두목의 자격",
+      "description": "두목의 자격",
+      "type": "Side",
+      "difficulty": "Hard",
+      "requirements": {
+        "level": 9,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 150,
+        "ether": 0,
+        "exp": 300,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_FOREST_03_01",
+          "description": "알파늑대 송곳니",
+          "type": "Collection",
+          "target_object": "MAT_ALPHA_FANG",
+          "completion_criteria": "Collect 1"
+        }
+      ]
+    },
+    "Q_SIDE_FOREST_04": {
+      "quest_id": "Q_SIDE_FOREST_04",
+      "name": "숲길 표지판",
+      "description": "깊은 숲까지 다닐 수 있는 표지판을 세운다.",
+      "type": "Side",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 5,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 90,
+        "ether": 0,
+        "exp": 240,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_FOREST_04_01",
+          "description": "단단한 엄니로 말뚝 만들기",
+          "type": "Collection",
+          "target_object": "MAT_BOAR_TUSK",
+          "completion_criteria": "Collect 2"
+        }
+      ]
+    },
+    "Q_SIDE_LAKE_01": {
+      "quest_id": "Q_SIDE_LAKE_01",
+      "name": "신선한 물고기 납품",
+      "description": "신선한 물고기 납품",
+      "type": "Side",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 9,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 100,
+        "ether": 0,
+        "exp": 230,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_LAKE_01_01",
+          "description": "물고기 5마리",
+          "type": "Collection",
+          "target_object": "MAT_FISH_001",
+          "completion_criteria": "Collect 5"
+        }
+      ]
+    },
+    "Q_SIDE_LAKE_02": {
+      "quest_id": "Q_SIDE_LAKE_02",
+      "name": "페로의 개구리 기름",
+      "description": "페로의 개구리 기름",
+      "type": "Side",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 10,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 110,
+        "ether": 0,
+        "exp": 250,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_LAKE_02_01",
+          "description": "개구리 기름 3개",
+          "type": "Collection",
+          "target_object": "MAT_FROG_OIL",
+          "completion_criteria": "Collect 3"
+        }
+      ]
+    },
+    "Q_SIDE_LAKE_03": {
+      "quest_id": "Q_SIDE_LAKE_03",
+      "name": "정령 관찰 일지",
+      "description": "정령 관찰 일지",
+      "type": "Side",
+      "difficulty": "Normal",
+      "requirements": {
+        "level": 12,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 130,
+        "ether": 0,
+        "exp": 290,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_LAKE_03_01",
+          "description": "물 정령 격파",
+          "type": "Hunt",
+          "target_object": 1,
+          "completion_criteria": "ENC_WATER_SPIRIT"
+        }
+      ]
+    },
+    "Q_SIDE_LAKE_04": {
+      "quest_id": "Q_SIDE_LAKE_04",
+      "name": "동굴 탐사 의뢰",
+      "description": "동굴 탐사 의뢰",
+      "type": "Side",
+      "difficulty": "Normal",
+      "requirements": {
+        "level": 13,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 120,
+        "ether": 0,
+        "exp": 270,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_LAKE_04_01",
+          "description": "수정 파편 3개",
+          "type": "Collection",
+          "target_object": "MAT_CRYSTAL_SHARD",
+          "completion_criteria": "Collect 3"
+        }
+      ]
+    },
+    "Q_SIDE_TOWER_01": {
+      "quest_id": "Q_SIDE_TOWER_01",
+      "name": "수정 수집가",
+      "description": "수정 수집가",
+      "type": "Side",
+      "difficulty": "Normal",
+      "requirements": {
+        "level": 14,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 120,
+        "ether": 0,
+        "exp": 260,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_TOWER_01_01",
+          "description": "수정 파편 5개",
+          "type": "Collection",
+          "target_object": "MAT_CRYSTAL_SHARD",
+          "completion_criteria": "Collect 5"
+        }
+      ]
+    },
+    "Q_SIDE_TOWER_02": {
+      "quest_id": "Q_SIDE_TOWER_02",
+      "name": "골렘 핵 분석",
+      "description": "골렘 핵 분석",
+      "type": "Side",
+      "difficulty": "Normal",
+      "requirements": {
+        "level": 16,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 130,
+        "ether": 0,
+        "exp": 280,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_TOWER_02_01",
+          "description": "골렘 핵 2개",
+          "type": "Collection",
+          "target_object": "MAT_GOLEM_CORE",
+          "completion_criteria": "Collect 2"
+        }
+      ]
+    },
+    "Q_SIDE_TOWER_03": {
+      "quest_id": "Q_SIDE_TOWER_03",
+      "name": "룬 문자 해독",
+      "description": "룬 기사가 새긴 문자를 해독한다.",
+      "type": "Side",
+      "difficulty": "Hard",
+      "requirements": {
+        "level": 18,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 150,
+        "ether": 0,
+        "exp": 300,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_TOWER_03_01",
+          "description": "룬 기사 격파",
+          "type": "Hunt",
+          "target_object": 1,
+          "completion_criteria": "ENC_RUNE_KNIGHT"
+        }
+      ]
+    },
+    "Q_SIDE_TOWER_04": {
+      "quest_id": "Q_SIDE_TOWER_04",
+      "name": "인장 회수 지원",
+      "description": "인장 회수 지원",
+      "type": "Side",
+      "difficulty": "Hard",
+      "requirements": {
+        "level": 19,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 160,
+        "ether": 0,
+        "exp": 320,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_TOWER_04_01",
+          "description": "파수꾼 인장",
+          "type": "Collection",
+          "target_object": "MAT_WARDEN_SIGIL",
+          "completion_criteria": "Collect 1"
+        }
+      ]
+    },
+    "Q_SIDE_MOON_01": {
+      "quest_id": "Q_SIDE_MOON_01",
+      "name": "달빛 숲을 찾아서",
+      "description": "깊은 숲을 깊이 탐사해 달빛 숲의 전승을 확인한다.",
+      "type": "Side",
+      "difficulty": "Normal",
+      "requirements": {
+        "level": 15,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 120,
+        "ether": 0,
+        "exp": 280,
+        "items": [],
+        "unlock_features": [
+          "Moonlit Grove"
+        ],
+        "unlock_locations": [
+          "moonlit_grove"
+        ]
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_MOON_01_01",
+          "description": "깊은 숲 이해도 80% 달성",
+          "type": "Exploration",
+          "target_object": null,
+          "completion_criteria": "Reach 80% deep forest understanding"
+        }
+      ]
+    },
+    "Q_SIDE_MOON_02": {
+      "quest_id": "Q_SIDE_MOON_02",
+      "name": "달빛 이슬 채집",
+      "description": "달빛 이슬 채집",
+      "type": "Side",
+      "difficulty": "Normal",
+      "requirements": {
+        "level": 20,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 140,
+        "ether": 0,
+        "exp": 300,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_MOON_02_01",
+          "description": "달빛 이슬 2개",
+          "type": "Collection",
+          "target_object": "MAT_MOONDEW",
+          "completion_criteria": "Collect 2"
+        }
+      ]
+    },
+    "Q_SIDE_DEEP_01": {
+      "quest_id": "Q_SIDE_DEEP_01",
+      "name": "암영 정수 수집",
+      "description": "암영 정수 수집",
+      "type": "Side",
+      "difficulty": "Hard",
+      "requirements": {
+        "level": 22,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 150,
+        "ether": 0,
+        "exp": 310,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_DEEP_01_01",
+          "description": "암영 정수 3개",
+          "type": "Collection",
+          "target_object": "MAT_SHADOW_ESSENCE",
+          "completion_criteria": "Collect 3"
+        }
+      ]
+    },
+    "Q_SIDE_TRIAL_01": {
+      "quest_id": "Q_SIDE_TRIAL_01",
+      "name": "시련의 예행연습",
+      "description": "미아의 권유로 시련 전 실력을 점검한다.",
+      "type": "Side",
+      "difficulty": "Hard",
+      "requirements": {
+        "level": 20,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 160,
+        "ether": 0,
+        "exp": 320,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_SIDE_TRIAL_01_01",
+          "description": "알파늑대 격파",
+          "type": "Hunt",
+          "target_object": 1,
+          "completion_criteria": "ENC_FOREST_ALPHA"
+        }
+      ]
+    },
+    "Q_DAILY_002": {
+      "quest_id": "Q_DAILY_002",
+      "name": "일상: 허브 채집 의뢰",
+      "description": "일상: 허브 채집 의뢰",
+      "type": "Daily",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 1,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 60,
+        "ether": 0,
+        "exp": 100,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_DAILY_002_01",
+          "description": "들풀 5개 납품",
+          "type": "Collection",
+          "target_object": "MAT_HERB_001",
+          "completion_criteria": "Collect 5"
+        }
+      ]
+    },
+    "Q_DAILY_003": {
+      "quest_id": "Q_DAILY_003",
+      "name": "일상: 물고기 납품",
+      "description": "일상: 물고기 납품",
+      "type": "Daily",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 3,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 70,
+        "ether": 0,
+        "exp": 110,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_DAILY_003_01",
+          "description": "물고기 3마리 납품",
+          "type": "Collection",
+          "target_object": "MAT_FISH_001",
+          "completion_criteria": "Collect 3"
+        }
+      ]
+    },
+    "Q_DAILY_004": {
+      "quest_id": "Q_DAILY_004",
+      "name": "일상: 늑대 토벌",
+      "description": "일상: 늑대 토벌",
+      "type": "Daily",
+      "difficulty": "Normal",
+      "requirements": {
+        "level": 4,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 80,
+        "ether": 0,
+        "exp": 120,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": []
+      },
+      "steps": [
+        {
+          "step_id": "Q_DAILY_004_01",
+          "description": "숲 늑대 3마리 토벌",
+          "type": "Hunt",
+          "target_object": 3,
+          "completion_criteria": "ENC_FOREST_WOLF"
+        }
+      ]
+    },
+    "Q_DAILY_005": {
+      "quest_id": "Q_DAILY_005",
+      "name": "일상: 도서관 반납 도서 정리",
+      "description": "일상: 도서관 반납 도서 정리",
+      "type": "Daily",
+      "difficulty": "Easy",
+      "requirements": {
+        "level": 1,
+        "affection_min": 0
+      },
+      "rewards": {
+        "gold": 50,
+        "ether": 0,
+        "exp": 100,
+        "items": [],
+        "unlock_features": [],
+        "unlock_locations": [],
+        "affection_gain": 2
+      },
+      "steps": [
+        {
+          "step_id": "Q_DAILY_005_01",
+          "description": "로렌에게 반납 도서 전달",
+          "type": "Dialogue",
+          "target_object": null,
+          "completion_criteria": "Return books to Loren"
+        }
+      ]
     }
   },
   "quest_system": {
-    "quest_types": ["Main", "Side", "Daily", "Event"],
-    "difficulty_levels": ["Easy", "Normal", "Hard", "Legendary"],
+    "quest_types": [
+      "Main",
+      "Side",
+      "Daily",
+      "Event"
+    ],
+    "difficulty_levels": [
+      "Easy",
+      "Normal",
+      "Hard",
+      "Legendary"
+    ],
     "reward_system": {
       "base_experience": {
         "Easy": 100,
@@ -133,7 +1363,7 @@
         "Legendary": 1000
       },
       "affection_scaling": {
-        "low": 1.0,
+        "low": 1,
         "medium": 1.2,
         "high": 1.5
       }

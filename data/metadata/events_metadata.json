@@ -1,0 +1,100 @@
+{
+  "events": [
+    {
+      "event_id": "EVT_INTRO_001",
+      "name": "첫 만남",
+      "trigger": {
+        "type": "new_game"
+      },
+      "script": [
+        "# 새 게임 인트로",
+        "/배경 /fade @bg_emily_room",
+        "/delay 300",
+        "/설명 에밀리의 방이다. 낮은 햇살이 창을 통해 스며든다.",
+        "/대사 @에밀리 안녕하세요, 새 디렉터님! 저는 에밀리예요.",
+        "/대사 @플레이어 반가워, 에밀리. 앞으로 잘 부탁해.",
+        "/독백 @에밀리 (첫인상이 괜찮네. 지난 디렉터보다는 믿음이 간다.)",
+        "/대사 @에밀리 방이 낡았지만, 함께 예쁘게 꾸며봐요!"
+      ]
+    },
+    {
+      "event_id": "EVT_COND_001",
+      "name": "호감도 50 달성",
+      "trigger": {
+        "type": "condition",
+        "condition": {
+          "target": "emily.affection",
+          "op": ">=",
+          "value": 50
+        }
+      },
+      "script": [
+        "/배경 @bg_emily_room",
+        "/대사 @에밀리 디렉터님, 요즘 정말 즐거워요. 이제 조금 친해진 것 같네요."
+      ]
+    },
+    {
+      "event_id": "EVT_ACT_001",
+      "name": "첫 구매",
+      "trigger": {
+        "type": "action",
+        "action_type": "object_purchased",
+        "action_count": 1
+      },
+      "script": [
+        "/배경 @bg_emily_room",
+        "/대사 @에밀리 첫 가구가 생겼어요! 벌써 방이 한층 살아난 것 같아요."
+      ]
+    },
+    {
+      "event_id": "EVT_UNLOCK_MEADOW",
+      "name": "초원으로 통하는 길",
+      "trigger": {
+        "type": "condition",
+        "condition": { "target": "quest.completed.Q_MAIN_01", "op": ">=", "value": 1 }
+      },
+      "script": [
+        "/설명 마을 북쪽 울타리 너머로 초원의 바람이 불어온다.",
+        "/대사 @에밀리 디렉터님, 보이세요? 들꽃 초원이에요! 이제 사냥을 나갈 수 있어요."
+      ],
+      "rewards": { "gold": 50, "exp": 30 }
+    },
+    {
+      "event_id": "EVT_AWAKEN_WARNING",
+      "name": "깊은 곳에서 느껴지는 시선",
+      "trigger": {
+        "type": "condition",
+        "condition": { "target": "quest.completed.Q_MAIN_06", "op": ">=", "value": 1 }
+      },
+      "script": [
+        "/설명 동굴 깊은 곳에서 무언가가 눈을 뜨는 기척이 느껴진다.",
+        "/독백 @에밀리 (방금 그 기척은... 물괴가 아니야. 훨씬, 더 깊은 곳에서 왔어.)",
+        "/대사 @에밀리 디렉터님... 준비가 필요해요. 이 마을, 곧 큰 일이 일어날지도 몰라요."
+      ]
+    },
+    {
+      "event_id": "EVT_MOON_GROVE_HINT",
+      "name": "달빛 숲의 전승",
+      "trigger": {
+        "type": "condition",
+        "condition": { "target": "region.deep_forest.understanding", "op": ">=", "value": 80 }
+      },
+      "script": [
+        "/설명 나무 사이로 은은한 은빛 무늬가 반짝인다.",
+        "/대사 @에밀리 여기 전승 기록에 있었어요. 주말 밤에만 달빛 숲의 문이 열린다고."
+      ]
+    },
+    {
+      "event_id": "EVT_TRIAL_GUIDE",
+      "name": "시련의 권유",
+      "trigger": {
+        "type": "condition",
+        "condition": { "target": "emily.level", "op": ">=", "value": 20 }
+      },
+      "script": [
+        "/대사 @NPC_GUILD_CLERK_MIA 에밀리 님, 이제 '숲의 계승자' 시련을 받을 자격이 생겼어요!",
+        "/대사 @에밀리 세 명의 강적이라... 각오해야겠네요. 함께 해줄 거죠?"
+      ]
+    }
+  ]
+}

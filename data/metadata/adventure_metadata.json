@@ -1,0 +1,735 @@
+{
+  "maps": [
+    {
+      "id": "main",
+      "name": "메인 월드",
+      "ground_settings": {
+        "fatigue_max": 100,
+        "fatigue_regen_per_minute": 1,
+        "understanding_max": 100,
+        "max_turns": 50,
+        "battle_settings": {
+          "level_gap_factor": 0.07,
+          "level_gap_min": 0.35,
+          "level_gap_max": 1.9,
+          "affinity_div": 200,
+          "damp": 0.5,
+          "rate_cap_min": 0.05,
+          "rate_cap_max": 0.95,
+          "double_action_ratio": 1.5,
+          "flee_base_rate": 0.7
+        }
+      },
+      "locations": [
+        {
+          "id": "home",
+          "name": "에밀리의 방",
+          "description": "에밀리와 함께 꾸며 나가는 나만의 공간. 휴식을 취하면 피로도가 회복된다.",
+          "region": "village",
+          "connections": [
+            "village_square"
+          ]
+        },
+        {
+          "id": "village_square",
+          "name": "마을 광장",
+          "description": "마을 사람들이 모이는 광장. 이곳에서 여러 지역으로 이동할 수 있다.",
+          "region": "village",
+          "connections": [
+            "home",
+            "library",
+            "forest_edge",
+            "lake_front",
+            "village_shop",
+            "village_general_shop",
+            "meadow_path",
+            "trial_of_the_wolf"
+          ]
+        },
+        {
+          "id": "library",
+          "name": "도서관",
+          "description": "고서가 가득한 마을 도서관. 사냥터의 기록과 백과사전을 열람할 수 있다.",
+          "region": "village",
+          "connections": [
+            "village_square"
+          ]
+        },
+        {
+          "id": "village_shop",
+          "name": "에밀리 마을 가구상점",
+          "description": "에밀리 마을 중심의 가구상점. village 지역 Lv 1-5 가구만 취급.",
+          "region": "village",
+          "connections": [
+            "village_square"
+          ],
+          "shop": {
+            "enabled": true,
+            "name": "에밀리 마을 가구상점",
+            "allowedCategories": [
+              "furniture"
+            ],
+            "allowedTiers": [
+              "F",
+              "D",
+              "C",
+              "B"
+            ],
+            "itemIds": [],
+            "levelRange": {
+              "min": 1,
+              "max": 5
+            },
+            "allowedRegions": [
+              "village"
+            ]
+          }
+        },
+        {
+          "id": "village_general_shop",
+          "name": "마을 잡화점",
+          "description": "다양한 등급의 잡화를 판매하는 잡화점. 특정 상품만 선별 판매한다.",
+          "region": "village",
+          "connections": [
+            "village_square"
+          ],
+          "shop": {
+            "enabled": true,
+            "name": "잡화점",
+            "allowedCategories": [
+              "accessory",
+              "lighting",
+              "consumable"
+            ],
+            "allowedTiers": [
+              "F",
+              "D",
+              "C",
+              "B",
+              "A"
+            ],
+            "itemIds": [
+              "accessory_C_001",
+              "accessory_D_001",
+              "lighting_C_001",
+              "lighting_D_001",
+              "CON_HERB_TEA",
+              "CON_POTION_MID",
+              "CON_MP_TEA",
+              "CON_ANTIDOTE",
+              "CON_FATIGUE_TEA"
+            ],
+            "levelRange": {
+              "min": 1,
+              "max": 30
+            },
+            "allowedRegions": [
+              "village"
+            ]
+          }
+        },
+        {
+          "id": "forest_edge",
+          "name": "입구의 숲",
+          "description": "마을을 둘러싼 숲의 입구. 늑대 무리가 배회한다.",
+          "region": "wilds",
+          "danger": 1,
+          "connections": [
+            "village_square",
+            "old_tower_entrance",
+            "meadow_path",
+            "deep_forest"
+          ],
+          "ground": {
+            "actions": {
+              "collect": {
+                "fatigue_cost": 5,
+                "drop_table": [
+                  {
+                    "item": "MAT_HERB_001",
+                    "weight": 70,
+                    "min": 1,
+                    "max": 3,
+                    "min_understanding": 0,
+                    "tier": "D"
+                  },
+                  {
+                    "item": "MAT_WOLF_PELT",
+                    "weight": 30,
+                    "min": 1,
+                    "max": 1,
+                    "min_understanding": 30,
+                    "tier": "C"
+                  }
+                ]
+              },
+              "hunt": {
+                "fatigue_cost": 8,
+                "encounter_rate": 0.4,
+                "drop_table": [
+                  {
+                    "item": "MAT_HERB_001",
+                    "weight": 40,
+                    "min": 1,
+                    "max": 2,
+                    "min_understanding": 0,
+                    "tier": "D"
+                  },
+                  {
+                    "item": "MAT_WOLF_PELT",
+                    "weight": 60,
+                    "min": 1,
+                    "max": 1,
+                    "min_understanding": 30,
+                    "tier": "C"
+                  }
+                ]
+              },
+              "explore": {
+                "fatigue_cost": 6,
+                "drop_table": [
+                  {
+                    "item": "MAT_HERB_001",
+                    "weight": 70,
+                    "min": 1,
+                    "max": 1,
+                    "min_understanding": 0,
+                    "tier": "D"
+                  }
+                ]
+              }
+            },
+            "understanding_gain": {
+              "min": 3,
+              "max": 6
+            },
+            "bestiary": {
+              "unlock_threshold": 10,
+              "entries": [
+                {
+                  "id": "BES_HERB",
+                  "type": "item",
+                  "ref": "MAT_HERB_001",
+                  "reveal": 0,
+                  "name": "들풀",
+                  "description": "숲에서 나는 흔한 약초."
+                },
+                {
+                  "id": "BES_WOLF",
+                  "type": "monster",
+                  "ref": "ENC_FOREST_WOLF",
+                  "reveal": 10,
+                  "name": "숲 늑대",
+                  "description": "입구의 숲을 배회하는 작은 늑대."
+                },
+                {
+                  "id": "BES_PELT",
+                  "type": "item",
+                  "ref": "MAT_WOLF_PELT",
+                  "reveal": 30,
+                  "name": "늑대 가죽",
+                  "description": "늑대에게서 얻는 가죽."
+                }
+              ]
+            },
+            "progress": {
+              "base_seconds_per_turn": 10,
+              "stat_weights": {
+                "wisdom": 0.05,
+                "energy": 0.03
+              },
+              "level_weight": 0.02,
+              "skill_ids": [],
+              "skill_bonus": 0.1
+            }
+          }
+        },
+        {
+          "id": "meadow_path",
+          "name": "들꽃 초원",
+          "description": "마을 북쪽으로 펼쳐진 잔잔한 초원. 첫 사냥터로 초보 모험가에게 알맞다.",
+          "region": "wilds",
+          "danger": 0.8,
+          "unlock": [
+            { "type": "quest_complete", "ref": "Q_MAIN_01" }
+          ],
+          "connections": [
+            "village_square",
+            "forest_edge"
+          ],
+          "ground": {
+            "actions": {
+              "collect": {
+                "fatigue_cost": 5,
+                "drop_table": [
+                  { "item": "MAT_HERB_001", "weight": 70, "min": 1, "max": 3, "min_understanding": 0, "tier": "D" },
+                  { "item": "MAT_RABBIT_FUR", "weight": 30, "min": 1, "max": 1, "min_understanding": 40, "tier": "D" }
+                ]
+              },
+              "hunt": {
+                "fatigue_cost": 6,
+                "encounter_rate": 0.5,
+                "drop_table": [
+                  { "item": "MAT_SLIME_CORE", "weight": 50, "min": 1, "max": 1, "min_understanding": 25, "tier": "D" }
+                ]
+              },
+              "explore": {
+                "fatigue_cost": 6,
+                "drop_table": []
+              }
+            },
+            "understanding_gain": { "min": 3, "max": 6 },
+            "bestiary": {
+              "unlock_threshold": 0,
+              "entries": [
+                { "id": "BES_SLIME", "type": "monster", "ref": "ENC_MEADOW_SLIME", "reveal": 0, "name": "들판 슬라임", "description": "초원에 흔한 젤리 같은 마물." },
+                { "id": "BES_MOUSE", "type": "monster", "ref": "ENC_FIELD_MOUSE", "reveal": 15, "name": "큰들쥐", "description": "풀숲에 숨어 사는 커다란 쥐." }
+              ]
+            },
+            "progress": {
+              "base_seconds_per_turn": 10,
+              "stat_weights": { "wisdom": 0.05, "energy": 0.03 },
+              "level_weight": 0.02,
+              "skill_ids": [],
+              "skill_bonus": 0.1
+            }
+          }
+        },
+        {
+          "id": "deep_forest",
+          "name": "깊은 숲",
+          "description": "숲 깊은 안쪽. 멧돼지와 독버섯이 뒤섞여 위험해진다.",
+          "region": "wilds",
+          "danger": 1.2,
+          "unlock": [
+            { "type": "understanding", "ref": "forest_edge", "value": 60 }
+          ],
+          "connections": [
+            "forest_edge",
+            "moonlit_grove"
+          ],
+          "ground": {
+            "actions": {
+              "collect": {
+                "fatigue_cost": 6,
+                "drop_table": [
+                  { "item": "MAT_MUSH_SPORE", "weight": 60, "min": 1, "max": 2, "min_understanding": 20, "tier": "C" },
+                  { "item": "MAT_BOAR_TUSK", "weight": 40, "min": 1, "max": 1, "min_understanding": 50, "tier": "C" }
+                ]
+              },
+              "hunt": {
+                "fatigue_cost": 8,
+                "encounter_rate": 0.45,
+                "drop_table": [
+                  { "item": "MAT_MUSH_SPORE", "weight": 50, "min": 1, "max": 2, "min_understanding": 20, "tier": "C" },
+                  { "item": "MAT_ALPHA_FANG", "weight": 50, "min": 1, "max": 1, "min_understanding": 80, "tier": "B" }
+                ]
+              },
+              "explore": {
+                "fatigue_cost": 7,
+                "drop_table": []
+              }
+            },
+            "understanding_gain": { "min": 3, "max": 6 },
+            "bestiary": {
+              "unlock_threshold": 20,
+              "entries": [
+                { "id": "BES_BOAR", "type": "monster", "ref": "ENC_WILD_BOAR", "reveal": 10, "name": "굳은멧돼지", "description": "깊은 숲의 투사 같은 멧돼지." },
+                { "id": "BES_MUSH", "type": "monster", "ref": "ENC_POISON_MUSH", "reveal": 25, "name": "독머슬룸", "description": "포자로 상대를 약화시킨다." },
+                { "id": "BES_ALPHA", "type": "monster", "ref": "ENC_FOREST_ALPHA", "reveal": 55, "name": "숲의 알파늑대", "description": "늑대 무리의 두목." },
+                { "id": "BES_MOON_GROVE", "type": "dungeon", "ref": "moonlit_grove", "reveal": 100, "name": "달빛 숲", "description": "주말의 밤에만 문이 열리는 신비한 숲." }
+              ]
+            },
+            "progress": {
+              "base_seconds_per_turn": 10,
+              "stat_weights": { "wisdom": 0.05, "energy": 0.03 },
+              "level_weight": 0.02,
+              "skill_ids": [],
+              "skill_bonus": 0.1
+            }
+          }
+        },
+        {
+          "id": "moonlit_grove",
+          "name": "달빛 숲",
+          "description": "주말의 밤에만 문이 열린다고 전해지는 은빛 숲. 달빛 정령이 춤춘다.",
+          "region": "wilds",
+          "danger": 1.6,
+          "unlock": [
+            { "type": "quest_complete", "ref": "Q_SIDE_MOON_01" },
+            { "type": "weekday", "value": ["sat", "sun"] }
+          ],
+          "connections": [
+            "deep_forest"
+          ],
+          "ground": {
+            "actions": {
+              "collect": {
+                "fatigue_cost": 7,
+                "drop_table": [
+                  { "item": "MAT_MOONDEW", "weight": 40, "min": 1, "max": 1, "min_understanding": 40, "tier": "A" }
+                ]
+              },
+              "hunt": {
+                "fatigue_cost": 11,
+                "encounter_rate": 0.4,
+                "drop_table": [
+                  { "item": "MAT_MOONDEW", "weight": 65, "min": 1, "max": 1, "min_understanding": 20, "tier": "A" }
+                ]
+              },
+              "explore": {
+                "fatigue_cost": 8,
+                "drop_table": []
+              }
+            },
+            "understanding_gain": { "min": 3, "max": 6 },
+            "bestiary": {
+              "unlock_threshold": 0,
+              "entries": [
+                { "id": "BES_MOON_SPIRIT", "type": "monster", "ref": "ENC_MOON_SPIRIT", "reveal": 10, "name": "달빛 정령", "description": "달빛 아래서만 모습을 드러내는 은빛 정령." }
+              ]
+            },
+            "progress": {
+              "base_seconds_per_turn": 10,
+              "stat_weights": { "wisdom": 0.05, "energy": 0.03 },
+              "level_weight": 0.02,
+              "skill_ids": [],
+              "skill_bonus": 0.1
+            }
+          }
+        },
+        {
+          "id": "lake_front",
+          "name": "마을 앞 호수",
+          "description": "마을 바로 앞에 펼쳐진 호수. 개구리와 물괴가 서식하며, 깊은 곳에는 정령이 잠들어 있다.",
+          "region": "wilds",
+          "unlock": [
+            { "type": "quest_complete", "ref": "Q_MAIN_03" }
+          ],
+          "connections": [
+            "village_square",
+            "lake_cave"
+          ],
+          "ground": {
+            "actions": {
+              "collect": {
+                "fatigue_cost": 6,
+                "drop_table": [
+                  {
+                    "item": "MAT_FISH_001",
+                    "weight": 65,
+                    "min": 1,
+                    "max": 2,
+                    "min_understanding": 0,
+                    "tier": "D"
+                  },
+                  {
+                    "item": "MAT_SLIME_GEL",
+                    "weight": 35,
+                    "min": 1,
+                    "max": 2,
+                    "min_understanding": 50,
+                    "tier": "C"
+                  }
+                ]
+              },
+              "hunt": {
+                "fatigue_cost": 9,
+                "encounter_rate": 0.4,
+                "drop_table": [
+                  { "item": "MAT_FISH_001", "weight": 40, "min": 1, "max": 2, "min_understanding": 0, "tier": "D" },
+                  { "item": "MAT_FROG_OIL", "weight": 30, "min": 1, "max": 1, "min_understanding": 30, "tier": "C" },
+                  { "item": "MAT_SPIRIT_DUST", "weight": 30, "min": 1, "max": 1, "min_understanding": 70, "tier": "B" }
+                ]
+              },
+              "explore": {
+                "fatigue_cost": 7,
+                "drop_table": []
+              }
+            },
+            "understanding_gain": {
+              "min": 3,
+              "max": 6
+            },
+            "bestiary": {
+              "unlock_threshold": 20,
+              "entries": [
+                { "id": "BES_FISH", "type": "item", "ref": "MAT_FISH_001", "reveal": 0, "name": "호수 물고기", "description": "호수에서 잡히는 싱싱한 물고기." },
+                { "id": "BES_FROG", "type": "monster", "ref": "ENC_MARSH_FROG", "reveal": 15, "name": "늪 개구리", "description": "호숫가 얕은 물의 거대 개구리." },
+                { "id": "BES_LAKE_MONSTER", "type": "monster", "ref": "ENC_LAKE_MONSTER", "reveal": 30, "name": "호수 물괴", "description": "호수 깊은 곳에 사는 물괴." },
+                { "id": "BES_WATER_SPIRIT", "type": "monster", "ref": "ENC_WATER_SPIRIT", "reveal": 60, "name": "물 정령", "description": "호수의 마력이 응집한 맑은 정령." },
+                { "id": "BES_LAKE_CAVE", "type": "dungeon", "ref": "lake_cave", "reveal": 100, "name": "호수의 비밀 동굴", "description": "호수 바닥에 숨겨진 동굴." }
+              ]
+            },
+            "hidden_dungeon": "lake_cave",
+            "progress": {
+              "base_seconds_per_turn": 10,
+              "stat_weights": {
+                "wisdom": 0.05,
+                "energy": 0.03
+              },
+              "level_weight": 0.02,
+              "skill_ids": [],
+              "skill_bonus": 0.1
+            }
+          },
+          "danger": 1.15
+        },
+        {
+          "id": "old_tower_entrance",
+          "name": "고탑 입구",
+          "description": "오래된 탑의 입구. 수정 파편과 탑의 망령이 기다린다.",
+          "region": "ruins",
+          "unlock": [
+            { "type": "quest_complete", "ref": "Q_MAIN_04" }
+          ],
+          "connections": [
+            "forest_edge",
+            "old_tower_upper"
+          ],
+          "ground": {
+            "actions": {
+              "collect": {
+                "fatigue_cost": 7,
+                "drop_table": [
+                  {
+                    "item": "MAT_CRYSTAL_SHARD",
+                    "weight": 50,
+                    "min": 1,
+                    "max": 2,
+                    "min_understanding": 30,
+                    "tier": "B"
+                  }
+                ]
+              },
+              "hunt": {
+                "fatigue_cost": 10,
+                "encounter_rate": 0.35,
+                "drop_table": [
+                  { "item": "MAT_CRYSTAL_SHARD", "weight": 50, "min": 1, "max": 2, "min_understanding": 30, "tier": "B" },
+                  { "item": "MAT_TOWER_KEY", "weight": 8, "min": 1, "max": 1, "min_understanding": 60, "tier": "A" }
+                ]
+              },
+              "explore": {
+                "fatigue_cost": 8,
+                "drop_table": []
+              }
+            },
+            "understanding_gain": {
+              "min": 3,
+              "max": 6
+            },
+            "bestiary": {
+              "unlock_threshold": 40,
+              "entries": [
+                { "id": "BES_CRYSTAL", "type": "item", "ref": "MAT_CRYSTAL_SHARD", "reveal": 30, "name": "수정 파편", "description": "고탑에 깃든 마력 파편." },
+                { "id": "BES_TOWER_GHOST", "type": "monster", "ref": "ENC_TOWER_GHOST", "reveal": 40, "name": "탑의 망령", "description": "고탑을 지키는 망령." },
+                { "id": "BES_TOWER_KEY", "type": "item", "ref": "MAT_TOWER_KEY", "reveal": 60, "name": "고탑의 열쇠", "description": "탑 상층으로 통하는 비밀 열쇠." },
+                { "id": "BES_TOWER_UPPER", "type": "dungeon", "ref": "old_tower_upper", "reveal": 100, "name": "고탑 상층", "description": "열쇠로만 열리는 탑의 윗부분." }
+              ]
+            },
+            "progress": {
+              "base_seconds_per_turn": 10,
+              "stat_weights": {
+                "wisdom": 0.05,
+                "energy": 0.03
+              },
+              "level_weight": 0.02,
+              "skill_ids": [],
+              "skill_bonus": 0.1
+            }
+          },
+          "danger": 1.3
+        },
+        {
+          "id": "lake_cave",
+          "name": "호수의 비밀 동굴",
+          "description": "호수 바닥에 숨겨진 어두운 동굴. 호수의 지배자가 잠들어 있다.",
+          "region": "dungeon",
+          "connections": [
+            "lake_front",
+            "cave_depths"
+          ],
+          "ground": {
+            "actions": {
+              "collect": {
+                "fatigue_cost": 8,
+                "drop_table": [
+                  {
+                    "item": "MAT_CRYSTAL_SHARD",
+                    "weight": 40,
+                    "min": 1,
+                    "max": 2,
+                    "min_understanding": 0,
+                    "tier": "B"
+                  }
+                ]
+              },
+              "hunt": {
+                "fatigue_cost": 10,
+                "encounter_rate": 0.35,
+                "drop_table": [
+                  { "item": "MAT_CRYSTAL_SHARD", "weight": 70, "min": 1, "max": 2, "min_understanding": 0, "tier": "B" }
+                ]
+              },
+              "explore": {
+                "fatigue_cost": 9,
+                "drop_table": []
+              }
+            },
+            "understanding_gain": {
+              "min": 4,
+              "max": 7
+            },
+            "bestiary": {
+              "unlock_threshold": 0,
+              "entries": [
+                { "id": "BES_CAVE_BAT", "type": "monster", "ref": "ENC_CAVE_BAT", "reveal": 0, "name": "동굴 박쥐", "description": "천장에 매달려 있는 날카로운 박쥐." },
+                { "id": "BES_LAKE_KING", "type": "monster", "ref": "ENC_LAKE_KING", "reveal": 30, "name": "호수의 지배자", "description": "동굴 깊은 곳에 잠든 왕." }
+              ]
+            },
+            "progress": {
+              "base_seconds_per_turn": 10,
+              "stat_weights": {
+                "wisdom": 0.05,
+                "energy": 0.03
+              },
+              "level_weight": 0.02,
+              "skill_ids": [],
+              "skill_bonus": 0.1
+            }
+          },
+          "danger": 1.7
+        },
+        {
+          "id": "old_tower_upper",
+          "name": "고탑 상층",
+          "description": "고탑의 열쇠로만 열리는 탑의 윗부분. 룬 기사와 파수꾼이 인장을 지킨다.",
+          "region": "ruins",
+          "danger": 1.5,
+          "unlock": [
+            { "type": "key_item", "ref": "MAT_TOWER_KEY" },
+            { "type": "level", "value": 15 }
+          ],
+          "connections": [
+            "old_tower_entrance"
+          ],
+          "ground": {
+            "actions": {
+              "collect": {
+                "fatigue_cost": 8,
+                "drop_table": [
+                  { "item": "MAT_CRYSTAL_SHARD", "weight": 60, "min": 1, "max": 2, "min_understanding": 20, "tier": "B" },
+                  { "item": "MAT_GOLEM_CORE", "weight": 40, "min": 1, "max": 1, "min_understanding": 50, "tier": "B" }
+                ]
+              },
+              "hunt": {
+                "fatigue_cost": 10,
+                "encounter_rate": 0.35,
+                "drop_table": [
+                  { "item": "MAT_GOLEM_CORE", "weight": 45, "min": 1, "max": 1, "min_understanding": 30, "tier": "B" },
+                  { "item": "MAT_KNIGHT_EMBLEM", "weight": 40, "min": 1, "max": 1, "min_understanding": 55, "tier": "A" },
+                  { "item": "MAT_WARDEN_SIGIL", "weight": 15, "min": 1, "max": 1, "min_understanding": 90, "tier": "A" }
+                ]
+              },
+              "explore": {
+                "fatigue_cost": 9,
+                "drop_table": []
+              }
+            },
+            "understanding_gain": { "min": 4, "max": 7 },
+            "bestiary": {
+              "unlock_threshold": 0,
+              "entries": [
+                { "id": "BES_GOLEM", "type": "monster", "ref": "ENC_CRYSTAL_GOLEM", "reveal": 0, "name": "석수 골렘", "description": "수정으로 이루어진 탑의 문지기." },
+                { "id": "BES_RUNE_KNIGHT", "type": "monster", "ref": "ENC_RUNE_KNIGHT", "reveal": 25, "name": "룬 기사", "description": "고대 룬에 구속된 기사의 망령." },
+                { "id": "BES_WARDEN", "type": "monster", "ref": "ENC_TOWER_WARDEN", "reveal": 60, "name": "탑의 파수꾼", "description": "최상층의 인장을 지키는 거수." }
+              ]
+            },
+            "progress": {
+              "base_seconds_per_turn": 10,
+              "stat_weights": { "wisdom": 0.05, "energy": 0.03 },
+              "level_weight": 0.02,
+              "skill_ids": [],
+              "skill_bonus": 0.1
+            }
+          }
+        },
+        {
+          "id": "cave_depths",
+          "name": "동굴 심층",
+          "description": "비밀 동굴 너머의 심연. 각성한 왕이 기다리고 있는 최종 사냥터.",
+          "region": "dungeon",
+          "danger": 1.9,
+          "unlock": [
+            { "type": "key_item", "ref": "KEY_AWAKENING" },
+            { "type": "quest_complete", "ref": "Q_MAIN_10" }
+          ],
+          "connections": [
+            "lake_cave"
+          ],
+          "ground": {
+            "actions": {
+              "collect": {
+                "fatigue_cost": 9,
+                "drop_table": [
+                  { "item": "MAT_SHADOW_ESSENCE", "weight": 55, "min": 1, "max": 1, "min_understanding": 20, "tier": "A" },
+                  { "item": "MAT_ANCIENT_RELIC", "weight": 30, "min": 1, "max": 1, "min_understanding": 80, "tier": "S" }
+                ]
+              },
+              "hunt": {
+                "fatigue_cost": 12,
+                "encounter_rate": 0.3,
+                "drop_table": [
+                  { "item": "MAT_SHADOW_ESSENCE", "weight": 50, "min": 1, "max": 1, "min_understanding": 10, "tier": "A" },
+                  { "item": "MAT_LURKER_FANG", "weight": 30, "min": 1, "max": 1, "min_understanding": 40, "tier": "A" },
+                  { "item": "MAT_ANCIENT_RELIC", "weight": 20, "min": 1, "max": 1, "min_understanding": 85, "tier": "S" }
+                ]
+              },
+              "explore": {
+                "fatigue_cost": 10,
+                "drop_table": []
+              }
+            },
+            "understanding_gain": { "min": 4, "max": 7 },
+            "bestiary": {
+              "unlock_threshold": 0,
+              "entries": [
+                { "id": "BES_WRAITH", "type": "monster", "ref": "ENC_SHADOW_WRAITH", "reveal": 0, "name": "암영 망령", "description": "심층의 어둠에서 스며 나온 그림자." },
+                { "id": "BES_LURKER", "type": "monster", "ref": "ENC_DEEP_LURKER", "reveal": 25, "name": "심연 잠복자", "description": "지하수 깊은 곳의 포식자." },
+                { "id": "BES_GUARDIAN", "type": "monster", "ref": "ENC_ANCIENT_GUARDIAN", "reveal": 50, "name": "고대 수호상", "description": "심연의 문을 지키는 최후 수호자." },
+                { "id": "BES_AWAKENED", "type": "monster", "ref": "ENC_AWAKENED_KING", "reveal": 75, "name": "각성한 호수의 지배자", "description": "진정한 모습을 되찾은 호수의 왕." }
+              ]
+            },
+            "progress": {
+              "base_seconds_per_turn": 10,
+              "stat_weights": { "wisdom": 0.05, "energy": 0.03 },
+              "level_weight": 0.02,
+              "skill_ids": [],
+              "skill_bonus": 0.1
+            }
+          }
+        },
+        {
+          "id": "trial_of_the_wolf",
+          "name": "늑대의 시련",
+          "description": "숲의 계승자를 가리는 시련의 장. 세 마리의 강적이 연이어 온다.",
+          "region": "ruins",
+          "unlock": [
+            { "type": "level", "value": 20 }
+          ],
+          "connections": [
+            "village_square"
+          ],
+          "trial": {
+            "chain": ["ENC_FOREST_ALPHA", "ENC_RUNE_KNIGHT", "ENC_AWAKENED_KING"],
+            "rewards": {
+              "item": "WOLF_TRIAL_BLADE",
+              "title": "숲의 계승자"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

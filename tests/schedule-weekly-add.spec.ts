@@ -1,15 +1,17 @@
 import { test, expect } from '@playwright/test';
+import { resetTurnState } from './helpers/turn-reset';
 
 test.describe('스케줄 주간계획 자동채우기', () => {
   test.beforeEach(async ({ page }) => {
+    await resetTurnState();
     await page.goto('/schedule');
     await page.waitForLoadState('networkidle');
   });
 
-  test('주간계획 버튼이 활동 카드에 표시된다', async ({ page }) => {
-    const activityCards = page.locator('text=실행').first();
-    await expect(activityCards).toBeVisible();
-    
+  test('주간계획 추가와 실행 버튼이 활동 카드에 함께 표시된다', async ({ page }) => {
+    // 실행 버튼은 활동 카드에 존재
+    await expect(page.getByTestId('run-ACT_REST')).toBeVisible();
+
     const weeklyButton = page.locator('button:has-text("주간계획 추가")').first();
     await expect(weeklyButton).toBeVisible();
   });
@@ -24,12 +26,11 @@ test.describe('스케줄 주간계획 자동채우기', () => {
     await weeklyButton.click();
     
     // 토스트 메시지 확인
-    await expect(page.locator('text=월요일')).toBeVisible();
+    await expect(page.locator('text=월요일 오전에 추가되었습니다')).toBeVisible();
     
     // 주간 계획 테이블에서 월요일 AM 슬롯에 활동이 채워졌는지 확인
     const mondayAmCell = page.locator('tr:has-text("월")').locator('td').nth(1);
-    const combobox = mondayAmCell.locator('[role="combobox"]');
-    await expect(combobox).toContainText('청소');
+    await expect(mondayAmCell).toContainText('청소');
   });
 
   test('이미 채워진 칸은 건너뛰고 다음 빈칸에 추가된다', async ({ page }) => {
@@ -42,14 +43,15 @@ test.describe('스케줄 주간계획 자동채우기', () => {
     await weeklyButton2.click();
     
     // 월요일 AM과 화요일 AM 모두 채워졌는지 확인
-    const mondayAmCombobox = page.locator('tr:has-text("월")').locator('td').nth(1).locator('[role="combobox"]');
-    const tuesdayAmCombobox = page.locator('tr:has-text("화")').locator('td').nth(1).locator('[role="combobox"]');
+    const mondayAmCell = page.locator('tr:has-text("월")').locator('td').nth(1);
+    const tuesdayAmCell = page.locator('tr:has-text("화")').locator('td').nth(1);
     
-    await expect(mondayAmCombobox).not.toContainText('없음');
-    await expect(tuesdayAmCombobox).not.toContainText('없음');
+    // 빈칸 combobox가 없어야 함 (채워졌으므로)
+    await expect(mondayAmCell.locator('[role="combobox"]')).not.toBeVisible();
+    await expect(tuesdayAmCell.locator('[role="combobox"]')).not.toBeVisible();
     
-    const mondayText = await mondayAmCombobox.textContent();
-    const tuesdayText = await tuesdayAmCombobox.textContent();
+    const mondayText = await mondayAmCell.textContent();
+    const tuesdayText = await tuesdayAmCell.textContent();
     expect(mondayText).not.toBe(tuesdayText);
   });
 
@@ -71,7 +73,11 @@ test.describe('스케줄 주간계획 자동채우기', () => {
   });
 
   test('기존 실행 버튼은 정상 동작한다', async ({ page }) => {
-    const runButton = page.locator('button:has-text("실행")').first();
+    // 첫 번째 활동(청소)을 월 AM에 추가하면 해당 카드의 실행 버튼이 활성화됨
+    const weeklyButton = page.locator('button:has-text("주간계획 추가")').first();
+    await weeklyButton.click();
+
+    const runButton = page.getByTestId('run-ACT_CLEANING');
     await expect(runButton).toBeVisible();
     await expect(runButton).toBeEnabled();
   });

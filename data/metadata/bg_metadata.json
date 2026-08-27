@@ -1,0 +1,22 @@
+{
+  "categories": {
+    "indoor": {
+      "name": "실내",
+      "description": "방 내부 공간",
+      "backgrounds": [
+        {
+          "id": "bg_emily_room",
+          "name": "에밀리의 방",
+          "image": "/bg/emily-room.png",
+          "tags": ["room", "warm"],
+          "description": "에밀리가 지내는 기본 방"
+        }
+      ]
+    },
+    "outdoor": {
+      "name": "야외",
+      "description": "실외 공간",
+      "backgrounds": []
+    }
+  }
+}

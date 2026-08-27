@@ -1,11 +1,20 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { Coins, Gem, ShoppingCart } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { CatalogObject } from "@/lib/metadata";
 import { buyObject } from "@/app/actions";
@@ -31,13 +40,44 @@ export function ShopCatalog({
   ether: number;
 }) {
   const [tier, setTier] = useState("all");
+  const [affordableOnly, setAffordableOnly] = useState(false);
+  const [sortKey, setSortKey] = useState<"gold-asc" | "gold-desc" | "ether-asc" | "ether-desc">("gold-asc");
   const [pending, startTransition] = useTransition();
+  const router = useRouter();
 
   const tiers = useMemo(
     () => TIER_ORDER.filter((t) => t === "all" || catalog.some((o) => o.tier === t)),
     [catalog]
   );
-  const filtered = tier === "all" ? catalog : catalog.filter((o) => o.tier === tier);
+
+  const filtered = useMemo(() => {
+    let result = tier === "all" ? catalog : catalog.filter((o) => o.tier === tier);
+
+    if (affordableOnly) {
+      result = result.filter((o) => {
+        const p = o.metadata.price;
+        return gold >= p.gold && ether >= (p.ether ?? 0);
+      });
+    }
+
+    return [...result].sort((a, b) => {
+      const pa = a.metadata.price;
+      const pb = b.metadata.price;
+      const ga = pa.gold, gb = pb.gold;
+      const ea = pa.ether ?? 0, eb = pb.ether ?? 0;
+
+      switch (sortKey) {
+        case "gold-asc":
+          return ga !== gb ? ga - gb : ea - eb;
+        case "gold-desc":
+          return ga !== gb ? gb - ga : eb - ea;
+        case "ether-asc":
+          return ea !== eb ? ea - eb : ga - gb;
+        case "ether-desc":
+          return ea !== eb ? eb - ea : gb - ga;
+      }
+    });
+  }, [catalog, tier, affordableOnly, sortKey, gold, ether]);
 
   const buy = (objectId: string) =>
     startTransition(async () => {
@@ -45,6 +85,10 @@ export function ShopCatalog({
       if (result.ok) {
         toast.success(result.message);
         result.newBadges?.forEach((n) => toast.info(`🏆 배지 획득: ${n}`));
+        if (result.pendingEventId) {
+          router.push("/events");
+          return;
+        }
       } else {
         toast.error(result.message);
       }
@@ -61,6 +105,28 @@ export function ShopCatalog({
           ))}
         </TabsList>
       </Tabs>
+
+      <div className="flex items-center justify-between">
+        <label className="flex items-center gap-2 text-sm font-medium">
+          <Checkbox
+            checked={affordableOnly}
+            onCheckedChange={(checked) => setAffordableOnly(checked === true)}
+          />
+          구매 가능한 것만 보기
+        </label>
+
+        <Select value={sortKey} onValueChange={(v) => setSortKey(v as typeof sortKey)}>
+          <SelectTrigger className="w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="gold-asc">골드 가격 낮은 순</SelectItem>
+            <SelectItem value="gold-desc">골드 가격 높은 순</SelectItem>
+            <SelectItem value="ether-asc">에테르 가격 낮은 순</SelectItem>
+            <SelectItem value="ether-desc">에테르 가격 높은 순</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((obj) => {

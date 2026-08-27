@@ -5,19 +5,38 @@
       "name": "낡은 마법서 선반",
       "tier": "A",
       "metadata": {
-        "style_tag": ["Antique", "Magic", "Wooden"],
+        "style_tag": [
+          "Antique",
+          "Magic",
+          "Wooden"
+        ],
         "spatial_volume": 6,
         "unique_soul": "과거 대마법사가 남긴 흔적이 서린 유물",
         "durability": 100,
-        "price": { "gold": 500, "ether": 50 }
+        "price": {
+          "gold": 500,
+          "ether": 50
+        }
       },
       "physical_data": {
-        "pivot_pos": { "x": 0, "y": 0, "z": 0 },
-        "rotation": { "x": 0, "y": 90, "z": 0 },
+        "pivot_pos": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 90,
+          "z": 0
+        },
         "interaction_slots": [
           {
             "slot_type": "Read",
-            "entry_point": { "x": 1.2, "y": 0, "z": 0 },
+            "entry_point": {
+              "x": 1.2,
+              "y": 0,
+              "z": 0
+            },
             "seat_pos": null,
             "animation_clip": "ANI_READ_STANDING"
           }
@@ -33,20 +52,42 @@
       "name": "부드러운 푹신 침대",
       "tier": "B",
       "metadata": {
-        "style_tag": ["Cozy", "Comfort"],
+        "style_tag": [
+          "Cozy",
+          "Comfort"
+        ],
         "spatial_volume": 8,
         "unique_soul": "피로를 녹여주는 마법의 휴식 공간",
         "durability": 80,
-        "price": { "gold": 300, "ether": 0 }
+        "price": {
+          "gold": 300,
+          "ether": 0
+        }
       },
       "physical_data": {
-        "pivot_pos": { "x": 0, "y": 0, "z": 0 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "pivot_pos": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
         "interaction_slots": [
           {
             "slot_type": "Sleep",
-            "entry_point": { "x": 0, "y": 0, "z": 1.5 },
-            "seat_pos": { "x": 0, "y": 0.5, "z": 0 },
+            "entry_point": {
+              "x": 0,
+              "y": 0,
+              "z": 1.5
+            },
+            "seat_pos": {
+              "x": 0,
+              "y": 0.5,
+              "z": 0
+            },
             "animation_clip": "ANI_SLEEP_BED"
           }
         ]
@@ -61,20 +102,42 @@
       "name": "나무 식탁",
       "tier": "C",
       "metadata": {
-        "style_tag": ["Simple", "Wooden"],
+        "style_tag": [
+          "Simple",
+          "Wooden"
+        ],
         "spatial_volume": 4,
         "unique_soul": "일상의 소박함을 담은 기본 가구",
         "durability": 60,
-        "price": { "gold": 100, "ether": 0 }
+        "price": {
+          "gold": 100,
+          "ether": 0
+        }
       },
       "physical_data": {
-        "pivot_pos": { "x": 0, "y": 0, "z": 0 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "pivot_pos": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
         "interaction_slots": [
           {
             "slot_type": "Sit",
-            "entry_point": { "x": 0.5, "y": 0, "z": 0 },
-            "seat_pos": { "x": 0, "y": 0.5, "z": 0 },
+            "entry_point": {
+              "x": 0.5,
+              "y": 0,
+              "z": 0
+            },
+            "seat_pos": {
+              "x": 0,
+              "y": 0.5,
+              "z": 0
+            },
             "animation_clip": "ANI_SIT_CHAIR"
           }
         ]
@@ -89,16 +152,28 @@
       "name": "전설의 마법 구슬",
       "tier": "S",
       "metadata": {
-        "style_tag": ["Mystic", "Legendary", "Crystal"],
+        "style_tag": [
+          "Mystic",
+          "Legendary",
+          "Crystal"
+        ],
         "spatial_volume": 2,
         "unique_soul": "시간과 공간을 초월한 고대 마법의 결정체",
         "durability": 200,
-        "price": { "gold": 2000, "ether": 500 },
+        "price": {
+          "gold": 2000,
+          "ether": 500
+        },
         "housing_info": {
           "is_housing_object": true,
           "placement_rules": {
-            "allowed_spaces": ["house_rank_03"],
-            "placement_constraints": ["floor_only", "no_overlap"]
+            "allowed_spaces": [
+              "house_rank_03"
+            ],
+            "placement_constraints": [
+              "floor_only",
+              "no_overlap"
+            ]
           },
           "tier_limits": {
             "F": 2,
@@ -111,8 +186,16 @@
         }
       },
       "physical_data": {
-        "pivot_pos": { "x": 0, "y": 0, "z": 0 },
-        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "pivot_pos": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
         "interaction_slots": []
       },
       "condition": {
@@ -138,7 +221,9 @@
             },
             "description": "왕실에서 사용하던 침대",
             "category": "furniture",
-            "tier": "S"
+            "tier": "S",
+            "level": 10,
+            "region": "city"
           }
         },
         {
@@ -153,7 +238,9 @@
             },
             "description": "고급 소재로 만든 침대",
             "category": "furniture",
-            "tier": "A"
+            "tier": "A",
+            "level": 8,
+            "region": "city"
           }
         },
         {
@@ -168,7 +255,9 @@
             },
             "description": "기본적인 침대",
             "category": "furniture",
-            "tier": "B"
+            "tier": "B",
+            "level": 5,
+            "region": "village"
           }
         },
         {
@@ -183,7 +272,9 @@
             },
             "description": "간단한 침대",
             "category": "furniture",
-            "tier": "C"
+            "tier": "C",
+            "level": 3,
+            "region": "village"
           }
         },
         {
@@ -198,7 +289,9 @@
             },
             "description": "천장에 매달 수 있는 텐트",
             "category": "furniture",
-            "tier": "D"
+            "tier": "D",
+            "level": 2,
+            "region": "village"
           }
         },
         {
@@ -213,7 +306,9 @@
             },
             "description": "바닥에 깔 수 있는 매트",
             "category": "furniture",
-            "tier": "F"
+            "tier": "F",
+            "level": 1,
+            "region": "village"
           }
         },
         {
@@ -228,7 +323,9 @@
             },
             "description": "왕실에서 사용하던 테이블",
             "category": "furniture",
-            "tier": "S"
+            "tier": "S",
+            "level": 10,
+            "region": "city"
           }
         },
         {
@@ -243,7 +340,9 @@
             },
             "description": "고급 소재로 만든 테이블",
             "category": "furniture",
-            "tier": "A"
+            "tier": "A",
+            "level": 8,
+            "region": "city"
           }
         },
         {
@@ -258,7 +357,9 @@
             },
             "description": "기본적인 테이블",
             "category": "furniture",
-            "tier": "B"
+            "tier": "B",
+            "level": 5,
+            "region": "village"
           }
         },
         {
@@ -273,7 +374,9 @@
             },
             "description": "간단한 테이블",
             "category": "furniture",
-            "tier": "C"
+            "tier": "C",
+            "level": 3,
+            "region": "village"
           }
         },
         {
@@ -288,7 +391,9 @@
             },
             "description": "천장에 매달 수 있는 테이블",
             "category": "furniture",
-            "tier": "D"
+            "tier": "D",
+            "level": 2,
+            "region": "village"
           }
         },
         {
@@ -303,7 +408,9 @@
             },
             "description": "바닥에 놓을 수 있는 테이블",
             "category": "furniture",
-            "tier": "F"
+            "tier": "F",
+            "level": 1,
+            "region": "village"
           }
         },
         {
@@ -318,7 +425,9 @@
             },
             "description": "왕실에서 사용하던 의자",
             "category": "furniture",
-            "tier": "S"
+            "tier": "S",
+            "level": 10,
+            "region": "city"
           }
         },
         {
@@ -333,7 +442,9 @@
             },
             "description": "고급 소재로 만든 의자",
             "category": "furniture",
-            "tier": "A"
+            "tier": "A",
+            "level": 8,
+            "region": "city"
           }
         },
         {
@@ -348,7 +459,9 @@
             },
             "description": "기본적인 의자",
             "category": "furniture",
-            "tier": "B"
+            "tier": "B",
+            "level": 5,
+            "region": "village"
           }
         },
         {
@@ -363,7 +476,9 @@
             },
             "description": "간단한 의자",
             "category": "furniture",
-            "tier": "C"
+            "tier": "C",
+            "level": 3,
+            "region": "village"
           }
         },
         {
@@ -378,7 +493,9 @@
             },
             "description": "천장에 매달 수 있는 의자",
             "category": "furniture",
-            "tier": "D"
+            "tier": "D",
+            "level": 2,
+            "region": "village"
           }
         },
         {
@@ -393,7 +510,9 @@
             },
             "description": "바닥에 놓을 수 있는 의자",
             "category": "furniture",
-            "tier": "F"
+            "tier": "F",
+            "level": 1,
+            "region": "village"
           }
         }
       ]
@@ -414,7 +533,9 @@
             },
             "description": "고급 소재로 만든 액자",
             "category": "accessory",
-            "tier": "A"
+            "tier": "A",
+            "level": 8,
+            "region": "city"
           }
         },
         {
@@ -429,7 +550,9 @@
             },
             "description": "기본적인 액자",
             "category": "accessory",
-            "tier": "B"
+            "tier": "B",
+            "level": 5,
+            "region": "village"
           }
         },
         {
@@ -444,7 +567,9 @@
             },
             "description": "간단한 액자",
             "category": "accessory",
-            "tier": "C"
+            "tier": "C",
+            "level": 3,
+            "region": "village"
           }
         },
         {
@@ -459,7 +584,9 @@
             },
             "description": "천장에 매달 수 있는 액자",
             "category": "accessory",
-            "tier": "D"
+            "tier": "D",
+            "level": 2,
+            "region": "village"
           }
         },
         {
@@ -474,7 +601,9 @@
             },
             "description": "바닥에 놓을 수 있는 액자",
             "category": "accessory",
-            "tier": "F"
+            "tier": "F",
+            "level": 1,
+            "region": "village"
           }
         }
       ]
@@ -495,7 +624,9 @@
             },
             "description": "최신 스마트 TV",
             "category": "appliance",
-            "tier": "S"
+            "tier": "S",
+            "level": 10,
+            "region": "city"
           }
         },
         {
@@ -510,7 +641,9 @@
             },
             "description": "고화질 LED TV",
             "category": "appliance",
-            "tier": "A"
+            "tier": "A",
+            "level": 8,
+            "region": "city"
           }
         },
         {
@@ -525,7 +658,9 @@
             },
             "description": "기본적인 TV",
             "category": "appliance",
-            "tier": "B"
+            "tier": "B",
+            "level": 5,
+            "region": "village"
           }
         },
         {
@@ -540,7 +675,9 @@
             },
             "description": "소형 TV",
             "category": "appliance",
-            "tier": "C"
+            "tier": "C",
+            "level": 3,
+            "region": "village"
           }
         },
         {
@@ -555,7 +692,9 @@
             },
             "description": "휴대용 TV",
             "category": "appliance",
-            "tier": "D"
+            "tier": "D",
+            "level": 2,
+            "region": "village"
           }
         }
       ]
@@ -576,7 +715,9 @@
             },
             "description": "고급 크리스탈 샹들리에",
             "category": "lighting",
-            "tier": "S"
+            "tier": "S",
+            "level": 10,
+            "region": "city"
           }
         },
         {
@@ -591,7 +732,9 @@
             },
             "description": "LED 샹들리에",
             "category": "lighting",
-            "tier": "A"
+            "tier": "A",
+            "level": 8,
+            "region": "city"
           }
         },
         {
@@ -606,7 +749,9 @@
             },
             "description": "기본 천장등",
             "category": "lighting",
-            "tier": "B"
+            "tier": "B",
+            "level": 5,
+            "region": "village"
           }
         },
         {
@@ -621,7 +766,9 @@
             },
             "description": "책상 스탠드",
             "category": "lighting",
-            "tier": "C"
+            "tier": "C",
+            "level": 3,
+            "region": "village"
           }
         },
         {
@@ -636,7 +783,9 @@
             },
             "description": "전통 촛대",
             "category": "lighting",
-            "tier": "D"
+            "tier": "D",
+            "level": 2,
+            "region": "village"
           }
         }
       ]
@@ -657,7 +806,9 @@
             },
             "description": "최신 스마트 냉장고",
             "category": "kitchenware",
-            "tier": "S"
+            "tier": "S",
+            "level": 10,
+            "region": "city"
           }
         },
         {
@@ -672,7 +823,9 @@
             },
             "description": "대형 냉장고",
             "category": "kitchenware",
-            "tier": "A"
+            "tier": "A",
+            "level": 8,
+            "region": "city"
           }
         },
         {
@@ -687,7 +840,9 @@
             },
             "description": "기본 냉장고",
             "category": "kitchenware",
-            "tier": "B"
+            "tier": "B",
+            "level": 5,
+            "region": "village"
           }
         },
         {
@@ -702,7 +857,9 @@
             },
             "description": "소형 냉장고",
             "category": "kitchenware",
-            "tier": "C"
+            "tier": "C",
+            "level": 3,
+            "region": "village"
           }
         },
         {
@@ -717,7 +874,9 @@
             },
             "description": "미니 냉장고",
             "category": "kitchenware",
-            "tier": "D"
+            "tier": "D",
+            "level": 2,
+            "region": "village"
           }
         }
       ]
@@ -738,7 +897,9 @@
             },
             "description": "최신 스마트 화장실",
             "category": "sanitation",
-            "tier": "S"
+            "tier": "S",
+            "level": 10,
+            "region": "city"
           }
         },
         {
@@ -753,7 +914,9 @@
             },
             "description": "고급 화장실",
             "category": "sanitation",
-            "tier": "A"
+            "tier": "A",
+            "level": 8,
+            "region": "city"
           }
         },
         {
@@ -768,7 +931,9 @@
             },
             "description": "기본 화장실",
             "category": "sanitation",
-            "tier": "B"
+            "tier": "B",
+            "level": 5,
+            "region": "village"
           }
         },
         {
@@ -783,7 +948,9 @@
             },
             "description": "휴대용 화장실",
             "category": "sanitation",
-            "tier": "C"
+            "tier": "C",
+            "level": 3,
+            "region": "village"
           }
         },
         {
@@ -798,18 +965,674 @@
             },
             "description": "간단한 화장실",
             "category": "sanitation",
-            "tier": "D"
+            "tier": "D",
+            "level": 2,
+            "region": "village"
+          }
+        }
+      ]
+    },
+    "materials": {
+      "name": "재료",
+      "description": "사냥터에서 얻는 전리품 재료",
+      "objects": [
+        {
+          "object_id": "MAT_HERB_001",
+          "name": "들풀",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 5,
+              "ether": 0
+            },
+            "description": "숲과 호숫가에서 자라는 풀. 약초의 재료가 된다.",
+            "category": "materials",
+            "tier": "D",
+            "level": 2,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_FISH_001",
+          "name": "호수 물고기",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 15,
+              "ether": 0
+            },
+            "description": "마을 앞 호수에서 잡힌 싱싱한 물고기.",
+            "category": "materials",
+            "tier": "D",
+            "level": 2,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_WOLF_PELT",
+          "name": "늑대 가죽",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 40,
+              "ether": 0
+            },
+            "description": "입구의 숲 늑대에게서 벗겨낸 가죽. 의복 재료로 쓰인다.",
+            "category": "materials",
+            "tier": "C",
+            "level": 3,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_SLIME_GEL",
+          "name": "슬라임 젤",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 35,
+              "ether": 0
+            },
+            "description": "호숫가 슬라임의 몸에서 나온 젤리. 가공하면 회복약이 된다.",
+            "category": "materials",
+            "tier": "C",
+            "level": 3,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_CRYSTAL_SHARD",
+          "name": "수정 파편",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 120,
+              "ether": 0
+            },
+            "description": "고탑 입구에서 발견되는 마력이 깃든 파편.",
+            "category": "materials",
+            "tier": "B",
+            "level": 5,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_TOWER_KEY",
+          "name": "고탑의 열쇠",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 500,
+              "ether": 0
+            },
+            "description": "고탑의 비밀 통로를 여는 열쇠.",
+            "category": "materials",
+            "tier": "A",
+            "level": 8,
+            "region": "city"
+          }
+        },
+        {
+          "object_id": "ITM_FATIGUE_POTION",
+          "name": "피로 회복 물약",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 80,
+              "ether": 0
+            },
+            "description": "마셔서 피로를 회복하는 물약. 피로도를 30 회복한다.",
+            "category": "materials",
+            "tier": "C",
+            "level": 3,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_SLIME_CORE",
+          "name": "슬라임 핵",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 12,
+              "ether": 0
+            },
+            "description": "들판 슬라임의 응축된 핵.",
+            "category": "materials",
+            "tier": "D",
+            "level": 1,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_RABBIT_FUR",
+          "name": "들토끼 털",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 10,
+              "ether": 0
+            },
+            "description": "부드러운 들토끼 털가죽.",
+            "category": "materials",
+            "tier": "D",
+            "level": 1,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_BOAR_TUSK",
+          "name": "멧돼지 엄니",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 40,
+              "ether": 0
+            },
+            "description": "단단한 멧돼지 엄니. 무기 재료.",
+            "category": "materials",
+            "tier": "C",
+            "level": 6,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_MUSH_SPORE",
+          "name": "독버섯 포자",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 25,
+              "ether": 0
+            },
+            "description": "약간의 독성을 지닌 포자.",
+            "category": "materials",
+            "tier": "C",
+            "level": 8,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_ALPHA_FANG",
+          "name": "알파늑대 송곳니",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 120,
+              "ether": 0
+            },
+            "description": "숲의 알파늑대의 상징적인 송곳니.",
+            "category": "materials",
+            "tier": "B",
+            "level": 9,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_FROG_OIL",
+          "name": "개구리 기름",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 35,
+              "ether": 0
+            },
+            "description": "회복제의 재료가 되는 기름.",
+            "category": "materials",
+            "tier": "C",
+            "level": 10,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_SPIRIT_DUST",
+          "name": "정령 가루",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 90,
+              "ether": 0
+            },
+            "description": "빛나는 마력 가루.",
+            "category": "materials",
+            "tier": "B",
+            "level": 13,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_KING_SCALE",
+          "name": "왕의 비늘",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 300,
+              "ether": 0
+            },
+            "description": "호수의 지배자의 단단한 비늘.",
+            "category": "materials",
+            "tier": "A",
+            "level": 16,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_GOLEM_CORE",
+          "name": "골렘 핵",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 150,
+              "ether": 0
+            },
+            "description": "석수 골렘을 움직이는 수정 핵.",
+            "category": "materials",
+            "tier": "B",
+            "level": 16,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_KNIGHT_EMBLEM",
+          "name": "기사단 문장",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 220,
+              "ether": 0
+            },
+            "description": "몰락한 기사단의 문장.",
+            "category": "materials",
+            "tier": "A",
+            "level": 19,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_WARDEN_SIGIL",
+          "name": "파수꾼 인장",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 350,
+              "ether": 0
+            },
+            "description": "탑의 파수꾼이 지키던 인장.",
+            "category": "materials",
+            "tier": "A",
+            "level": 19,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_SHADOW_ESSENCE",
+          "name": "암영 정수",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 280,
+              "ether": 0
+            },
+            "description": "어둠이 응축된 정수.",
+            "category": "materials",
+            "tier": "A",
+            "level": 22,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_LURKER_FANG",
+          "name": "심연 송곳니",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 260,
+              "ether": 0
+            },
+            "description": "심연 잠복자의 날카로운 송곳니.",
+            "category": "materials",
+            "tier": "A",
+            "level": 24,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_ANCIENT_RELIC",
+          "name": "고대 유물",
+          "tier": "S",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 500,
+              "ether": 0
+            },
+            "description": "고대 문명의 흔적이 남은 유물.",
+            "category": "materials",
+            "tier": "S",
+            "level": 26,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_MOONDEW",
+          "name": "달빛 이슬",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 240,
+              "ether": 0
+            },
+            "description": "달빛 숲에서만 맺히는 은빛 이슬.",
+            "category": "materials",
+            "tier": "A",
+            "level": 21,
+            "region": "wilds"
+          }
+        },
+        {
+          "object_id": "MAT_KING_HEART",
+          "name": "왕의 심장",
+          "tier": "S",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 1000,
+              "ether": 0
+            },
+            "description": "각성한 왕의 마력이 깃든 심장. 먼 곳의 누군가가 찾고 있다.",
+            "category": "materials",
+            "tier": "S",
+            "level": 28,
+            "region": "wilds"
+          }
+        }
+      ]
+    },
+    "consumable": {
+      "name": "소모품",
+      "description": "사용하면 효과가 발생하는 아이템",
+      "objects": [
+        {
+          "object_id": "CON_HERB_TEA",
+          "name": "허브 차",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 30,
+              "ether": 0
+            },
+            "description": "HP를 30 회복하는 따뜻한 차.",
+            "category": "consumable",
+            "tier": "D",
+            "level": 1,
+            "region": "village",
+            "effect": {
+              "hp": 30
+            }
+          }
+        },
+        {
+          "object_id": "CON_POTION_MID",
+          "name": "회복 물약(중)",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 90,
+              "ether": 0
+            },
+            "description": "HP를 80 회복한다.",
+            "category": "consumable",
+            "tier": "C",
+            "level": 1,
+            "region": "village",
+            "effect": {
+              "hp": 80
+            }
+          }
+        },
+        {
+          "object_id": "CON_POTION_LARGE",
+          "name": "회복 물약(대)",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 220,
+              "ether": 0
+            },
+            "description": "HP를 180 회복한다.",
+            "category": "consumable",
+            "tier": "B",
+            "level": 1,
+            "region": "village",
+            "effect": {
+              "hp": 180
+            }
+          }
+        },
+        {
+          "object_id": "CON_MP_TEA",
+          "name": "정령 차",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 120,
+              "ether": 0
+            },
+            "description": "MP를 40 회복한다.",
+            "category": "consumable",
+            "tier": "C",
+            "level": 1,
+            "region": "village",
+            "effect": {
+              "mp": 40
+            }
+          }
+        },
+        {
+          "object_id": "CON_ANTIDOTE",
+          "name": "해독제",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 60,
+              "ether": 0
+            },
+            "description": "독 상태를 해제한다.",
+            "category": "consumable",
+            "tier": "C",
+            "level": 1,
+            "region": "village",
+            "effect": {
+              "cure_poison": true
+            }
+          }
+        },
+        {
+          "object_id": "CON_FATIGUE_TEA",
+          "name": "피로회복 차",
+          "tier": "C",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 150,
+              "ether": 0
+            },
+            "description": "피로도를 30 회복한다.",
+            "category": "consumable",
+            "tier": "C",
+            "level": 1,
+            "region": "village",
+            "effect": {
+              "fatigue": -30
+            }
+          }
+        }
+      ]
+    },
+    "equipment": {
+      "name": "장비",
+      "description": "에밀리가 장착하는 무기와 방어구",
+      "objects": [
+        {
+          "object_id": "WPN_TRAVELER_SWORD",
+          "name": "여행자의 검",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 200,
+              "ether": 0
+            },
+            "description": "견습 모험가용 검.",
+            "category": "equipment",
+            "tier": "D",
+            "level": 1,
+            "region": "village",
+            "bonus": {
+              "attack": 5
+            }
+          }
+        },
+        {
+          "object_id": "WPN_KNIGHT_SWORD",
+          "name": "기사단 장검",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 900,
+              "ether": 0
+            },
+            "description": "옛 기사단 양식의 검.",
+            "category": "equipment",
+            "tier": "B",
+            "level": 1,
+            "region": "village",
+            "bonus": {
+              "attack": 12
+            }
+          }
+        },
+        {
+          "object_id": "WOLF_TRIAL_BLADE",
+          "name": "숲의 계승자 검",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 0,
+              "ether": 0
+            },
+            "description": "늑대의 시련을 통과한 자에게만 주어지는 검.",
+            "category": "equipment",
+            "tier": "A",
+            "level": 1,
+            "region": "village",
+            "bonus": {
+              "attack": 20,
+              "speed": 3
+            }
+          }
+        },
+        {
+          "object_id": "ARM_TRAVELER_COAT",
+          "name": "여행자 외투",
+          "tier": "D",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 180,
+              "ether": 0
+            },
+            "description": "튼튼한 여행용 외투.",
+            "category": "equipment",
+            "tier": "D",
+            "level": 1,
+            "region": "village",
+            "bonus": {
+              "defense": 4
+            }
+          }
+        },
+        {
+          "object_id": "ARM_IRON_PLATE",
+          "name": "철제 흉갑",
+          "tier": "B",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 800,
+              "ether": 0
+            },
+            "description": "두꺼운 철 판으로 만든 흉갑.",
+            "category": "equipment",
+            "tier": "B",
+            "level": 1,
+            "region": "village",
+            "bonus": {
+              "defense": 10
+            }
+          }
+        },
+        {
+          "object_id": "ARM_MYSTIC_ROBE",
+          "name": "신비의 로브",
+          "tier": "A",
+          "metadata": {
+            "spatial_volume": 1,
+            "price": {
+              "gold": 600,
+              "ether": 80
+            },
+            "description": "정령 가루로 염색된 로브.",
+            "category": "equipment",
+            "tier": "A",
+            "level": 1,
+            "region": "village",
+            "bonus": {
+              "defense": 8,
+              "ether_sensitivity": 10
+            }
           }
         }
       ]
     }
   },
-    "next_numbers": {
+  "next_numbers": {
     "furniture": 19,
     "accessory": 6,
     "appliance": 6,
     "lighting": 6,
     "kitchenware": 6,
-    "sanitation": 6
+    "sanitation": 6,
+    "materials": 23,
+    "consumable": 6,
+    "equipment": 6
   }
 }

@@ -1,4 +1,5 @@
-import { desc, eq } from "drizzle-orm";
+import { cache } from "react";
+import { and, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   actionLogs,
@@ -10,6 +11,7 @@ import {
   userState,
 } from "@/db/schema";
 import { getSpace, type HousingSpace } from "@/lib/metadata";
+import { getActiveSlotId } from "@/lib/game/slot";
 
 export type UserRow = typeof userState.$inferSelect;
 export type EmilyRow = typeof emilyState.$inferSelect;
@@ -26,13 +28,16 @@ export interface GameState {
   usedSlots: number;
 }
 
-export async function getGameState(): Promise<GameState> {
+export const getGameState = cache(async (): Promise<GameState> => {
   const db = await getDb();
-  const [user] = await db.select().from(userState).where(eq(userState.id, 1));
-  const [emily] = await db.select().from(emilyState).where(eq(emilyState.id, 1));
-  const inventory = await db.select().from(inventoryItems);
-  const spaces = await db.select().from(ownedSpaces);
-  const badges = await db.select().from(earnedBadges);
+  const slotId = await getActiveSlotId();
+  const [[user], [emily], inventory, spaces, badges] = await Promise.all([
+    db.select().from(userState).where(and(eq(userState.slotId, slotId), eq(userState.id, 1))),
+    db.select().from(emilyState).where(and(eq(emilyState.slotId, slotId), eq(emilyState.id, 1))),
+    db.select().from(inventoryItems).where(eq(inventoryItems.slotId, slotId)),
+    db.select().from(ownedSpaces).where(eq(ownedSpaces.slotId, slotId)),
+    db.select().from(earnedBadges).where(eq(earnedBadges.slotId, slotId)),
+  ]);
 
   const currentSpace = getSpace(user.currentSpace);
   if (!currentSpace) {
@@ -51,16 +56,38 @@ export async function getGameState(): Promise<GameState> {
     earnedBadgeIds: badges.map((b) => b.badgeId),
     usedSlots,
   };
-}
+});
 
 export async function getRecentLogs(limit = 20): Promise<ActionLog[]> {
   const db = await getDb();
-  return db.select().from(actionLogs).orderBy(desc(actionLogs.id)).limit(limit);
+  const slotId = await getActiveSlotId();
+  return db
+    .select()
+    .from(actionLogs)
+    .where(eq(actionLogs.slotId, slotId))
+    .orderBy(desc(actionLogs.id))
+    .limit(limit);
 }
 
 export async function getNotifications(limit = 10) {
   const db = await getDb();
-  return db.select().from(notifications).orderBy(desc(notifications.id)).limit(limit);
+  const slotId = await getActiveSlotId();
+  return db
+    .select()
+    .from(notifications)
+    .where(eq(notifications.slotId, slotId))
+    .orderBy(desc(notifications.id))
+    .limit(limit);
+}
+
+/** 특정 아이템의 보유 개수 (행 1개 = 아이템 1개). */
+export async function countInventoryItem(slotId: number, objectId: string): Promise<number> {
+  const db = await getDb();
+  const rows = await db
+    .select({ id: inventoryItems.id })
+    .from(inventoryItems)
+    .where(and(eq(inventoryItems.slotId, slotId), eq(inventoryItems.objectId, objectId)));
+  return rows.length;
 }
 
 export const clamp = (value: number, min: number, max: number): number =>

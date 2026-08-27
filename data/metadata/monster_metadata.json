@@ -1,0 +1,455 @@
+{
+  "attribute_defs": [
+    { "id": "beast", "name": "야수", "color": "#8a5a44", "description": "본능으로 싸우는 짐승형 마물." },
+    { "id": "aquatic", "name": "수생", "color": "#3b82f6", "description": "물가와 깊은 곳에 서식하는 존재." },
+    { "id": "undead", "name": "언데드", "color": "#a78bfa", "description": "죽음을 거스르는 존재. 성스러운 공격에 약하다." },
+    { "id": "slime", "name": "슬라임", "color": "#34d399", "description": "점액 형태의 가장 약한 마물." },
+    { "id": "plant", "name": "식물", "color": "#84cc16", "description": "숲에 뿌리내린 식물형 마물. 독을 다룬다." },
+    { "id": "spirit", "name": "정령", "color": "#67e8f9", "description": "마력으로 이루어진 정체불명의 존재." },
+    { "id": "construct", "name": "구조체", "color": "#94a3b8", "description": "고대 문명이 만든 인공적 수호자." },
+    { "id": "shadow", "name": "그림자", "color": "#64748b", "description": "심연에서 스며 나온 어둠의 권속." }
+  ],
+  "monsters": [
+    {
+      "id": "ENC_MEADOW_SLIME",
+      "name": "들판 슬라임",
+      "tier": "D",
+      "level": 1,
+      "stats": { "hp": 17, "attack": 6, "defense": 5, "magic": 0, "speed": 6 },
+      "skills": [],
+      "spawn_weight": 55,
+      "attribute": "slime",
+      "rewards": {
+        "exp_min": 22,
+        "exp_max": 32,
+        "gold_min": 8,
+        "gold_max": 15,
+        "drops": [
+          { "item": "MAT_SLIME_CORE", "weight": 50, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "들꽃 초원에 흔한 젤리 같은 마물."
+    },
+    {
+      "id": "ENC_FIELD_MOUSE",
+      "name": "큰들쥐",
+      "tier": "D",
+      "level": 2,
+      "stats": { "hp": 24, "attack": 8, "defense": 6, "magic": 0, "speed": 12 },
+      "skills": [],
+      "spawn_weight": 45,
+      "attribute": "beast",
+      "rewards": {
+        "exp_min": 28,
+        "exp_max": 40,
+        "gold_min": 10,
+        "gold_max": 18,
+        "drops": [
+          { "item": "MAT_RABBIT_FUR", "weight": 45, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "풀숲에 숨어 사는 커다란 들쥐."
+    },
+    {
+      "id": "ENC_FOREST_WOLF",
+      "name": "숲 늑대",
+      "tier": "D",
+      "level": 4,
+      "stats": { "hp": 39, "attack": 13, "defense": 9, "magic": 0, "speed": 10 },
+      "skills": [
+        { "skill_id": "SK_POWER_STRIKE", "use_rate": 0.35, "cooldown": 2 }
+      ],
+      "spawn_weight": 50,
+      "attribute": "beast",
+      "rewards": {
+        "exp_min": 60,
+        "exp_max": 85,
+        "gold_min": 25,
+        "gold_max": 40,
+        "drops": [
+          { "item": "MAT_HERB_001", "weight": 40, "min": 1, "max": 2 },
+          { "item": "MAT_WOLF_PELT", "weight": 60, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "입구의 숲을 배회하는 늑대 무리의 일원."
+    },
+    {
+      "id": "ENC_WILD_BOAR",
+      "name": "굳은멧돼지",
+      "tier": "C",
+      "level": 6,
+      "stats": { "hp": 53, "attack": 17, "defense": 12, "magic": 0, "speed": 9 },
+      "skills": [
+        { "skill_id": "SK_POWER_STRIKE", "use_rate": 0.4, "cooldown": 2 }
+      ],
+      "spawn_weight": 40,
+      "attribute": "beast",
+      "rewards": {
+        "exp_min": 70,
+        "exp_max": 95,
+        "gold_min": 30,
+        "gold_max": 50,
+        "drops": [
+          { "item": "MAT_BOAR_TUSK", "weight": 55, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "깊은 숲을 짓받으며 다니는 투사체 같은 멧돼지."
+    },
+    {
+      "id": "ENC_POISON_MUSH",
+      "name": "독머슬룸",
+      "tier": "C",
+      "level": 8,
+      "stats": { "hp": 68, "attack": 22, "defense": 15, "magic": 4, "speed": 5 },
+      "skills": [
+        { "skill_id": "SK_WEAKEN", "use_rate": 0.35, "cooldown": 3 }
+      ],
+      "spawn_weight": 35,
+      "attribute": "plant",
+      "rewards": {
+        "exp_min": 85,
+        "exp_max": 110,
+        "gold_min": 35,
+        "gold_max": 55,
+        "drops": [
+          { "item": "MAT_MUSH_SPORE", "weight": 60, "min": 1, "max": 2 }
+        ]
+      },
+      "description": "포자를 흩뿌려 상대를 약화시키는 버섯 마물."
+    },
+    {
+      "id": "ENC_FOREST_ALPHA",
+      "name": "숲의 알파늑대",
+      "tier": "B",
+      "level": 9,
+      "stats": { "hp": 105, "attack": 26, "defense": 17, "magic": 0, "speed": 13 },
+      "skills": [
+        { "skill_id": "SK_POWER_STRIKE", "use_rate": 0.45, "cooldown": 2 }
+      ],
+      "spawn_weight": 8,
+      "attribute": "beast",
+      "rewards": {
+        "exp_min": 160,
+        "exp_max": 220,
+        "gold_min": 80,
+        "gold_max": 120,
+        "drops": [
+          { "item": "MAT_ALPHA_FANG", "weight": 100, "min": 1, "max": 1 },
+          { "item": "MAT_WOLF_PELT", "weight": 70, "min": 1, "max": 2 }
+        ]
+      },
+      "description": "늑대 무리를 지휘하는 숲의 실질적인 주인."
+    },
+    {
+      "id": "ENC_MARSH_FROG",
+      "name": "늪 개구리",
+      "tier": "C",
+      "level": 10,
+      "stats": { "hp": 82, "attack": 26, "defense": 18, "magic": 0, "speed": 14 },
+      "skills": [],
+      "spawn_weight": 45,
+      "attribute": "aquatic",
+      "rewards": {
+        "exp_min": 115,
+        "exp_max": 150,
+        "gold_min": 40,
+        "gold_max": 65,
+        "drops": [
+          { "item": "MAT_FROG_OIL", "weight": 55, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "호숫가 얕은 물에 사는 커다란 개구리."
+    },
+    {
+      "id": "ENC_LAKE_MONSTER",
+      "name": "호수 물괴",
+      "tier": "C",
+      "level": 11,
+      "stats": { "hp": 89, "attack": 28, "defense": 20, "magic": 0, "speed": 8 },
+      "skills": [
+        { "skill_id": "SK_POWER_STRIKE", "use_rate": 0.3, "cooldown": 2 }
+      ],
+      "spawn_weight": 30,
+      "attribute": "aquatic",
+      "rewards": {
+        "exp_min": 135,
+        "exp_max": 170,
+        "gold_min": 50,
+        "gold_max": 75,
+        "drops": [
+          { "item": "MAT_FISH_001", "weight": 50, "min": 1, "max": 2 },
+          { "item": "MAT_SLIME_GEL", "weight": 50, "min": 1, "max": 2 }
+        ]
+      },
+      "description": "호수 깊은 곳에 사는 물괴."
+    },
+    {
+      "id": "ENC_WATER_SPIRIT",
+      "name": "물 정령",
+      "tier": "B",
+      "level": 13,
+      "stats": { "hp": 104, "attack": 20, "defense": 23, "magic": 14, "speed": 15 },
+      "skills": [
+        { "skill_id": "SK_MAGIC_ARROW", "use_rate": 0.5, "cooldown": 1 }
+      ],
+      "spawn_weight": 20,
+      "attribute": "spirit",
+      "rewards": {
+        "exp_min": 165,
+        "exp_max": 210,
+        "gold_min": 60,
+        "gold_max": 95,
+        "drops": [
+          { "item": "MAT_SPIRIT_DUST", "weight": 55, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "호수의 마력이 응집해 생긴 맑은 정령."
+    },
+    {
+      "id": "ENC_CAVE_BAT",
+      "name": "동굴 박쥐",
+      "tier": "C",
+      "level": 14,
+      "stats": { "hp": 111, "attack": 35, "defense": 24, "magic": 0, "speed": 18 },
+      "skills": [],
+      "spawn_weight": 50,
+      "attribute": "beast",
+      "rewards": {
+        "exp_min": 145,
+        "exp_max": 185,
+        "gold_min": 65,
+        "gold_max": 100,
+        "drops": []
+      },
+      "description": "비밀 동굴 천장에 매달려 있는 날카로운 박쥐."
+    },
+    {
+      "id": "ENC_LAKE_KING",
+      "name": "호수의 지배자",
+      "tier": "A",
+      "level": 16,
+      "stats": { "hp": 216, "attack": 43, "defense": 30, "magic": 12, "speed": 14 },
+      "skills": [
+        { "skill_id": "SK_POWER_STRIKE", "use_rate": 0.4, "cooldown": 2 },
+        { "skill_id": "SK_GUARD", "use_rate": 0.25, "cooldown": 3 }
+      ],
+      "spawn_weight": 100,
+      "attribute": "aquatic",
+      "rewards": {
+        "exp_min": 400,
+        "exp_max": 550,
+        "gold_min": 200,
+        "gold_max": 320,
+        "drops": [
+          { "item": "MAT_CRYSTAL_SHARD", "weight": 80, "min": 1, "max": 2 },
+          { "item": "MAT_KING_SCALE", "weight": 100, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "비밀 동굴에 잠들어 있던 호수의 왕. 그 본질은 아직 각성 전이다."
+    },
+    {
+      "id": "ENC_TOWER_GHOST",
+      "name": "탑의 망령",
+      "tier": "B",
+      "level": 15,
+      "stats": { "hp": 118, "attack": 37, "defense": 26, "magic": 10, "speed": 12 },
+      "skills": [
+        { "skill_id": "SK_MAGIC_ARROW", "use_rate": 0.4, "cooldown": 2 },
+        { "skill_id": "SK_WEAKEN", "use_rate": 0.25, "cooldown": 3 }
+      ],
+      "spawn_weight": 40,
+      "attribute": "undead",
+      "rewards": {
+        "exp_min": 220,
+        "exp_max": 290,
+        "gold_min": 70,
+        "gold_max": 105,
+        "drops": [
+          { "item": "MAT_CRYSTAL_SHARD", "weight": 60, "min": 1, "max": 2 }
+        ]
+      },
+      "description": "오래된 탑을 배회하는 옛 주인의 잔상."
+    },
+    {
+      "id": "ENC_CRYSTAL_GOLEM",
+      "name": "석수 골렘",
+      "tier": "B",
+      "level": 16,
+      "stats": { "hp": 125, "attack": 39, "defense": 34, "magic": 0, "speed": 6 },
+      "skills": [
+        { "skill_id": "SK_GUARD", "use_rate": 0.3, "cooldown": 3 }
+      ],
+      "spawn_weight": 35,
+      "attribute": "construct",
+      "rewards": {
+        "exp_min": 255,
+        "exp_max": 330,
+        "gold_min": 90,
+        "gold_max": 140,
+        "drops": [
+          { "item": "MAT_GOLEM_CORE", "weight": 60, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "수정 파편으로 이루어진 탑의 문지기."
+    },
+    {
+      "id": "ENC_RUNE_KNIGHT",
+      "name": "룬 기사",
+      "tier": "A",
+      "level": 19,
+      "stats": { "hp": 147, "attack": 46, "defense": 32, "magic": 8, "speed": 13 },
+      "skills": [
+        { "skill_id": "SK_POWER_STRIKE", "use_rate": 0.4, "cooldown": 2 }
+      ],
+      "spawn_weight": 25,
+      "attribute": "undead",
+      "rewards": {
+        "exp_min": 290,
+        "exp_max": 370,
+        "gold_min": 120,
+        "gold_max": 180,
+        "drops": [
+          { "item": "MAT_KNIGHT_EMBLEM", "weight": 70, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "고대 룬에 구속된 채 계속 싸우는 기사의 망령."
+    },
+    {
+      "id": "ENC_TOWER_WARDEN",
+      "name": "탑의 파수꾼",
+      "tier": "A",
+      "level": 19,
+      "stats": { "hp": 192, "attack": 50, "defense": 36, "magic": 6, "speed": 11 },
+      "skills": [
+        { "skill_id": "SK_GUARD", "use_rate": 0.35, "cooldown": 3 },
+        { "skill_id": "SK_WEAKEN", "use_rate": 0.25, "cooldown": 3 }
+      ],
+      "spawn_weight": 8,
+      "attribute": "construct",
+      "rewards": {
+        "exp_min": 380,
+        "exp_max": 480,
+        "gold_min": 150,
+        "gold_max": 220,
+        "drops": [
+          { "item": "MAT_WARDEN_SIGIL", "weight": 100, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "탑 최상층의 인장을 지키는 거대한 파수꾼."
+    },
+    {
+      "id": "ENC_MOON_SPIRIT",
+      "name": "달빛 정령",
+      "tier": "A",
+      "level": 21,
+      "stats": { "hp": 161, "attack": 38, "defense": 27, "magic": 20, "speed": 17 },
+      "skills": [
+        { "skill_id": "SK_MAGIC_ARROW", "use_rate": 0.5, "cooldown": 1 }
+      ],
+      "spawn_weight": 45,
+      "attribute": "spirit",
+      "rewards": {
+        "exp_min": 330,
+        "exp_max": 420,
+        "gold_min": 130,
+        "gold_max": 190,
+        "drops": [
+          { "item": "MAT_MOONDEW", "weight": 65, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "달빛 아래서만 모습을 드러내는 은빛 정령."
+    },
+    {
+      "id": "ENC_SHADOW_WRAITH",
+      "name": "암영 망령",
+      "tier": "A",
+      "level": 22,
+      "stats": { "hp": 168, "attack": 52, "defense": 29, "magic": 16, "speed": 16 },
+      "skills": [
+        { "skill_id": "SK_WEAKEN", "use_rate": 0.35, "cooldown": 3 },
+        { "skill_id": "SK_MAGIC_ARROW", "use_rate": 0.35, "cooldown": 2 }
+      ],
+      "spawn_weight": 40,
+      "attribute": "shadow",
+      "rewards": {
+        "exp_min": 360,
+        "exp_max": 450,
+        "gold_min": 140,
+        "gold_max": 210,
+        "drops": [
+          { "item": "MAT_SHADOW_ESSENCE", "weight": 60, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "동굴 심층의 어둠에서 스며 나온 그림자 권속."
+    },
+    {
+      "id": "ENC_DEEP_LURKER",
+      "name": "심연 잠복자",
+      "tier": "A",
+      "level": 24,
+      "stats": { "hp": 183, "attack": 57, "defense": 32, "magic": 0, "speed": 13 },
+      "skills": [
+        { "skill_id": "SK_POWER_STRIKE", "use_rate": 0.45, "cooldown": 2 }
+      ],
+      "spawn_weight": 35,
+      "attribute": "aquatic",
+      "rewards": {
+        "exp_min": 420,
+        "exp_max": 520,
+        "gold_min": 160,
+        "gold_max": 235,
+        "drops": [
+          { "item": "MAT_LURKER_FANG", "weight": 60, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "지하수 깊은 곳에서 사냥을 기다리는 포식자."
+    },
+    {
+      "id": "ENC_ANCIENT_GUARDIAN",
+      "name": "고대 수호상",
+      "tier": "S",
+      "level": 26,
+      "stats": { "hp": 197, "attack": 61, "defense": 42, "magic": 10, "speed": 9 },
+      "skills": [
+        { "skill_id": "SK_GUARD", "use_rate": 0.35, "cooldown": 3 },
+        { "skill_id": "SK_POWER_STRIKE", "use_rate": 0.4, "cooldown": 2 }
+      ],
+      "spawn_weight": 10,
+      "attribute": "construct",
+      "rewards": {
+        "exp_min": 480,
+        "exp_max": 600,
+        "gold_min": 190,
+        "gold_max": 280,
+        "drops": [
+          { "item": "MAT_ANCIENT_RELIC", "weight": 100, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "심연의 문을 지키는 고대 문명의 최후 수호자."
+    },
+    {
+      "id": "ENC_AWAKENED_KING",
+      "name": "각성한 호수의 지배자",
+      "tier": "S",
+      "level": 28,
+      "stats": { "hp": 403, "attack": 74, "defense": 45, "magic": 24, "speed": 15 },
+      "skills": [
+        { "skill_id": "SK_POWER_STRIKE", "use_rate": 0.4, "cooldown": 2 },
+        { "skill_id": "SK_MAGIC_ARROW", "use_rate": 0.3, "cooldown": 2 },
+        { "skill_id": "SK_WEAKEN", "use_rate": 0.25, "cooldown": 3 }
+      ],
+      "spawn_weight": 100,
+      "attribute": "aquatic",
+      "rewards": {
+        "exp_min": 900,
+        "exp_max": 1200,
+        "gold_min": 500,
+        "gold_max": 800,
+        "drops": [
+          { "item": "MAT_KING_HEART", "weight": 100, "min": 1, "max": 1 }
+        ]
+      },
+      "description": "진정한 힘을 되찾은 호수의 왕. 스테이지1 최종 보스."
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { PackageOpen, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -19,12 +20,15 @@ const TIER_BADGES: Record<string, string> = {
 
 export function InventoryList({ items }: { items: InventoryItem[] }) {
   const [pending, startTransition] = useTransition();
+  const router = useRouter();
 
   const run = (fn: () => Promise<ActionResponse>) =>
     startTransition(async () => {
       const result = await fn();
-      if (result.ok) toast.success(result.message);
-      else toast.error(result.message);
+      if (result.ok) {
+        toast.success(result.message);
+        if (result.pendingEventId) router.push("/events");
+      } else toast.error(result.message);
     });
 
   if (items.length === 0) {

@@ -15,6 +15,8 @@ export default async function SchedulePage() {
       periods={Object.values(periods).map((p) => ({ id: p.id, name: p.name }))}
       emily={{ name: state.emily.name, energy: state.emily.energy, affection: state.emily.affection }}
       userEnergy={state.user.energy}
+      initialWeekNumber={state.user.weekNumber}
+      initialWeeklyPlan={state.user.weeklyPlan}
     />
   );
 }
