@@ -67,9 +67,10 @@ import { getAdventureState, setAdventureState, recoverFatigue } from "@/lib/game
 import { startGroundAction } from "@/lib/game/ground";
 import {
   cancelGroundJob as cancelGroundJobLib,
+  resumeGroundJob as resumeGroundJobLib,
   startGroundJob,
 } from "@/lib/game/ground-job";
-import { resolveBattleCommand, startTrialService, upgradeSkillService } from "@/lib/game/battle-service";
+import { equipItemService, resolveBattleCommand, startTrialService, unequipItemService, upgradeSkillService } from "@/lib/game/battle-service";
 import { evaluateUnlockConditions } from "@/lib/game/unlock";
 import type { BattleCommand } from "@/lib/game/adventure-defs";
 import type {
@@ -285,9 +286,10 @@ export async function restEmily(): Promise<ActionResponse> {
     })
     .where(and(eq(emilyState.slotId, slotId), eq(emilyState.id, 1)));
   const newBadges = await logAction("emily_rested", { energy_change: 25 });
+  await recoverFatigue(slotId, 40);
   await autoSave();
   refresh();
-  return withEventRefresh({ ok: true, message: "에밀리가 휴식을 취했습니다. (+25 에너지)", newBadges });
+  return withEventRefresh({ ok: true, message: "에밀리가 휴식을 취했습니다. (+25 에너지, 피로도 40 회복)", newBadges });
 }
 
 // ---------- 상점 / 인벤토리 ----------
@@ -538,13 +540,24 @@ export async function updateGameProgress(input: {
 }): Promise<ActionResponse> {
   const db = await getDb();
   const slotId = await getActiveSlotId();
+  const [prev] = await db
+    .select({ weekNumber: userState.weekNumber })
+    .from(userState)
+    .where(and(eq(userState.slotId, slotId), eq(userState.id, 1)));
+  const advanced = (prev?.weekNumber ?? 0) < input.weekNumber;
   await db
     .update(userState)
-    .set({ weekNumber: input.weekNumber, weeklyPlan: input.weeklyPlan })
+    .set({
+      weekNumber: input.weekNumber,
+      weeklyPlan: input.weeklyPlan,
+      ...(advanced
+        ? { fatigue: 0, fatigueUpdatedAt: new Date().toISOString() }
+        : {}),
+    })
     .where(and(eq(userState.slotId, slotId), eq(userState.id, 1)));
   await autoSave();
   refresh();
-  return { ok: true, message: "진행 상태를 저장했습니다." };
+  return { ok: true, message: advanced ? "새 주가 시작되어 피로도가 모두 회복되었습니다." : "진행 상태를 저장했습니다." };
 }
 
 export async function executeActivity(
@@ -637,7 +650,7 @@ export async function switchMap(mapId: string): Promise<ActionResponse> {
 
 export async function groundAction(
   action: "collect" | "hunt" | "explore",
-  opts: { turns?: number; autoBattle?: boolean } = {}
+  opts: { turns?: number; autoBattle?: boolean; stopAtUnderstandingMax?: boolean } = {}
 ): Promise<ActionResponse> {
   const slotId = await getActiveSlotId();
   const state = await getAdventureState(slotId);
@@ -688,7 +701,7 @@ export async function groundAction(
   const causes = result.battles.length
     ? ` / 전투 ${result.battles.length}회`
     : "";
-  const message = `${result.turnsExecuted}턴 실행 (피로도 -${result.fatigueUsed}) · ${itemSummary}${causes}`;
+  const message = `${result.turnsExecuted}턴 실행 (피로도 +${result.fatigueUsed}) · ${itemSummary}${causes}`;
   refresh();
   return {
     ok: true,
@@ -715,8 +728,22 @@ export async function cancelGroundJob(): Promise<ActionResponse> {
     : "획득 없음";
   return {
     ok: true,
-    message: `${res.turnsExecuted}턴 실행 후 중단 (피로도 -${res.fatigueUsed}) · ${itemSummary}`,
+    message: `${res.turnsExecuted}턴 실행 후 중단 (피로도 +${res.fatigueUsed}) · ${itemSummary}`,
     groundResult: { ...res, eventsTriggered: snapshot.pendingEventId ? [snapshot.pendingEventId] : [] },
+    pendingEventId: snapshot.pendingEventId,
+  };
+}
+
+/** 전투 결과 확인 후 일시정지된 사냥터 활동을 재개한다. */
+export async function resumeGroundJob(): Promise<ActionResponse> {
+  const slotId = await getActiveSlotId();
+  const snapshot = await resumeGroundJobLib(slotId);
+  if (!snapshot) return { ok: false, message: "재개할 활동이 없습니다." };
+  refresh();
+  return {
+    ok: true,
+    message: "사냥터 활동을 다시 진행합니다.",
+    job: snapshot,
     pendingEventId: snapshot.pendingEventId,
   };
 }
@@ -750,6 +777,22 @@ export async function battleAction(cmd: BattleCommand): Promise<ActionResponse> 
 export async function upgradeSkill(skillId: string): Promise<ActionResponse> {
   const slotId = await getActiveSlotId();
   const r = await upgradeSkillService(slotId, skillId);
+  if (!r.ok) return { ok: false, message: r.message };
+  refresh();
+  return { ok: true, message: r.message };
+}
+
+export async function equipItem(objectId: string): Promise<ActionResponse> {
+  const slotId = await getActiveSlotId();
+  const r = await equipItemService(slotId, objectId);
+  if (!r.ok) return { ok: false, message: r.message };
+  refresh();
+  return { ok: true, message: r.message };
+}
+
+export async function unequipItem(slot: string): Promise<ActionResponse> {
+  const slotId = await getActiveSlotId();
+  const r = await unequipItemService(slotId, slot);
   if (!r.ok) return { ok: false, message: r.message };
   refresh();
   return { ok: true, message: r.message };
@@ -930,7 +973,7 @@ export async function useFatiguePotion(): Promise<ActionResponse> {
   await recoverFatigue(slotId, FATIGUE_POTION_RECOVER);
   await autoSave();
   refresh();
-  return { ok: true, message: `피로 회복 물약을 사용했습니다. 피로도 +${FATIGUE_POTION_RECOVER} 회복.` };
+  return { ok: true, message: `피로 회복 물약을 사용했습니다. 피로도 ${FATIGUE_POTION_RECOVER} 회복.` };
 }
 
 export async function resetGame(): Promise<ActionResponse & { backupPath?: string }> {

@@ -48,6 +48,7 @@ export function EventScene({
   const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState("");
   const [loading, setLoading] = useState(false);
+  const [imgOk, setImgOk] = useState(true);
   const doneRef = useRef(false);
 
   const current = script[index];
@@ -85,6 +86,10 @@ export function EventScene({
     }, delay);
     return () => clearInterval(timer);
   }, [current, settings]);
+
+  useEffect(() => {
+    setImgOk(true);
+  }, [current]);
 
   if (script.length === 0) {
     return (
@@ -168,7 +173,7 @@ export function EventScene({
             {typed}
           </p>
           <div className="mt-6">
-            <Button size="sm" onClick={next} disabled={loading}>
+            <Button size="sm" onClick={(e) => { e.stopPropagation(); next(); }} disabled={loading}>
               {isLast ? "완료" : (
                 <>
                   <StepForward /> 다음
@@ -201,11 +206,11 @@ export function EventScene({
             <div
               className={cn(
                 "flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full text-base font-semibold",
-                !npc?.image && "bg-primary/10 text-primary"
+                (!npc?.image || !imgOk) && "bg-primary/10 text-primary"
               )}
             >
-              {npc?.image ? (
-                <img src={npc.image} alt={npc.name} className="size-full object-cover" />
+              {npc?.image && imgOk ? (
+                <img src={npc.image} alt={npc.name} className="size-full object-cover" onError={() => setImgOk(false)} />
               ) : (
                 <span className="text-2xl">
                   {current.type === "monologue" ? "…" : (npc?.name ?? "?")?.charAt(0)}
@@ -259,11 +264,11 @@ export function EventScene({
       )}
 
       {/* 배경/딜레이 라인의 진행 버튼 */}
-      {!showPanel && current.type !== "delay" && (
+      {!showPanel && current.type !== "delay" && current.type !== "narration" && (
         <>
           <div className="flex-1" />
           <div className="relative z-10 flex justify-center pb-6">
-            <Button size="sm" onClick={next}>
+            <Button size="sm" onClick={(e) => { e.stopPropagation(); next(); }}>
               <StepForward /> 다음
             </Button>
           </div>

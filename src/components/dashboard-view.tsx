@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { getGameState, getRecentLogs, getNotifications } from "@/lib/game/state";
 import { DashboardActions } from "@/components/dashboard-actions";
+import { findCatalogObject, getLocation, getMonster, getQuestDef } from "@/lib/metadata";
 
 const ACTION_LABELS: Record<string, string> = {
   emily_rested: "에밀리 휴식",
@@ -30,14 +31,35 @@ const ACTION_LABELS: Record<string, string> = {
   space_moved: "공간 이동",
   ground_action: "사냥터 활동",
   adventure_moved: "모험 이동",
+  battle_won: "전투 승리",
+  battle_lost: "전투 패배",
+  battle_fled: "전투 도주",
+  trial_started: "시련 시작",
+  quest_completed: "퀘스트 완료",
+  consumable_used: "소비 아이템 사용",
+};
+
+const GROUND_ACTION_LABELS: Record<string, string> = {
+  collect: "채집",
+  hunt: "사냥",
+  explore: "탐색",
 };
 
 interface ActionDetails {
   [key: string]: unknown;
 }
 
-function formatLogDetail(actionType: string, details: ActionDetails | null): string {
-  if (!details) return "";
+function getString(details: ActionDetails, key: string): string | undefined {
+  const value = details[key];
+  return typeof value === "string" ? value : undefined;
+}
+
+function getNumber(details: ActionDetails, key: string): number | undefined {
+  const value = details[key];
+  return typeof value === "number" ? value : undefined;
+}
+
+function formatLogDetail(actionType: string, details: ActionDetails): string {
 
   switch (actionType) {
     case "schedule_executed": {
@@ -74,8 +96,67 @@ function formatLogDetail(actionType: string, details: ActionDetails | null): str
     case "space_upgraded":
     case "space_moved":
       return details.name as string;
+    case "ground_action": {
+      const locationId = getString(details, "location_id");
+      const action = getString(details, "action");
+      const location = locationId ? getLocation(locationId)?.name ?? locationId : "알 수 없는 지역";
+      const actionName = action ? GROUND_ACTION_LABELS[action] ?? action : "활동";
+      const turns = getNumber(details, "turns");
+      const items = Array.isArray(details.items)
+        ? details.items
+            .filter((item): item is { name: string; count: number } =>
+              typeof item === "object" &&
+              item !== null &&
+              typeof (item as { name?: unknown }).name === "string" &&
+              typeof (item as { count?: unknown }).count === "number"
+            )
+            .map((item) => `${item.name}×${item.count}`)
+            .join(", ")
+        : "";
+      const battles = Array.isArray(details.battles)
+        ? details.battles.filter((battle) => typeof battle === "object" && battle !== null).length
+        : 0;
+      const summary = [turns !== undefined ? `${turns}턴` : "", items ? `획득 ${items}` : "", battles ? `전투 ${battles}회` : ""]
+        .filter(Boolean)
+        .join(" · ");
+      return `${location}에서 ${actionName}${summary ? ` — ${summary}` : ""}`;
+    }
+    case "battle_won":
+    case "battle_lost":
+    case "battle_fled": {
+      const monsterId = getString(details, "monster");
+      const monster = monsterId ? getMonster(monsterId)?.name ?? monsterId : "알 수 없는 몬스터";
+      const round = getNumber(details, "round");
+      const result = actionType === "battle_won" ? "승리" : actionType === "battle_lost" ? "패배" : "도주";
+      return `${monster}과(와)의 전투 ${result}${round !== undefined ? ` · ${round}라운드` : ""}`;
+    }
+    case "trial_started": {
+      const locationId = getString(details, "location");
+      return `${locationId ? getLocation(locationId)?.name ?? locationId : "알 수 없는 지역"}의 시련에 도전`;
+    }
+    case "quest_completed": {
+      const questId = getString(details, "quest");
+      return questId ? getQuestDef(questId)?.name ?? questId : "퀘스트 완료";
+    }
+    case "consumable_used": {
+      const objectId = getString(details, "object");
+      return objectId ? `${findCatalogObject(objectId)?.name ?? objectId} 사용` : "소비 아이템 사용";
+    }
     default:
-      return "";
+      return "세부 정보가 기록되지 않았습니다.";
+  }
+}
+
+function parseLogDetails(details: string | null): ActionDetails {
+  if (!details) return {};
+
+  try {
+    const parsed: unknown = JSON.parse(details);
+    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed)
+      ? (parsed as ActionDetails)
+      : {};
+  } catch {
+    return {};
   }
 }
 
@@ -214,7 +295,7 @@ export async function DashboardView() {
                   <span>
                     <span className="text-muted-foreground">[{ACTION_LABELS[log.actionType] ?? log.actionType}]</span>
                     {" "}
-                    {formatLogDetail(log.actionType, JSON.parse(log.details ?? "{}"))}
+                    {formatLogDetail(log.actionType, parseLogDetails(log.details))}
                   </span>
                   <span className="text-xs text-muted-foreground">
                     {log.createdAt.slice(0, 16).replace("T", " ")}

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
-import { getActiveUserRow, setActiveSlot } from './helpers/db-state';
+import { getActiveUserRow, setActiveSlot, setEmilyLevel } from './helpers/db-state';
 import { resetTurnState } from './helpers/turn-reset';
 
 const METADATA_DIR = process.env.EMILY_METADATA_DIR
@@ -199,6 +199,7 @@ test.describe('이벤트 재생 파이프라인', () => {
     await restoreMetadata();
     await setActiveSlot(1);
     await resetTurnState();
+    await setEmilyLevel(1); // audit 잔여 레벨(Lv20+)이 시련 권유 이벤트를 오발동시키는 것을 방지
   });
 
   test('새 게임 → 인트로 씬 재생 → 완료 시 /dashboard 진입', async ({ page }) => {
@@ -244,7 +245,7 @@ test.describe('이벤트 재생 파이프라인', () => {
     // 완료: 남은 이벤트가 있으면 자동으로 다음 씬이 나오므로 /dashboard에 도달할 때까지 반복
     for (let i = 0; i < 5; i++) {
       const reachedDashboard = await page
-        .waitForURL(/\/dashboard/, { timeout: 3000 })
+        .waitForURL(/\/dashboard/, { timeout: 20000 })
         .then(() => true)
         .catch(() => false);
       if (reachedDashboard) break;

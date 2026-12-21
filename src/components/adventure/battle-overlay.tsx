@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Footprints, Shield, Sword, Wand2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -79,7 +79,11 @@ export function BattleOverlay({
   // 인터베이스 기반 — 응답 타이밍과 무관하게 항상 끝까지 도달한다.
   const totalLogs = battle.logs.length;
   const [revealed, setRevealed] = useState(0);
+  const [continueSeconds, setContinueSeconds] = useState(10);
   const lastEnemyRef = useRef(battle.enemy.id);
+  const onCloseRef = useRef(onClose);
+  const continueTriggeredRef = useRef(false);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (lastEnemyRef.current !== battle.enemy.id) {
@@ -97,6 +101,26 @@ export function BattleOverlay({
   }, [totalLogs]);
 
   const visibleLogs = battle.logs.slice(0, Math.max(1, Math.min(revealed, totalLogs)));
+  const canContinue = finished && battle.result !== "lose" && (!battle.auto || revealed >= totalLogs);
+  const triggerContinue = useCallback(() => {
+    if (continueTriggeredRef.current) return;
+    continueTriggeredRef.current = true;
+    onCloseRef.current();
+  }, []);
+
+  useEffect(() => {
+    if (!canContinue) return;
+    continueTriggeredRef.current = false;
+    setContinueSeconds(10);
+    const countdown = window.setInterval(() => {
+      setContinueSeconds((seconds) => Math.max(0, seconds - 1));
+    }, 1000);
+    const autoContinue = window.setTimeout(triggerContinue, 10_000);
+    return () => {
+      window.clearInterval(countdown);
+      window.clearTimeout(autoContinue);
+    };
+  }, [canContinue, battle.enemy.id, battle.result, triggerContinue]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 animate-in fade-in duration-300">
@@ -170,7 +194,7 @@ export function BattleOverlay({
         </div>
 
         {/* 결과 / 커맨드 — 관전 모드에선 로그 공개가 끝난 뒤에 패널을 전환한다 */}
-        {finished && (!battle.auto || revealed >= totalLogs) ? (
+        {canContinue ? (
           <div className="dq-window flex flex-wrap items-center justify-center gap-4 rounded-lg px-4 py-4">
             {battle.result === "win" && (
               <>
@@ -185,16 +209,16 @@ export function BattleOverlay({
                 {battle.rewards?.leveledUp && (
                   <p className="text-xs text-amber-300">레벨 업! Lv {battle.rewards.newLevel} (스킬 포인트 +{battle.rewards.skillPointsGained})</p>
                 )}
-                <Button size="sm" variant="outline" onClick={onClose} className="ml-auto border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white">
-                  계속
+                <Button size="sm" variant="outline" onClick={triggerContinue} className="ml-auto border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white">
+                  계속 ({continueSeconds}초)
                 </Button>
               </>
             )}
             {battle.result === "flee" && (
               <>
                 <p className="text-sm tracking-widest text-white/80">무사히 도망쳤다!</p>
-                <Button size="sm" variant="outline" onClick={onClose} className="ml-auto border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white">
-                  계속
+                <Button size="sm" variant="outline" onClick={triggerContinue} className="ml-auto border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white">
+                  계속 ({continueSeconds}초)
                 </Button>
               </>
             )}

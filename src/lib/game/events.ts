@@ -220,11 +220,24 @@ async function applyEventRewards(slotId: number, ev: EventDef): Promise<void> {
 
   const goldGain = rewards.gold ?? 0;
   const etherGain = rewards.ether ?? 0;
-  if (goldGain > 0 || etherGain > 0) {
+  const expGain = rewards.exp ?? 0;
+  let exp = user.experience + expGain;
+  let level = emily.level;
+  while (exp >= (level + 1) * 100) {
+    exp -= (level + 1) * 100;
+    level += 1;
+  }
+  if (goldGain > 0 || etherGain > 0 || expGain > 0) {
     await db
       .update(userState)
-      .set({ gold: user.gold + goldGain, ether: user.ether + etherGain })
+      .set({ gold: user.gold + goldGain, ether: user.ether + etherGain, experience: exp })
       .where(and(eq(userState.slotId, slotId), eq(userState.id, 1)));
+  }
+  if (level > emily.level) {
+    await db
+      .update(emilyState)
+      .set({ level, skillPoints: (emily.skillPoints ?? 0) + (level - emily.level) })
+      .where(and(eq(emilyState.slotId, slotId), eq(emilyState.id, 1)));
   }
 
   for (const objectId of rewards.items ?? []) {

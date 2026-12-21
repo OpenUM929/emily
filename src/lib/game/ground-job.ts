@@ -65,7 +65,7 @@ export async function startGroundJob(
   slotId: number,
   locationId: string,
   action: GroundActionType,
-  opts: { turns?: number; autoBattle?: boolean } = {}
+  opts: { turns?: number; autoBattle?: boolean; stopAtUnderstandingMax?: boolean } = {}
 ): Promise<StartGroundJobResult> {
   const db = await getDb();
   const state = await getAdventureState(slotId);
@@ -121,7 +121,6 @@ export async function startGroundJob(
     await setAdventureState(slotId, state);
   }
 
-  const settings = getMapGroundSettings(state.currentMap) ?? DEFAULT_SETTINGS;
   const fatigue = await getFatigue(slotId);
   const emily = await getEmilyState(slotId);
   const secondsPerTurn = computeSecondsPerTurn(ground.progress, emily, emily.level);
@@ -130,12 +129,15 @@ export async function startGroundJob(
   if (opts.turns !== undefined) {
     totalTurns = opts.turns;
   } else {
+    // 횟수 미지정(녹초까지·이해도 100까지)은 감당 가능한 턴 수로 상한을 둔다.
+    // 남은 여유(100 - 피로도) 그대로를 턴 수로 쓰면(예: 100턴) 게이지·결과 텍스트가 실제와 어긋난다.
+    const settings = getMapGroundSettings(state.currentMap) ?? DEFAULT_SETTINGS;
     const gs = await getGroundState(slotId, locationId);
     const costs = (["collect", "hunt", "explore"] as const)
       .filter((a) => ground.actions[a])
       .map((a) => costFor(ground.actions[a]!.fatigue_cost, gs.understanding));
     const minCost = costs.length ? Math.min(...costs) : 1;
-    totalTurns = Math.min(settings.max_turns, Math.floor(fatigue.current / Math.max(1, minCost)));
+    totalTurns = Math.min(settings.max_turns, Math.floor((fatigue.max - fatigue.current) / Math.max(1, minCost)));
     if (totalTurns < 1) totalTurns = 1;
   }
 
@@ -146,6 +148,7 @@ export async function startGroundJob(
     action,
     status: "running",
     autoBattle: opts.autoBattle ?? true,
+    stopAtUnderstandingMax: opts.stopAtUnderstandingMax ?? false,
     totalTurns,
     secondsPerTurn,
     nextTurnAt: now,
@@ -190,7 +193,7 @@ async function tickGroundJobInternal(slotId: number): Promise<GroundJobSnapshot 
         totalTurns: pausedJob.totalTurns,
         executedTurns: pausedJob.executedTurns,
         fatigueUsed: pausedJob.fatigueUsed,
-        fatigueRemaining: fatigue.current,
+        fatigueRemaining: fatigue.max - fatigue.current,
         understandingGain: pausedJob.understandingGain,
         items: parseJson<ItemGrant[]>(pausedJob.itemsJson, []),
         battles: parseJson<BattleEntry[]>(pausedJob.battlesJson, []),
@@ -230,6 +233,11 @@ async function tickGroundJobInternal(slotId: number): Promise<GroundJobSnapshot 
     let paused = false;
 
     while (executed < job.totalTurns && Date.now() >= new Date(job.nextTurnAt).getTime()) {
+      if (job.stopAtUnderstandingMax && gs.understanding >= settings.understanding_max) {
+        stoppedReason = "understanding_max";
+        finished = true;
+        break;
+      }
       const res = await executeGroundTurn({
         slotId,
         location,
@@ -253,6 +261,11 @@ async function tickGroundJobInternal(slotId: number): Promise<GroundJobSnapshot 
       if (res.understandingGain > 0) understandingGain += res.understandingGain;
       if (res.understanding !== gs.understanding) gs = { ...gs, understanding: res.understanding };
       if (res.log) log.push(res.log);
+      if (job.stopAtUnderstandingMax && gs.understanding >= settings.understanding_max) {
+        stoppedReason = "understanding_max";
+        finished = true;
+        break;
+      }
       if (res.pendingEncounter) {
         // 수동 배틀 대기 — 활성 전투는 adventure_state.active_battle에 저장되어 있다.
         log.push(`${executed}턴: ${res.pendingEncounter.monsterName} 조우! 전투를 해결하세요.`);
@@ -317,7 +330,7 @@ async function tickGroundJobInternal(slotId: number): Promise<GroundJobSnapshot 
       totalTurns: job.totalTurns,
       executedTurns: executed,
       fatigueUsed,
-      fatigueRemaining: fatigue.current,
+      fatigueRemaining: fatigue.max - fatigue.current,
       understandingGain,
       items,
       battles,
@@ -505,7 +518,7 @@ async function finalizeJob(
     action: job.action as GroundActionType,
     turnsExecuted: params.executedTurns,
     fatigueUsed: params.fatigueUsed,
-    fatigueRemaining: fatigueState.current,
+    fatigueRemaining: fatigueState.max - fatigueState.current,
     understandingGain: params.understandingGain,
     items: params.items,
     battles: params.battles,
@@ -561,7 +574,7 @@ async function finalizeJob(
     totalTurns: job.totalTurns,
     executedTurns: params.executedTurns,
     fatigueUsed: params.fatigueUsed,
-    fatigueRemaining: fatigueState.current,
+    fatigueRemaining: fatigueState.max - fatigueState.current,
     understandingGain: params.understandingGain,
     items: params.items,
     battles: params.battles,

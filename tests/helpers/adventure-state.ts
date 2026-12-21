@@ -54,14 +54,14 @@ export async function getAdventureStateRow(): Promise<AdventureStateRow | null> 
   });
 }
 
-/** 피로도/adventure_state를 초기 상태로 리셋한다. */
+/** 피로도/adventure_state를 초기 상태로 리셋한다. 피로도 0 = 쌩쌩. */
 export async function resetAdventureState(): Promise<void> {
   await withRetry(async () => {
     const client = getClient();
     try {
       const now = new Date().toISOString();
       await client.execute(
-        `UPDATE user_state SET fatigue = 100, fatigue_updated_at = ?, adventure_state = ?
+        `UPDATE user_state SET fatigue = 0, fatigue_updated_at = ?, adventure_state = ?
          WHERE slot_id IN (SELECT id FROM save_slots WHERE active = 1 OR id = 0)`,
         [now, JSON.stringify({ currentLocation: 'home', discoveredLocations: ['home'], ground_state: {} })]
       );
@@ -87,7 +87,7 @@ export async function setAdventureState(json: Record<string, unknown>): Promise<
   });
 }
 
-/** 활성 슬롯의 피로도를 설정한다. fatigue_updated_at는 now. */
+/** 활성 슬롯의 피로도를 설정한다. 0 = 쌩쌩, 100 = 녹초. fatigue_updated_at는 now. */
 export async function setFatigue(value: number, updatedAt?: string): Promise<void> {
   await withRetry(async () => {
     const client = getClient();
@@ -104,13 +104,13 @@ export async function setFatigue(value: number, updatedAt?: string): Promise<voi
 }
 
 /** 활성 슬롯에 전리품을 직접 지급한다 (조건 이벤트 테스트용). */
-export async function giveItem(objectId: string): Promise<void> {
+export async function giveItem(objectId: string, category = 'materials', name = '테스트 재료'): Promise<void> {
   await withRetry(async () => {
     const client = getClient();
     try {
       await client.execute(
         `INSERT INTO inventory_items (slot_id, object_id, name, tier, category, spatial_volume, created_at)
-         SELECT id, '${objectId}', '테스트 재료', 'D', 'materials', 1, datetime('now') FROM save_slots WHERE active = 1 LIMIT 1`
+         SELECT id, '${objectId}', '${name}', 'D', '${category}', 1, datetime('now') FROM save_slots WHERE active = 1 LIMIT 1`
       );
     } finally {
       client.close();
@@ -148,12 +148,39 @@ export async function hasItem(objectId: string): Promise<boolean> {
 }
 
 /** 활성 슬롯의 골드 조회. */
-export async function getGold(): Promise<number> {
-  return withRetry(async () => {
+export async function getGold(): Promise<number> {  return withRetry(async () => {
     const client = getClient();
     try {
       const res = await client.execute(`SELECT gold FROM user_state WHERE slot_id = ${ACTIVE_SLOT} LIMIT 1`);
       return res.rows[0].gold as number;
+    } finally {
+      client.close();
+    }
+  });
+}
+
+/** 활성 슬롯의 골드 설정. */
+export async function setGold(value: number): Promise<void> {
+  await withRetry(async () => {
+    const client = getClient();
+    try {
+      await client.execute(`UPDATE user_state SET gold = ${value} WHERE slot_id = ${ACTIVE_SLOT}`);
+    } finally {
+      client.close();
+    }
+  });
+}
+
+/** 활성 슬롯 에밀리의 전투 기초 스탯 조회. */
+export async function getEmilyStats(): Promise<{ level: number; strength: number; wisdom: number }> {
+  return withRetry(async () => {
+    const client = getClient();
+    try {
+      const res = await client.execute(
+        `SELECT level, strength, wisdom FROM emily_state WHERE slot_id = ${ACTIVE_SLOT} LIMIT 1`
+      );
+      const row = res.rows[0] as unknown as { level: number; strength: number; wisdom: number };
+      return { level: row.level, strength: row.strength, wisdom: row.wisdom };
     } finally {
       client.close();
     }

@@ -32,3 +32,16 @@ __pycache__/
 # misc
 .DS_Store
 *.tsbuildinfo
+
+# runtime / local artifacts
+.omx/
+backups/
+data/backups/
+data/metadata-e2e/
+data/debug-page.json
+data/*.db-shm
+data/*.db-wal
+data/*.bak-*
+shrimp_data/
+test-results/
+.claude/settings.local.json

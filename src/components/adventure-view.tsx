@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { buyObject, battleAction, cancelGroundJob, groundAction, moveTo, previewLocationGates, startTrial, switchMap, upgradeSkill, useFatiguePotion as callUseFatiguePotion } from "@/app/actions";
+import { buyObject, battleAction, cancelGroundJob, groundAction, moveTo, previewLocationGates, resumeGroundJob, startTrial, switchMap, upgradeSkill, useFatiguePotion as callUseFatiguePotion } from "@/app/actions";
 import { BattleOverlay, type OverlaySkillMeta } from "@/components/adventure/battle-overlay";
 import {
   computeSecondsPerTurn,
@@ -101,8 +101,9 @@ export function AdventureView({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [running, setRunning] = useState(false);
+  const [activityPhase, setActivityPhase] = useState<"running" | "battle" | "finalizing" | null>(null);
   const [progressPct, setProgressPct] = useState(0);
-  const [turns, setTurns] = useState<number | null>(null);
+  const [turns, setTurns] = useState<number | "all" | "understanding">("understanding");
   const [autoBattle, setAutoBattle] = useState(true);
   const [lastResult, setLastResult] = useState<GroundRunResult | null>(null);
   const [showBestiary, setShowBestiary] = useState(true);
@@ -146,7 +147,10 @@ export function AdventureView({
       .map((a) => costFor(ground.actions[a]!.fatigue_cost, understanding));
     return costs.length ? Math.min(...costs) : 0;
   }, [ground, understanding]);
-  const maxFeasibleTurns = minCost > 0 ? Math.floor(fatigue.current / minCost) : 0;
+  const maxFeasibleTurns = minCost > 0 ? Math.floor((fatigue.max - fatigue.current) / minCost) : 0;
+  const selectedRunMode = turns === "understanding" && understanding >= 100 ? "all" : turns;
+  const stopsAtUnderstandingMax = selectedRunMode === "understanding";
+  const targetTurns = typeof selectedRunMode === "number" ? selectedRunMode : maxFeasibleTurns;
 
   useEffect(() => {
     progressPctRef.current = progressPct;
@@ -228,10 +232,12 @@ export function AdventureView({
       if (j.status === "paused") {
         // 수동 배틀 대기 — 오버레이가 닫혀 있을 때만 재개(백업 경로; 연쇄 개봉은 커맨드 응답이 직접 전달)
         announceDelta(j);
-        if (!battleRef.current && j.activeBattle) setBattle(j.activeBattle);
+        if (j.activeBattle && (!battleRef.current || battleRef.current.finished)) setBattle(j.activeBattle);
+        setActivityPhase(j.activeBattle ? "battle" : "finalizing");
         return;
       }
       if (j.status === "running") {
+        setActivityPhase("running");
         announceDelta(j);
         setBattle((prev) => (prev && !prev.finished ? null : prev));
         // 턴이 새로 확정될 때마다 다음 턴 완료 지점까지 부드럽게 게이지를 이동시킨다.
@@ -249,6 +255,7 @@ export function AdventureView({
       stopPolling();
       setJob(null);
       setRunning(false);
+      setActivityPhase(null);
       setBattle(null);
       setProgressPct(Math.min(100, (j.executedTurns / j.totalTurns) * 100));;
       if (j.result) setLastResult(j.result);
@@ -288,6 +295,7 @@ export function AdventureView({
         const j = snap as GroundJobSnapshot;
         setRunning(true);
         setJob(j);
+        setActivityPhase(j.status === "paused" ? (j.activeBattle ? "battle" : "finalizing") : "running");
         if (j.activeBattle && !battleRef.current) setBattle(j.activeBattle);
         prevSnapRef.current = { itemsLen: j.items.length, battlesLen: j.battles.length };
         lastExecRef.current = j.executedTurns;
@@ -374,21 +382,37 @@ export function AdventureView({
   };
 
   const handleAction = (action: GroundActionType) => {
-    // 게이지 목표: "피로도 소진까지"는 최저 비용 기준 추정 턴 수로 계산
-    const targetTurns = turns ?? maxFeasibleTurns;
+    // 게이지 목표: 이해도/녹초 도달은 남은 여유 기준 추정 턴 수로 계산
     const totalSeconds = secondsPerTurn !== null ? secondsPerTurn * Math.max(1, targetTurns) : 0;
     const animMs = totalSeconds > 0 ? Math.max(300, totalSeconds * 1000) : 1500;
 
     lastExecRef.current = null;
     prevSnapRef.current = null;
     setRunning(true);
+    setActivityPhase("running");
     setProgressPct(0);
     // setState는 비동기 → animateProgress가 이전 완료 잡의 100%를 시작점으로 읽는 것을 방지 (ref 즉시 리셋)
     progressPctRef.current = 0;
     animateProgress(100, animMs);
 
     startTransition(async () => {
-      const res = await groundAction(action, { turns: turns ?? undefined, autoBattle });
+      let res;
+      try {
+        res = await groundAction(action, {
+          turns: typeof selectedRunMode === "number" ? selectedRunMode : undefined,
+          autoBattle,
+          stopAtUnderstandingMax: stopsAtUnderstandingMax,
+        });
+      } catch {
+        if (animRef.current !== null) cancelAnimationFrame(animRef.current);
+        stopPolling();
+        setJob(null);
+        setRunning(false);
+        setActivityPhase(null);
+        toast.error("서버 응답이 지연됩니다. 다시 시도해 주세요.");
+        router.refresh();
+        return;
+      }
       if (animRef.current !== null) cancelAnimationFrame(animRef.current);
       if (res.ok && res.paced && res.job) {
         const j = res.job;
@@ -403,6 +427,7 @@ export function AdventureView({
           progressPctRef.current = pinned;
           toast.info(`${j.activeBattle.enemy.name} 조우!`);
           setJob(j);
+          setActivityPhase("battle");
           announceDelta(j);
           setBattle(j.activeBattle);
           lastExecRef.current = j.executedTurns;
@@ -411,7 +436,7 @@ export function AdventureView({
           return;
         }
         if (j.status !== "running") {
-          // 시작과 동시에 완료된 잡(1턴 지정 / 첫 턴 피로도 소진 등) → 폴링 없이 즉시 결과 반영
+          // 시작과 동시에 완료된 잡(1턴 지정 / 첫 턴 녹초 등) → 폴링 없이 즉시 결과 반영
           stopPolling();
           setJob(null);
           setRunning(false);
@@ -477,6 +502,7 @@ export function AdventureView({
   const handleCancelJob = () => {
     stopPolling(); // 폴링 중지 + 진행 중 폴링 결과 무효화
     setRunning(false);
+    setActivityPhase(null);
     setBattle(null);
     startTransition(async () => {
       const res = await cancelGroundJob();
@@ -538,6 +564,7 @@ export function AdventureView({
         }
         if (res.battle) setBattle(res.battle);
         if (res.battleFinished) {
+          setActivityPhase(res.battleResult === "lose" ? null : job ? "finalizing" : null);
           if (res.battleResult === "win") toast.success("전투 승리!");
           if (res.battleResult === "flee") toast.info("도망에 성공했다.");
           // 활동이 이 전투로 종료된 경우(패배/잔여 턴 소진) 최종 결과를 패널로 반영한다.
@@ -592,6 +619,56 @@ export function AdventureView({
 
   const battleCmdRef = useRef(handleBattleCommand);
   battleCmdRef.current = handleBattleCommand;
+
+  const handleBattleContinue = () => {
+    const next = pendingNextRef.current;
+    pendingNextRef.current = null;
+    if (next) {
+      setActivityPhase("battle");
+      setBattle(next);
+      return;
+    }
+
+    if (!job) {
+      setBattle(null);
+      setActivityPhase(null);
+      router.refresh();
+      return;
+    }
+
+    setActivityPhase("finalizing");
+    setBattling(true);
+    startTransition(async () => {
+      try {
+        const res = await resumeGroundJob();
+        if (!res.ok || !res.job) {
+          toast.error(res.message);
+          return;
+        }
+        setBattle(null);
+        setJob(res.job);
+        if (res.job.status === "running") {
+          setActivityPhase("running");
+          setRunning(true);
+          lastExecRef.current = res.job.executedTurns;
+          startPolling();
+        } else if (res.job.status === "paused" && res.job.activeBattle) {
+          setActivityPhase("battle");
+          setRunning(true);
+          setBattle(res.job.activeBattle);
+          lastExecRef.current = res.job.executedTurns;
+          startPolling();
+        } else {
+          setActivityPhase(null);
+          setRunning(false);
+          if (res.job.result) setLastResult(res.job.result);
+        }
+        router.refresh();
+      } finally {
+        setBattling(false);
+      }
+    });
+  };
 
   // 관전(자동 배틀 ON) — 오버레이가 열려 있으면 커맨드를 대신 수행한다.
   useEffect(() => {
@@ -725,7 +802,7 @@ export function AdventureView({
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span className="font-medium">피로도</span>
               <span className="flex items-center gap-2 text-muted-foreground">
-                {fatigue.current} / {fatigue.max} · 자연 회복 {settings.fatigue_regen_per_minute}/분
+                {fatigue.current} / {fatigue.max} · 자연 감소 {settings.fatigue_regen_per_minute}/분
                 <Button
                   size="sm"
                   variant="outline"
@@ -800,7 +877,7 @@ export function AdventureView({
                 <Swords className="size-4" /> 사냥터 활동
               </CardTitle>
               <CardDescription>
-                피로도를 사용해 자동으로 활동합니다. 몬스터 조우 시 자동 배틀을 진행합니다.
+                활동할수록 피로도가 쌓입니다. 몬스터 조우 시 자동 배틀을 진행합니다.
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4">
@@ -808,8 +885,8 @@ export function AdventureView({
                 <div className="grid gap-2">
                   <label className="text-sm font-medium">횟수</label>
                   <Select
-                    value={turns === null ? "all" : String(turns)}
-                    onValueChange={(v) => setTurns(v === "all" ? null : Number(v))}
+                    value={String(selectedRunMode)}
+                    onValueChange={(v) => setTurns(v === "all" || v === "understanding" ? v : Number(v))}
                     disabled={busy}
                   >
                     <SelectTrigger className="w-32">
@@ -821,7 +898,8 @@ export function AdventureView({
                           {n}턴
                         </SelectItem>
                       ))}
-                      <SelectItem value="all">피로도 소진까지</SelectItem>
+                      <SelectItem value="understanding" disabled={understanding >= 100}>이해도 100까지</SelectItem>
+                      <SelectItem value="all">지칠 때까지</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -843,8 +921,7 @@ export function AdventureView({
                   const def = ground.actions[action];
                   if (!def) return null;
                   const effectiveCost = costFor(def.fatigue_cost, understanding);
-                  const insufficient = fatigue.current < effectiveCost;
-                  const targetTurns = turns ?? maxFeasibleTurns;
+                  const insufficient = fatigue.current + effectiveCost > fatigue.max;
                   return (
                     <Button
                       key={action}
@@ -855,7 +932,7 @@ export function AdventureView({
                     >
                       <span className="text-base font-semibold">{ACTION_LABELS[action]}</span>
                       <span className="text-xs text-muted-foreground">
-                        피로도 {effectiveCost} · 몬스터 조우{" "}
+                        피로도 +{effectiveCost} · 몬스터 조우{" "}
                         {def.encounter_rate !== undefined
                           ? `${Math.round(def.encounter_rate * 100)}%`
                           : "-"}
@@ -867,12 +944,17 @@ export function AdventureView({
                         </span>
                       )}
                       {insufficient && (
-                        <span className="text-xs text-destructive">피로도 부족</span>
+                        <span className="text-xs text-destructive">휴식 필요</span>
                       )}
                     </Button>
                   );
                 })}
               </div>
+              <p className="text-xs text-muted-foreground">
+                {stopsAtUnderstandingMax
+                  ? "이해도 100까지 실행합니다. 이해도가 이미 100이면 지칠 때까지 실행합니다."
+                  : "선택한 횟수 또는 지칠 때까지 실행합니다."}
+              </p>
 
               {/* 진행률 게이지 (진행률 설정 없음: 클라이언트 애니메이션, 100% = 요청 턴 전체 완료) */}
               {(running || progressPct > 0) && (
@@ -890,7 +972,11 @@ export function AdventureView({
                   <Progress value={progressPct} />
                   <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                     <span>
-                      {running && job && job.status === "running"
+                      {activityPhase === "battle"
+                        ? "전투 중"
+                        : activityPhase === "finalizing"
+                          ? "전투 마무리 중"
+                        : running && job && job.status === "running"
                         ? `실행 중 — 남은 피로도 ${job.fatigueRemaining}`
                         : running
                           ? "실행 중 — 모든 이동·활동이 일시 중지됩니다."
@@ -900,7 +986,6 @@ export function AdventureView({
                       <Button
                         variant="outline"
                         size="sm"
-                        disabled={pending}
                         onClick={handleCancelJob}
                       >
                         <Square className="size-3.5" /> 중단
@@ -932,8 +1017,9 @@ export function AdventureView({
                 <div className="rounded-lg border bg-muted/30 p-4 text-sm">
                   <p className="font-medium">실행 결과</p>
                   <p className="mt-1 text-muted-foreground">
-                    {lastResult.turnsExecuted}턴 실행 · 피로도 -{lastResult.fatigueUsed}
-                    {lastResult.stoppedReason === "fatigue_out" && " · 피로도 소진으로 중단"}
+                    {lastResult.turnsExecuted}턴 실행 · 피로도 +{lastResult.fatigueUsed}
+                    {lastResult.stoppedReason === "fatigue_out" && " · 녹초가 되어 중단"}
+                    {lastResult.stoppedReason === "understanding_max" && " · 이해도 100 달성"}
                     {lastResult.stoppedReason === "battle_lost" && " · 전투 패배로 중단"}
                     {lastResult.stoppedReason === "cancelled" && " · 사용자 중단"}
                   </p>
@@ -1035,12 +1121,7 @@ export function AdventureView({
           }))}
           herbMpAmount={8}
           onCommand={handleBattleCommand}
-          onClose={() => {
-            // 연쇄 조우: 다음 전투가 대기 중이면 오버레이를 닫지 않고 즉시 전환한다.
-            const next = pendingNextRef.current;
-            pendingNextRef.current = null;
-            setBattle(next);
-          }}
+          onClose={handleBattleContinue}
         />
       )}
     </div>

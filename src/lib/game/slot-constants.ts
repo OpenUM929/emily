@@ -15,4 +15,4 @@ export function isAutoSlot(slot: { id: number; slotType: string | null }): boole
 export const FATIGUE_POTION_ID = "ITM_FATIGUE_POTION";
 
 /** 피로 회복 물약 1회 회복량 */
-export const FATIGUE_POTION_RECOVER = 30;
+export const FATIGUE_POTION_RECOVER = 20;

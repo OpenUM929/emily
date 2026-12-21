@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { InventoryItem } from "@/lib/game/state";
-import { removeItem, unplaceItem, type ActionResponse } from "@/app/actions";
+import { removeItem, unplaceItem, equipItem, unequipItem, type ActionResponse } from "@/app/actions";
 
 const TIER_BADGES: Record<string, string> = {
   S: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/40",
@@ -18,7 +18,15 @@ const TIER_BADGES: Record<string, string> = {
   F: "bg-stone-500/15 text-stone-600 dark:text-stone-400 border-stone-500/40",
 };
 
-export function InventoryList({ items }: { items: InventoryItem[] }) {
+export function InventoryList({
+  items,
+  equipped = {},
+  slots = {},
+}: {
+  items: InventoryItem[];
+  equipped?: { weapon?: string; armor?: string };
+  slots?: Record<number, "weapon" | "armor">;
+}) {
   const [pending, startTransition] = useTransition();
   const router = useRouter();
 
@@ -43,6 +51,11 @@ export function InventoryList({ items }: { items: InventoryItem[] }) {
             {item.tier}
           </Badge>
           <span className="flex-1 truncate font-medium">{item.name}</span>
+          {slots[item.id] && equipped[slots[item.id]] === item.objectId && (
+            <Badge variant="outline" className="border-emerald-500/40 text-emerald-600 dark:text-emerald-400">
+              장착 중
+            </Badge>
+          )}
           <span className="text-xs text-muted-foreground">
             점유 {item.spatialVolume} ·{" "}
             {item.placed ? `배치됨 (${item.x}, ${item.y})` : "미배치"}
@@ -52,6 +65,16 @@ export function InventoryList({ items }: { items: InventoryItem[] }) {
               <PackageOpen /> 해제
             </Button>
           )}
+          {slots[item.id] &&
+            (equipped[slots[item.id]] === item.objectId ? (
+              <Button size="sm" variant="outline" disabled={pending} onClick={() => run(() => unequipItem(slots[item.id]))}>
+                장착 해제
+              </Button>
+            ) : (
+              <Button size="sm" variant="outline" disabled={pending} onClick={() => run(() => equipItem(item.objectId))}>
+                장착
+              </Button>
+            ))}
           <Button size="sm" variant="destructive" disabled={pending} onClick={() => run(() => removeItem(item.id))}>
             <Trash2 /> 제거
           </Button>

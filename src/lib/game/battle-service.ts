@@ -11,8 +11,10 @@ import {
 import { resolvePlayerCommand, startBattle, type ResolveCtx } from "@/lib/game/battle";
 import { getAdventureState, getEmilyCombatStats, getEmilyState, setAdventureState } from "@/lib/game/adventure";
 import { findCatalogObject, getMapGroundSettings, getMapLocation, getMonster, getSkill } from "@/lib/metadata";
+import { equipSlotOf, getEquipment } from "@/lib/game/equipment";
+import { countInventoryItem } from "@/lib/game/state";
 import { applyBattleVictory } from "@/lib/game/ground";
-import { finalizePausedJobLost, recordBattleResult, resumePausedJobInternal, withGroundSlotLock } from "@/lib/game/ground-job";
+import { finalizePausedJobLost, recordBattleResult, withGroundSlotLock } from "@/lib/game/ground-job";
 import type { GroundJobSnapshot } from "@/lib/game/adventure-defs";
 import { describeUnmet, evaluateUnlockConditions } from "@/lib/game/unlock";
 import { logAction } from "@/lib/game/log";
@@ -125,9 +127,10 @@ export async function resolveBattleCommand(
     delete adv.active_battle;
     await setAdventureState(slotId, adv);
 
-    const snapshot = await resumePausedJobInternal(slotId);
     await saveIfActive(slotId);
-    return { ok: true, state: next, finished: true, result: next.result, rewards, snapshot: snapshot ?? undefined };
+    // 승리/도망 뒤에는 클라이언트가 결과를 보여 준 후 "계속"을 눌러 잡을 재개한다.
+    // 즉시 재개하면 오버레이가 떠 있는 동안 활동이 끝나 "실행 완료"로 보일 수 있다.
+    return { ok: true, state: next, finished: true, result: next.result, rewards };
   });
 }
 
@@ -265,6 +268,53 @@ export async function upgradeSkillService(
 
   const label = cur === 0 ? "해금" : `랭크 ${nextRank}`;
   return { ok: true, message: `${def.name} ${label} 완료 (포인트 -1)`, newRank: nextRank };
+}
+
+/** 장비 장착 — 인벤토리 보유 검증 후 슬롯에 기록한다. */
+export async function equipItemService(
+  slotId: number,
+  objectId: string
+): Promise<{ ok: boolean; message: string }> {
+  const obj = findCatalogObject(objectId);
+  if (!obj || obj.metadata.category !== "equipment") {
+    return { ok: false, message: "장착할 수 있는 장비가 아닙니다." };
+  }
+  const slot = equipSlotOf(objectId);
+  if (!slot) return { ok: false, message: "장착 슬롯을 알 수 없는 장비입니다." };
+  if ((await countInventoryItem(slotId, objectId)) < 1) {
+    return { ok: false, message: "보유하지 않은 장비입니다." };
+  }
+
+  const adv = await getAdventureState(slotId);
+  const equipped = { ...getEquipment(adv) };
+  if (equipped[slot] === objectId) {
+    return { ok: false, message: `${obj.name}은(는) 이미 장착 중입니다.` };
+  }
+  equipped[slot] = objectId;
+  adv.equipment = equipped;
+  await setAdventureState(slotId, adv);
+  await saveIfActive(slotId);
+  return { ok: true, message: `${obj.name} 장착 완료` };
+}
+
+/** 장비 해제 — 슬롯을 비운다 (인벤토리 수량은 그대로). */
+export async function unequipItemService(
+  slotId: number,
+  slot: string
+): Promise<{ ok: boolean; message: string }> {
+  if (slot !== "weapon" && slot !== "armor") {
+    return { ok: false, message: "알 수 없는 장비 슬롯입니다." };
+  }
+  const adv = await getAdventureState(slotId);
+  const equipped = { ...getEquipment(adv) };
+  const current = equipped[slot];
+  if (!current) return { ok: false, message: "해당 슬롯에 장착된 장비가 없습니다." };
+  delete equipped[slot];
+  adv.equipment = equipped;
+  await setAdventureState(slotId, adv);
+  await saveIfActive(slotId);
+  const obj = findCatalogObject(current);
+  return { ok: true, message: `${obj?.name ?? current} 해제 완료` };
 }
 
 /** 지역의 현재 위치 유효성 확인용 — 전투 중 지역 검증에 재사용 */

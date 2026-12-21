@@ -5,6 +5,7 @@ import { getActivities, getEffectDefs, type Activity } from "@/lib/metadata";
 import { clamp } from "./state";
 import { logAction } from "./log";
 import { getActiveSlotId } from "./slot";
+import { getFatigue, recoverFatigue, spendFatigue } from "./adventure";
 
 type EmilyNumericCol =
   | "affection"
@@ -101,6 +102,21 @@ export async function runActivity(
   };
 
   for (const [key, effect] of Object.entries(activity.effects)) {
+    if (key === "fatigue" || key === "fatigue_reduction") {
+      const before = (await getFatigue(slotId)).current;
+      if (effect.value > 0) await spendFatigue(slotId, effect.value);
+      else if (effect.value < 0) await recoverFatigue(slotId, -effect.value);
+      const after = (await getFatigue(slotId)).current;
+      applied.push({
+        key,
+        koreanName: effectDefs[key]?.korean_name ?? "피로도",
+        delta: after - before,
+        target: "user",
+        beforeValue: before,
+        afterValue: after,
+      });
+      continue;
+    }
     const def = effectDefs[key];
     if (!def) continue;
     const max = def.max_value ?? 100;

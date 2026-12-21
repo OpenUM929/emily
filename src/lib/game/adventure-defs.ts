@@ -503,6 +503,8 @@ export interface AdventureState {
   ground_state: Record<string, GroundState>;
   /** 에밀리 보유 스킬 (skill_id → rank). undefined면 ensureEmilySkills가 기본 3종을 채운다. */
   skills?: Record<string, number>;
+  /** 장착 장비 (object_id). weapon/armor 각 1개 — equipment.ts가 해석한다. */
+  equipment?: { weapon?: string; armor?: string };
   /** 전투 MP 잔여량 — 활동 시작 시 full, 전투 간 유지. 없으면 maxMp */
   battle_mp?: number;
   /** 진행 중 전투 (수동 배틀). 종료 시 제거 */
@@ -540,7 +542,7 @@ export interface GroundRunResult {
   items: { object_id: string; name: string; tier: string; count: number }[];
   battles: { encounterId: string; encounterName: string; result: "win" | "lose" }[];
   eventsTriggered: string[];
-  stoppedReason: "turns_done" | "fatigue_out" | "battle_lost" | "cancelled" | "not_started";
+  stoppedReason: "turns_done" | "fatigue_out" | "understanding_max" | "battle_lost" | "cancelled" | "not_started";
   log: string[];
 }
 
@@ -575,4 +577,6 @@ export interface EventRewards {
   items?: string[];
   gold?: number;
   ether?: number;
+  /** 경험치 (퀘스트 보상과 동일하게 레벨 곡선 적용) */
+  exp?: number;
 }

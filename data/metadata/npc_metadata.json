@@ -18,15 +18,41 @@
           },
           "personality": "중재자",
           "style": "조용하고 은유적이며 사색적임",
-          "traits": ["성실함", "약골", "심미안", "지식에 대한 갈망"],
+          "traits": [
+            "성실함",
+            "약골",
+            "심미안",
+            "지식에 대한 갈망"
+          ],
           "stats": {
-            "energy": { "current": 70, "max": 80 },
-            "self_control": { "current": 60, "max": 80 },
-            "knowledge": { "current": 45, "max": 80 },
-            "wisdom": { "current": 55, "max": 80 },
-            "strength": { "current": 20, "max": 80 },
-            "ether_sensitivity": { "current": 65, "max": 80 },
-            "affection": { "current": 80, "max": 80 }
+            "energy": {
+              "current": 70,
+              "max": 80
+            },
+            "self_control": {
+              "current": 60,
+              "max": 80
+            },
+            "knowledge": {
+              "current": 45,
+              "max": 80
+            },
+            "wisdom": {
+              "current": 55,
+              "max": 80
+            },
+            "strength": {
+              "current": 20,
+              "max": 80
+            },
+            "ether_sensitivity": {
+              "current": 65,
+              "max": 80
+            },
+            "affection": {
+              "current": 80,
+              "max": 80
+            }
           },
           "image": "/portraits/emily.png",
           "color": "#8b5cf6",
@@ -46,15 +72,39 @@
           },
           "personality": "현실주의자",
           "style": "실용적이고 꼼꼼함",
-          "traits": ["프로 정신", "공간 감각"],
+          "traits": [
+            "프로 정신",
+            "공간 감각"
+          ],
           "stats": {
-            "energy": { "current": 50, "max": 60 },
-            "self_control": { "current": 50, "max": 60 },
-            "knowledge": { "current": 40, "max": 60 },
-            "wisdom": { "current": 45, "max": 60 },
-            "strength": { "current": 35, "max": 60 },
-            "ether_sensitivity": { "current": 30, "max": 60 },
-            "affection": { "current": 50, "max": 60 }
+            "energy": {
+              "current": 50,
+              "max": 60
+            },
+            "self_control": {
+              "current": 50,
+              "max": 60
+            },
+            "knowledge": {
+              "current": 40,
+              "max": 60
+            },
+            "wisdom": {
+              "current": 45,
+              "max": 60
+            },
+            "strength": {
+              "current": 35,
+              "max": 60
+            },
+            "ether_sensitivity": {
+              "current": 30,
+              "max": 60
+            },
+            "affection": {
+              "current": 50,
+              "max": 60
+            }
           },
           "image": "/portraits/player.png",
           "color": "#3b82f6",
@@ -80,11 +130,24 @@
           },
           "personality": "학자",
           "style": "조용하고 정확하며 책 벌레",
-          "traits": ["지식 욕구", "완벽주의", "고서 감정"],
+          "traits": [
+            "지식 욕구",
+            "완벽주의",
+            "고서 감정"
+          ],
           "stats": {
-            "knowledge": { "current": 78, "max": 80 },
-            "wisdom": { "current": 70, "max": 80 },
-            "energy": { "current": 40, "max": 60 }
+            "knowledge": {
+              "current": 60,
+              "max": 60
+            },
+            "wisdom": {
+              "current": 60,
+              "max": 60
+            },
+            "energy": {
+              "current": 40,
+              "max": 60
+            }
           },
           "color": "#0ea5e9",
           "description": "고탑의 기록을 아는 유일한 사람. M4 고서 조사와 열쇠 힌트를 담당한다."
@@ -103,10 +166,20 @@
           },
           "personality": "활동가",
           "style": "수다스럽고 눈치 빠름",
-          "traits": ["감각", "흥정", "소문 수집"],
+          "traits": [
+            "감각",
+            "흥정",
+            "소문 수집"
+          ],
           "stats": {
-            "energy": { "current": 55, "max": 60 },
-            "self_control": { "current": 35, "max": 60 }
+            "energy": {
+              "current": 50,
+              "max": 50
+            },
+            "self_control": {
+              "current": 35,
+              "max": 50
+            }
           },
           "color": "#f59e0b",
           "description": "마을 잡화점을 돌보는 행상. 소모품 판매와 재료 매입을 맡는다."
@@ -125,10 +198,20 @@
           },
           "personality": "현실주의자",
           "style": "말수 적고 손끝이 정확함",
-          "traits": ["장인 기질", "무뚝뚝", "의외로 다정"],
+          "traits": [
+            "장인 기질",
+            "무뚝뚝",
+            "의외로 다정"
+          ],
           "stats": {
-            "strength": { "current": 75, "max": 80 },
-            "self_control": { "current": 65, "max": 80 }
+            "strength": {
+              "current": 60,
+              "max": 60
+            },
+            "self_control": {
+              "current": 60,
+              "max": 60
+            }
           },
           "color": "#ef4444",
           "description": "마을 유일의 대장장이. 무기 제작과 각성의 열쇠 복원(M9)을 맡는다."
@@ -147,10 +230,20 @@
           },
           "personality": "관리자",
           "style": "밝고 부지런하며 서류 천재",
-          "traits": ["친절", "꼼꼼함", "토벌 의뢰 관리"],
+          "traits": [
+            "친절",
+            "꼼꼼함",
+            "토벌 의뢰 관리"
+          ],
           "stats": {
-            "knowledge": { "current": 45, "max": 60 },
-            "energy": { "current": 50, "max": 60 }
+            "knowledge": {
+              "current": 45,
+              "max": 50
+            },
+            "energy": {
+              "current": 50,
+              "max": 50
+            }
           },
           "color": "#22c55e",
           "description": "용사 길드 접수원. 데일리 토벌 의뢰와 늑대의 시련 안내를 맡는다."

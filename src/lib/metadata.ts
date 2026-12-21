@@ -101,6 +101,10 @@ export interface CatalogObject {
     level?: number;
     /** 아이템 지역 태그 — 해당 지역에서만 판매되는 전용템 구분, 예: village, forest */
     region?: string;
+    /** 장비 슬롯 — category가 equipment일 때만 사용 ("weapon" | "armor") */
+    slot?: "weapon" | "armor";
+    /** 장비 보너스 (attack/defense/speed/ether_sensitivity/mp) — 장착 시 전투에 반영 */
+    bonus?: Record<string, number>;
   };
 }
 

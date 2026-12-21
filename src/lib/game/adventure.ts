@@ -7,6 +7,7 @@ import {
   type GroundState,
 } from "@/lib/game/adventure-defs";
 import { deriveEmilyCombat, type EmilyStatsRecord } from "@/lib/game/battle";
+import { getEquipment, resolveEquippedBonuses } from "@/lib/game/equipment";
 import {
   getMapGroundSettings,
   getMapLocation,
@@ -46,6 +47,8 @@ export function parseAdventureState(json: string | null | undefined): AdventureS
       skills: parsed.skills,
       battle_mp: parsed.battle_mp,
       active_battle: parsed.active_battle,
+      // 장착 장비 보존 — 누락 시 인벤토리 배지/전투 보너스가 소실된다.
+      equipment: parsed.equipment,
       // 퀘스트 완료 이력 보존 — unlock 게이트(quest_complete)와 이벤트 트리거가 참조한다.
       completedQuests: parsed.completedQuests,
     };
@@ -81,6 +84,7 @@ export async function getAdventureState(slotId: number): Promise<AdventureState>
 
 export async function setAdventureState(slotId: number, state: AdventureState): Promise<void> {
   const db = await getDb();
+  await db
   await db
     .update(userState)
     .set({ adventureState: JSON.stringify(state) })
@@ -148,7 +152,7 @@ export async function moveTo(slotId: number, locationId: string): Promise<{ ok: 
   return { ok: true, message: `${target.name}(으)로 이동했습니다.` };
 }
 
-/** 현재 활성 슬롯의 피로도 상태 (자연 회복 반영). */
+/** 현재 활성 슬롯의 피로도 상태 (시간 경과에 따라 자연 감소). 0 = 쌩쌩, max = 녹초. */
 export async function getFatigue(slotId: number): Promise<{ current: number; max: number; updatedAt: string }> {
   const db = await getDb();
   const state = await getAdventureState(slotId);
@@ -158,21 +162,21 @@ export async function getFatigue(slotId: number): Promise<{ current: number; max
     .select({ fatigue: userState.fatigue, fatigueUpdatedAt: userState.fatigueUpdatedAt })
     .from(userState)
     .where(and(eq(userState.slotId, slotId), eq(userState.id, 1)));
-  if (!row) return { current: max, max, updatedAt: new Date().toISOString() };
+  if (!row) return { current: 0, max, updatedAt: new Date().toISOString() };
 
-  const stored = row.fatigue ?? max;
+  const stored = row.fatigue ?? 0;
   const updatedAt = row.fatigueUpdatedAt ?? new Date().toISOString();
   const elapsedMinutes = Math.max(0, (Date.now() - new Date(updatedAt).getTime()) / 60000);
-  const recovered = Math.floor(elapsedMinutes * settings.fatigue_regen_per_minute);
-  return { current: clamp(stored + recovered, 0, max), max, updatedAt };
+  const decayed = Math.floor(elapsedMinutes * settings.fatigue_regen_per_minute);
+  return { current: clamp(stored - decayed, 0, max), max, updatedAt };
 }
 
-/** 피로도 차감. 자연 회복을 먼저 반영한 뒤 amount만큼 소모한다. */
+/** 피로도 누적. 자연 감소를 먼저 반영한 뒤 amount만큼 쌓는다. */
 export async function spendFatigue(slotId: number, amount: number): Promise<number> {
   const db = await getDb();
   const now = new Date().toISOString();
   const state = await getFatigue(slotId);
-  const next = clamp(state.current - amount, 0, state.max);
+  const next = clamp(state.current + amount, 0, state.max);
   await db
     .update(userState)
     .set({ fatigue: next, fatigueUpdatedAt: now })
@@ -180,12 +184,12 @@ export async function spendFatigue(slotId: number, amount: number): Promise<numb
   return next;
 }
 
-/** 피로도 회복 (여관/휴식 등). */
+/** 피로도 회복 (휴식/회복재/주간 전환 등). amount만큼 깎는다. */
 export async function recoverFatigue(slotId: number, amount: number): Promise<number> {
   const db = await getDb();
   const now = new Date().toISOString();
   const state = await getFatigue(slotId);
-  const next = clamp(state.current + amount, 0, state.max);
+  const next = clamp(state.current - amount, 0, state.max);
   await db
     .update(userState)
     .set({ fatigue: next, fatigueUpdatedAt: now })
@@ -222,7 +226,13 @@ export async function getEmilyCombatStats(slotId: number): Promise<{
     ether_sensitivity: emily?.etherSensitivity ?? 50,
     self_control: emily?.selfControl ?? 50,
   };
-  const combat = deriveEmilyCombat(stats, level);
+  const adv = await getAdventureState(slotId);
+  const bonus = resolveEquippedBonuses(getEquipment(adv));
+  stats.ether_sensitivity += bonus.ether;
+  const combat = deriveEmilyCombat(stats, level, bonus.mp);
+  combat.attack += bonus.attack;
+  combat.defense += bonus.defense;
+  combat.speed += bonus.speed;
   return { ...combat };
 }
 

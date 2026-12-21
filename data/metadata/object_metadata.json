@@ -1088,11 +1088,11 @@
               "gold": 80,
               "ether": 0
             },
-            "description": "마셔서 피로를 회복하는 물약. 피로도를 30 회복한다.",
-            "category": "materials",
+            "description": "마셔서 피로를 회복하는 물약. 피로도를 20 회복한다.",
+            "category": "consumable",
             "tier": "C",
             "level": 3,
-            "region": "wilds"
+            "region": "village"
           }
         },
         {
@@ -1516,7 +1516,8 @@
             "region": "village",
             "bonus": {
               "attack": 5
-            }
+            },
+            "slot": "weapon"
           }
         },
         {
@@ -1536,7 +1537,8 @@
             "region": "village",
             "bonus": {
               "attack": 12
-            }
+            },
+            "slot": "weapon"
           }
         },
         {
@@ -1557,7 +1559,8 @@
             "bonus": {
               "attack": 20,
               "speed": 3
-            }
+            },
+            "slot": "weapon"
           }
         },
         {
@@ -1577,7 +1580,8 @@
             "region": "village",
             "bonus": {
               "defense": 4
-            }
+            },
+            "slot": "armor"
           }
         },
         {
@@ -1597,7 +1601,8 @@
             "region": "village",
             "bonus": {
               "defense": 10
-            }
+            },
+            "slot": "armor"
           }
         },
         {
@@ -1618,7 +1623,8 @@
             "bonus": {
               "defense": 8,
               "ether_sensitivity": 10
-            }
+            },
+            "slot": "armor"
           }
         }
       ]

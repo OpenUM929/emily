@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { setActiveSlot, setEmilyLevel } from "./helpers/db-state";
+import { resetTurnState } from "./helpers/turn-reset";
 
 const GAME_MENU = [
   { label: "대시보드", path: "/dashboard" },
@@ -30,6 +32,12 @@ async function expectHealthyPage(page: Page) {
 }
 
 test.describe("전체 화면 진입 시나리오", () => {
+  test.beforeEach(async () => {
+    // 이전 파일이 남긴 대기 이벤트가 (game) 게이트를 발동해 /events로 납치하는 것을 방지
+    await setActiveSlot(1);
+    await resetTurnState();
+    await setEmilyLevel(1);
+  });
   test("게임 사이드바로 모든 플레이어 화면을 순차적으로 연다", async ({ page }) => {
     const pageErrors: Error[] = [];
     page.on("pageerror", (error) => pageErrors.push(error));

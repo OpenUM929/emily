@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import { resetTurnState } from './helpers/turn-reset';
+import { setActiveSlot, setEmilyLevel } from './helpers/db-state';
+import { getAdventureStateRow, setFatigue } from './helpers/adventure-state';
 
 // 휴식(ACT_REST): 에너지 비용이 음수라 거부/에너지 부족이 없는 활동. AM/PM 모두 가능.
 // 실행 규칙(제약조건) 검증에는 항상 이 활동을 사용한다.
@@ -26,7 +28,9 @@ const runRest = async (page: Page, period: 'am' | 'pm') => {
 
 test.describe('스케줄 실행 규칙 (제약조건)', () => {
   test.beforeEach(async ({ page }) => {
+    await setActiveSlot(1);
     await resetTurnState();
+    await setEmilyLevel(1); // audit 잔여 레벨(Lv20+)이 시련 권유 이벤트를 오발동시키는 것을 방지
     await page.goto('/schedule');
     await page.waitForLoadState('networkidle');
   });
@@ -113,13 +117,17 @@ test.describe('스케줄 실행 규칙 (제약조건)', () => {
 
   test('14개 슬롯 모두 실행 시 자동으로 다음 주로 전환', async ({ page }) => {
     test.setTimeout(180000);
+    await setFatigue(0);
     // 계획 없이 바로 14개 슬롯 실행
     for (let day = 0; day < 7; day++) {
       await runRest(page, 'am');
       await runRest(page, 'pm');
+      if (day === 5) await setFatigue(80);
     }
 
     await expect(page.locator('text=2주차 - 1일차')).toBeVisible({ timeout: 10000 });
+    // 13·14번째 휴식으로 80 → 40까지만 내려가므로, 0이면 주간 전환 리셋이 동작한 증거
+    await expect.poll(async () => (await getAdventureStateRow())?.fatigue ?? -1, { timeout: 10000 }).toBe(0);
   });
 
   test('일부 슬롯만 실행을 마쳐도 주차가 전환되지 않는다', async ({ page }) => {

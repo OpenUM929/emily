@@ -99,7 +99,8 @@
             "allowedCategories": [
               "accessory",
               "lighting",
-              "consumable"
+              "consumable",
+              "equipment"
             ],
             "allowedTiers": [
               "F",
@@ -117,7 +118,18 @@
               "CON_POTION_MID",
               "CON_MP_TEA",
               "CON_ANTIDOTE",
-              "CON_FATIGUE_TEA"
+              "CON_FATIGUE_TEA",
+              "ITM_FATIGUE_POTION",
+
+              "WPN_TRAVELER_SWORD",
+
+              "WPN_KNIGHT_SWORD",
+
+              "ARM_TRAVELER_COAT",
+
+              "ARM_IRON_PLATE",
+
+              "ARM_MYSTIC_ROBE"
             ],
             "levelRange": {
               "min": 1,

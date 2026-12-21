@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "shrimp-task-manager": {
+      "type": "local",
+      "command": [
+        "node",
+        "C:/dev/framework/shrimp task manager/mcp-shrimp-task-manager/dist/index.js"
+      ],
+      "enabled": true,
+      "environment": {
+        "DATA_DIR": "shrimp_data",
+        "TEMPLATES_USE": "en",
+        "ENABLE_GUI": "false"
+      }
+    }
+  }
+}

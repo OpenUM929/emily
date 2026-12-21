@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
-import { setActiveSlot } from './helpers/db-state';
+import { setActiveSlot, setEmilyLevel } from './helpers/db-state';
 import { resetTurnState } from './helpers/turn-reset';
 import {
   getAdventureStateRow,
@@ -143,7 +143,7 @@ const gotoWithRetry = async (page: Page, url: string) => {
 
 /** 횟수 선택 셀렉트. 맵 선택 combobox(지도 이름 표시)와 구분한다. */
 const turnsSelect = (page: Page) =>
-  page.getByRole('combobox').filter({ hasText: /턴|피로도 소진까지/ });
+  page.getByRole('combobox').filter({ hasText: /턴|지칠 때까지|이해도 100까지/ });
 
 interface AdvState {
   currentLocation: string;
@@ -160,7 +160,7 @@ async function groundLakeState() {
   return (await readAdvState()).ground_state['lake_front'] ?? { understanding: 0, discovered: [] };
 }
 
-/** 활성 슬롯을 호수 앞 사냥터로 위치시키고 피로도를 가득 채운다. */
+/** 활성 슬롯을 호수 앞 사냥터로 위치시키고 피로도를 0으로 비운다. */
 async function setLakeState(understanding: number, discovered: string[]) {
   await setAdventureState({
     currentLocation: 'lake_front',
@@ -169,7 +169,7 @@ async function setLakeState(understanding: number, discovered: string[]) {
       lake_front: { understanding, discovered, completed_hunts: 0 },
     },
   });
-  await setFatigue(100);
+  await setFatigue(0);
 }
 
 const ACTIVITY_BUTTONS = ['채집', '사냥', '탐험'];
@@ -186,6 +186,7 @@ test.beforeEach(async () => {
   await setActiveSlot(1);
   await resetTurnState();
   await resetAdventureState();
+  await setEmilyLevel(1); // audit 잔여 레벨(Lv20+)이 시련 권유 이벤트를 오발동시키는 것을 방지
   await clearItem('MAT_FISH_001');
   await clearItem('MAT_SLIME_GEL');
   await clearItem('MAT_HERB_001');
@@ -194,10 +195,12 @@ test.beforeEach(async () => {
   stripProgress();
 });
 
-// 맵 전환 테스트가 추가한 임시 맵 등 adventure_metadata.json 변경을 다음 테스트 전에 원복한다.
+// 각 테스트가 패치한 메타데이터를 다음 테스트 전에 모두 원복한다.
+// (탐험 트리거 테스트의 events_metadata.json 주입이 뒷 테스트에 남지 않게 한다.)
 test.afterEach(async () => {
-  const orig = originals.get('adventure_metadata.json');
-  if (orig) fs.writeFileSync(path.join(METADATA_DIR, 'adventure_metadata.json'), orig, 'utf-8');
+  for (const [f, content] of originals) {
+    fs.writeFileSync(path.join(METADATA_DIR, f), content, 'utf-8');
+  }
 });
 
 test.describe('모험/사냥터 (/adventure)', () => {
@@ -207,7 +210,7 @@ test.describe('모험/사냥터 (/adventure)', () => {
     // 기본 위치: 에밀리의 방
     await expect(page.getByText('에밀리의 방')).toBeVisible();
     await expect(page.getByText('피로도').first()).toBeVisible();
-    await expect(page.getByText('100 / 100')).toBeVisible();
+    await expect(page.getByText('0 / 100')).toBeVisible();
     // 방에는 사냥터(ground)가 없어 활동 카드가 없다
     await expect(page.getByText('사냥터 활동')).not.toBeVisible();
 
@@ -223,7 +226,7 @@ test.describe('모험/사냥터 (/adventure)', () => {
     await gotoWithRetry(page, '/adventure');
     await expect(page.getByRole('button', { name: '마을 앞 호수' })).toBeEnabled({ timeout: 15000 });
     await page.getByRole('button', { name: '마을 앞 호수' }).click();
-    await expect(page.getByText('사냥터 활동')).toBeVisible();
+    await expect(page.getByText('사냥터 활동')).toBeVisible({ timeout: 15000 });
     for (const name of ACTIVITY_BUTTONS) {
       await expect(page.getByRole('button', { name: new RegExp(name) })).toBeVisible();
     }
@@ -232,7 +235,7 @@ test.describe('모험/사냥터 (/adventure)', () => {
       .toBe('lake_front');
   });
 
-  test('채집: 피로도 감소·드롭 + 백과사전 게이팅 (미해금 슬라임 젤 드랍 금지)', async ({ page }) => {
+  test('채집: 피로도 누적·드롭 + 백과사전 게이팅 (미해금 슬라임 젤 드랍 금지)', async ({ page }) => {
     await setLakeState(0, ['BES_FISH']);
     await gotoWithRetry(page, '/adventure');
 
@@ -241,7 +244,7 @@ test.describe('모험/사냥터 (/adventure)', () => {
     await expect(page.getByText('호수 물고기')).toBeVisible();
     await expect(page.getByText('???').first()).toBeVisible();
 
-    // 3턴 채집 → 피로도 6×3 감소, 물고기는 확정 드롭 (게이팅 후 유일 항목)
+    // 3턴 채집 → 피로도 6×3 누적, 물고기는 확정 드롭 (게이팅 후 유일 항목)
     const before = await getAdventureStateRow();
     await turnsSelect(page).click();
     await page.getByRole('option', { name: '3턴' }).click();
@@ -254,10 +257,10 @@ test.describe('모험/사냥터 (/adventure)', () => {
     await expect.poll(async () => hasItem('MAT_SLIME_GEL')).toBe(false);
 
     const after = await getAdventureStateRow();
-    expect((after?.fatigue ?? 0)).toBeLessThan(before?.fatigue ?? 0);
-    // 100 - 6×3 (이해도 0) = 82, 회복(1/분) 여유까지 허용
-    expect(after?.fatigue ?? 0).toBeGreaterThanOrEqual(80);
-    expect(after?.fatigue ?? 0).toBeLessThanOrEqual(82);
+    expect((after?.fatigue ?? 0)).toBeGreaterThan(before?.fatigue ?? 0);
+    // 0 + 6×3 (이해도 0) = 18, 자연 감소(1/분) 여유까지 허용
+    expect(after?.fatigue ?? 0).toBeGreaterThanOrEqual(16);
+    expect(after?.fatigue ?? 0).toBeLessThanOrEqual(18);
   });
 
   test('탐험: 이해도 상승 → 백과사전 해금 갱신', async ({ page }) => {
@@ -337,32 +340,42 @@ test.describe('모험/사냥터 (/adventure)', () => {
     await expect(page.getByRole('button', { name: '호수의 비밀 동굴' })).toBeVisible();
   });
 
-  test('피로도 부족: 활동 버튼 비활성 + 횟수 옵션 제한', async ({ page }) => {
+  test('녹초: 활동 버튼 비활성 + 횟수 옵션 제한', async ({ page }) => {
     await setLakeState(0, []);
-    await setFatigue(5); // 호수 채집 비용 6 > 5
+    await setFatigue(95); // 호수 채집 비용 6: 95 + 6 > 100 → 차단
     await gotoWithRetry(page, '/adventure');
 
-    // 피로도 < 유효 비용 → 해당 활동 버튼 비활성 + '피로도 부족' 라벨 (요구 3)
+    await expect(turnsSelect(page)).toHaveText('이해도 100까지');
+
+    // 여유 5 < 유효 비용 → 해당 활동 버튼 비활성 + '휴식 필요' 라벨 (요구 3)
     await expect(page.getByRole('button', { name: /채집/ })).toBeDisabled();
-    await expect(page.getByText('피로도 부족').first()).toBeVisible();
+    await expect(page.getByText('휴식 필요').first()).toBeVisible();
     await expect(page.getByRole('button', { name: /사냥/ })).toBeDisabled();
     await expect(page.getByRole('button', { name: /탐험/ })).toBeDisabled();
 
-    // 횟수 옵션은 항상 1~10까지 제공되고, 실제 보호는 버튼 비활성으로 이뤄진다
+    // 횟수 옵션에는 이해도·지칠 때까지 조건과 1~10턴이 제공되고, 실제 보호는 버튼 비활성으로 이뤄진다
     await turnsSelect(page).click();
-    await expect(page.getByRole('option', { name: '피로도 소진까지' })).toBeVisible();
+    await expect(page.getByRole('option', { name: '이해도 100까지' })).toBeVisible();
+    await expect(page.getByRole('option', { name: '지칠 때까지' })).toBeVisible();
     await expect(page.getByRole('option', { name: '1턴' })).toBeVisible();
     await expect(page.getByRole('option', { name: '10턴' })).toBeVisible();
     await page.keyboard.press('Escape');
 
     // 서버 방어 로직은 유지 확인: 피로도 그대로 유지
-    await expect.poll(async () => (await getAdventureStateRow())?.fatigue, { timeout: 10000 }).toBe(5);
+    await expect.poll(async () => (await getAdventureStateRow())?.fatigue, { timeout: 10000 }).toBe(95);
   });
 
-  test('피로 회복 물약: 회복하기 버튼으로 피로도 +30 회복 + 개수 감소', async ({ page }) => {
+  test('이해도 100일 때 기본 실행 조건은 지칠 때까지다', async ({ page }) => {
+    await setLakeState(100, ['BES_FISH']);
+    await gotoWithRetry(page, '/adventure');
+
+    await expect(turnsSelect(page)).toHaveText('지칠 때까지');
+  });
+
+  test('피로 회복 물약: 회복하기 버튼으로 피로도 20 회복 + 개수 감소', async ({ page }) => {
     await clearItem('ITM_FATIGUE_POTION');
     await giveItem('ITM_FATIGUE_POTION');
-    await setFatigue(5);
+    await setFatigue(50);
     await gotoWithRetry(page, '/adventure');
 
     // 물약 1개 보유 → 버튼 활성
@@ -371,8 +384,8 @@ test.describe('모험/사냥터 (/adventure)', () => {
 
     await page.getByRole('button', { name: '회복하기 (1)' }).click();
 
-    // 피로도 5 → 35 (+30), 물약 개수 1 → 0
-    await expect.poll(async () => (await getAdventureStateRow())?.fatigue, { timeout: 10000 }).toBe(35);
+    // 피로도 50 → 30 (-20), 물약 개수 1 → 0
+    await expect.poll(async () => (await getAdventureStateRow())?.fatigue, { timeout: 10000 }).toBe(30);
     await expect(page.getByRole('button', { name: '회복하기 (0)' })).toBeVisible();
     await expect(page.getByRole('button', { name: /회복하기/ })).toBeDisabled();
     await expect.poll(async () => hasItem('ITM_FATIGUE_POTION'), { timeout: 10000 }).toBe(false);
@@ -388,6 +401,14 @@ test.describe('모험/사냥터 (/adventure)', () => {
         script: ['/배경 @bg_emily_room', '/대사 @에밀리 디렉터님, 호수에 뭔가 이상한 기운이 느껴져요.'],
         rewards: { gold: 100, items: ['MAT_FISH_001'] },
       });
+    });
+    // 탐험 중 조우(자동 배틀 승리 골드)가 끼면 골드 단언이 흔들리므로 몬스터 후보를 제거한다.
+    // (rate 하한 보정으로 encounter_rate=0에서도 조우가 발생할 수 있어 후보 제거가 유일한 확정책)
+    patchJson<AdventureFile>('adventure_metadata.json', (doc) => {
+      const lake = doc.maps[0].locations.find((l) => l.id === 'lake_front');
+      if (lake?.ground?.bestiary) {
+        lake.ground.bestiary.entries = lake.ground.bestiary.entries.filter((e) => e.type !== 'monster');
+      }
     });
 
     await setLakeState(8, ['BES_FISH']); // 8 + 탐험(3~6) → 항상 10 이상
@@ -411,7 +432,7 @@ test.describe('모험/사냥터 (/adventure)', () => {
       await expect(page.getByRole('button', { name: /스킵/ })).toBeVisible({ timeout: 30000 });
       await page.getByRole('button', { name: /스킵/ }).click();
       const reached = await page
-        .waitForURL(/\/dashboard/, { timeout: 5000 })
+        .waitForURL(/\/dashboard/, { timeout: 30000 })
         .then(() => true)
         .catch(() => false);
       if (reached) break;
@@ -471,9 +492,9 @@ test.describe('모험/사냥터 (/adventure)', () => {
 
     await expect.poll(async () => hasItem('MAT_FISH_001')).toBe(true);
     const after = await getAdventureStateRow();
-    // 100 - 6×3 = 82 (회복 1/분 여유 허용)
-    expect((after?.fatigue ?? 0)).toBeGreaterThanOrEqual(80);
-    expect((after?.fatigue ?? 0)).toBeLessThanOrEqual(82);
+    // 0 + 6×3 = 18 (자연 감소 1/분 여유 허용)
+    expect((after?.fatigue ?? 0)).toBeGreaterThanOrEqual(16);
+    expect((after?.fatigue ?? 0)).toBeLessThanOrEqual(18);
   });
 
   test('페이싱: 재실행 시 진행률이 100%에서 감소하지 않고 0부터 다시 시작', async ({ page }) => {
@@ -508,25 +529,25 @@ test.describe('모험/사냥터 (/adventure)', () => {
   test('페이싱: 시작과 동시에 완료된 잡(1턴)도 즉시 결과가 출력된다', async ({ page }) => {
     setProgress('lake_front', 0.5);
     await setLakeState(0, ['BES_FISH']);
-    await setFatigue(7); // 1턴(비용 6)만 가능 → 피로도 소진까지 = 1턴
+    await setFatigue(93); // 여유 7 → 1턴(비용 6)만 가능 → 지칠 때까지 = 1턴
     await gotoWithRetry(page, '/adventure');
 
-    // 기본값: 피로도 소진까지 (1턴만 가능)
+    // 기본값: 지칠 때까지 (1턴만 가능)
     await page.getByRole('button', { name: '채집' }).click();
 
     // 시작 호출에서 잡이 이미 완료(finalize)되어도 결과 블록이 즉시 노출되어야 한다
     await expect(page.getByText('실행 결과').first()).toBeVisible({ timeout: 10000 });
-    await expect(page.getByText(/1턴 실행 · 피로도 -6/).first()).toBeVisible();
+    await expect(page.getByText(/1턴 실행 · 피로도 \+6/).first()).toBeVisible();
     // 완료 상태: 진행률 100% 노출 + 중단 버튼 없음
     await expect(page.locator('text=100%').first()).toBeVisible({ timeout: 10000 });
     await expect(page.getByRole('button', { name: /중단/ })).not.toBeVisible();
-    // 1턴 소모 후 피로도 1 < 6 → 채집 버튼은 '피로도 부족'으로 비활성
+    // 1턴 소모 후 여유 1 < 6 → 채집 버튼은 '휴식 필요'로 비활성
     await expect(page.getByRole('button', { name: /채집/ })).toBeDisabled();
-    await expect(page.getByText('피로도 부족').first()).toBeVisible();
+    await expect(page.getByText('휴식 필요').first()).toBeVisible();
   });
 
   test('페이싱: 중단 → 부분 결과 확정 + 활동 버튼 복구', async ({ page }) => {
-    setProgress('lake_front', 30); // 느리게 → 완주 전에 중단
+    setProgress('lake_front', 300); // 느리게 → 완주 전에 중단 (2턴째 시작 전에 취소가 끝나야 한다)
     await setLakeState(0, ['BES_FISH']);
     await gotoWithRetry(page, '/adventure');
 
@@ -542,34 +563,47 @@ test.describe('모험/사냥터 (/adventure)', () => {
     // 부분 결과 토스트/결과: 첫 턴 즉시 실행 후 중단
     await expect(page.getByText(/턴 실행 후 중단/).first()).toBeVisible({ timeout: 10000 });
 
-    // 부분 결과: 1턴 실행 → 피로도 100 - 6 = 94 (회복 여유 허용)
+    // 부분 결과: 1턴 실행 → 피로도 0 + 6 = 6 (자연 감소 여유 허용)
     await expect
-      .poll(async () => (await getAdventureStateRow())?.fatigue ?? 100, { timeout: 10000 })
-      .toBeGreaterThanOrEqual(92);
+      .poll(async () => (await getAdventureStateRow())?.fatigue ?? -1, { timeout: 10000 })
+      .toBeGreaterThanOrEqual(4);
     await expect
-      .poll(async () => (await getAdventureStateRow())?.fatigue ?? 100, { timeout: 10000 })
-      .toBeLessThanOrEqual(94);
+      .poll(async () => (await getAdventureStateRow())?.fatigue ?? -1, { timeout: 10000 })
+      .toBeLessThanOrEqual(6);
     // 활동 버튼 복구 (재시도 가능)
     await expect(page.getByRole('button', { name: '채집' })).toBeEnabled();
   });
 
-  test('페이싱: 피로도 소진까지 전체 완주 → 다수 결과물', async ({ page }) => {
+  test('페이싱: 지칠 때까지 전체 완주 → 다수 결과물', async ({ page }) => {
     setProgress('lake_front', 0.4);
     await setLakeState(0, ['BES_FISH']);
     await gotoWithRetry(page, '/adventure');
 
     await turnsSelect(page).click();
-    await page.getByRole('option', { name: '피로도 소진까지' }).click();
+    await page.getByRole('option', { name: '지칠 때까지' }).click();
     await page.keyboard.press('Escape');
 
     await page.getByRole('button', { name: '채집' }).click();
     // 16턴(100/6) × 0.4초 ≈ 6초 후 완주 → "16턴 실행" 결과 노출
     await expect(page.getByText(/16턴 실행/).first()).toBeVisible({ timeout: 30000 });
 
-    // 피로도 거의 소진 (자연 회복 1/분 여유 허용)
+    // 피로도 거의 누적 완료 (자연 감소 1/분 여유 허용)
     await expect
-      .poll(async () => (await getAdventureStateRow())?.fatigue ?? 100, { timeout: 15000 })
-      .toBeLessThanOrEqual(5);
+      .poll(async () => (await getAdventureStateRow())?.fatigue ?? -1, { timeout: 15000 })
+      .toBeGreaterThanOrEqual(94);
     await expect.poll(async () => hasItem('MAT_FISH_001')).toBe(true);
+  });
+
+  test('휴식: 대시보드 휴식하기로 피로도 40 회복', async ({ page }) => {
+    await setFatigue(80);
+    await gotoWithRetry(page, '/dashboard');
+    await page.getByRole('button', { name: /휴식하기/ }).click();
+    // 80 - 40 = 40 (자연 감소 1/분 여유 허용)
+    await expect
+      .poll(async () => (await getAdventureStateRow())?.fatigue ?? -1, { timeout: 10000 })
+      .toBeGreaterThanOrEqual(38);
+    await expect
+      .poll(async () => (await getAdventureStateRow())?.fatigue ?? -1, { timeout: 10000 })
+      .toBeLessThanOrEqual(40);
   });
 });

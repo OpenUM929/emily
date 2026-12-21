@@ -188,6 +188,7 @@ export async function applyBattleVictory(
 export interface GroundActionOptions {
   turns?: number;
   autoBattle?: boolean;
+  stopAtUnderstandingMax?: boolean;
 }
 
 /** 1턴 실행 컨텍스트 (즉시 처리/잡 큐 공용). */
@@ -224,15 +225,15 @@ export interface GroundTurnResult {
   stoppedReason?: "fatigue_out" | "battle_lost" | "battle_encountered";
 }
 
-/** 단일 턴 실행: 피로도 차감 → 드롭 → 탐험 이해도 → (사냥/탐험) 동적 조우 확률로 배틀 분기. */
+/** 단일 턴 실행: 피로도 누적 → 드롭 → 탐험 이해도 → (사냥/탐험) 동적 조우 확률로 배틀 분기. */
 export async function executeGroundTurn(ctx: GroundTurnContext): Promise<GroundTurnResult> {
   const { slotId, location, action, actionDef, settings, gs, turn, autoBattle = false, encounterMode = "headless" } = ctx;
   let understanding = gs.understanding;
 
   const cost = costFor(actionDef.fatigue_cost, understanding);
   const fatigue = await getFatigue(slotId);
-  if (fatigue.current < cost) {
-    return { cost, items: [], understanding, understandingGain: 0, log: "", stoppedReason: "fatigue_out" };
+  if (fatigue.current + cost > fatigue.max) {
+    return { cost, items: [], understanding, understandingGain: 0, log: "너무 지쳤습니다. 휴식이 필요합니다.", stoppedReason: "fatigue_out" };
   }
   await spendFatigue(slotId, cost);
 
@@ -378,7 +379,7 @@ export async function applyGroundPostProcess(
   }
 }
 
-/** 사냥터 자동 반복 실행. 지정 횟수 또는 피로도 소진까지. */
+/** 사냥터 자동 반복 실행. 지정 횟수·피로도 소진·이해도 최대치 중 선택한 조건까지 실행한다. */
 export async function startGroundAction(
   slotId: number,
   locationId: string,
@@ -428,10 +429,15 @@ export async function startGroundAction(
   let understandingGain = 0;
   let stoppedReason: GroundRunResult["stoppedReason"] = "turns_done";
 
+  // 횟수 미지정은 맵 상한까지 허용하되 피로도 소진·이해도 도달 시 루프가 중단된다.
   const maxTurns = opts.turns ?? settings.max_turns;
   let turnsExecuted = 0;
 
   for (let turn = 1; turn <= maxTurns; turn++) {
+    if (opts.stopAtUnderstandingMax && gs.understanding >= settings.understanding_max) {
+      stoppedReason = "understanding_max";
+      break;
+    }
     // 즉시 처리 모드는 수동 배틀 대기 없이 자동 해결한다 (수동은 실시간 잡 지역 전용).
     const res = await executeGroundTurn({ slotId, location, action, actionDef, settings, gs, turn, autoBattle: true });
     if (res.stoppedReason === "fatigue_out") {
@@ -445,6 +451,10 @@ export async function startGroundAction(
     if (res.understandingGain > 0) understandingGain += res.understandingGain;
     if (res.understanding !== gs.understanding) gs = { ...gs, understanding: res.understanding };
     if (res.log) log.push(res.log);
+    if (opts.stopAtUnderstandingMax && gs.understanding >= settings.understanding_max) {
+      stoppedReason = "understanding_max";
+      break;
+    }
     if (res.stoppedReason === "battle_lost") {
       stoppedReason = "battle_lost";
       break;
@@ -475,7 +485,7 @@ export async function startGroundAction(
     action,
     turnsExecuted,
     fatigueUsed,
-    fatigueRemaining: fatigueState.current,
+    fatigueRemaining: fatigueState.max - fatigueState.current,
     understandingGain,
     items,
     battles,

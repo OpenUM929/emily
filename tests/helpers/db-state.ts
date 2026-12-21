@@ -120,8 +120,7 @@ export async function autoSlotHasData(): Promise<boolean> {
   });
 }
 
-/** 활성 슬롯의 user_state row (턴 상태 포함). */
-export async function getActiveUserRow(): Promise<Record<string, unknown> | null> {
+/** 활성 슬롯의 user_state row (턴 상태 포함). */export async function getActiveUserRow(): Promise<Record<string, unknown> | null> {
   return withRetry(async () => {
     const client = getDbClient();
     try {
@@ -142,6 +141,22 @@ export async function getAutoUserRow(): Promise<Record<string, unknown> | null> 
     try {
       const res = await client.execute(`SELECT * FROM user_state WHERE slot_id = 0 LIMIT 1`);
       return res.rows[0] as Record<string, unknown> | null;
+    } finally {
+      client.close();
+    }
+  });
+}
+
+/** 활성 슬롯의 에밀리 레벨을 고정한다. 레벨 조건 이벤트(예: Lv20 시련 권유)가
+ * 이전 파일의 잔여 레벨로 오발동해 /events로 납치하는 순서 의존 실패를 방지한다. */
+export async function setEmilyLevel(level: number): Promise<void> {
+  await withRetry(async () => {
+    const client = getDbClient();
+    try {
+      await client.execute(
+        `UPDATE emily_state SET level = ? WHERE slot_id IN (SELECT id FROM save_slots WHERE active = 1)`,
+        [level]
+      );
     } finally {
       client.close();
     }

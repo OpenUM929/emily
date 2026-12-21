@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS user_state (
   weekly_plan TEXT,
   pending_events TEXT,
   seen_events TEXT,
-  fatigue INTEGER NOT NULL DEFAULT 100,
+  fatigue INTEGER NOT NULL DEFAULT 0,
   fatigue_updated_at TEXT,
   adventure_state TEXT,
   PRIMARY KEY (slot_id, id)
@@ -190,6 +190,7 @@ CREATE TABLE IF NOT EXISTS ground_jobs (
   action TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'running',
   auto_battle INTEGER NOT NULL DEFAULT 1,
+  stop_at_understanding_max INTEGER NOT NULL DEFAULT 0,
   total_turns INTEGER NOT NULL,
   executed_turns INTEGER NOT NULL DEFAULT 0,
   fatigue_used INTEGER NOT NULL DEFAULT 0,
@@ -266,7 +267,7 @@ async function ensureUserStateColumns(client: Client): Promise<void> {
     await client.execute("ALTER TABLE user_state ADD COLUMN seen_events TEXT");
   }
   if (!cols.includes("fatigue")) {
-    await client.execute("ALTER TABLE user_state ADD COLUMN fatigue INTEGER NOT NULL DEFAULT 100");
+    await client.execute("ALTER TABLE user_state ADD COLUMN fatigue INTEGER NOT NULL DEFAULT 0");
   }
   if (!cols.includes("fatigue_updated_at")) {
     await client.execute("ALTER TABLE user_state ADD COLUMN fatigue_updated_at TEXT");
@@ -292,11 +293,14 @@ async function ensureEmilyStateColumns(client: Client): Promise<void> {
   }
 }
 
-/** ground_jobs에 auto_battle 컬럼이 없으면 추가한다 (24_02 수동 배틀 대기). */
+/** ground_jobs에 새 실행 옵션 컬럼이 없으면 추가한다. */
 async function ensureGroundJobColumns(client: Client): Promise<void> {
   const cols = await columnNames(client, "ground_jobs");
   if (!cols.includes("auto_battle")) {
     await client.execute("ALTER TABLE ground_jobs ADD COLUMN auto_battle INTEGER NOT NULL DEFAULT 1");
+  }
+  if (!cols.includes("stop_at_understanding_max")) {
+    await client.execute("ALTER TABLE ground_jobs ADD COLUMN stop_at_understanding_max INTEGER NOT NULL DEFAULT 0");
   }
 }
 
@@ -529,7 +533,7 @@ export async function seed(db: DB, slotId: number): Promise<void> {
       objectId: "ITM_FATIGUE_POTION",
       name: "피로 회복 물약",
       tier: "C",
-      category: "materials",
+      category: "consumable",
       spatialVolume: 1,
       createdAt: now,
     });
@@ -546,6 +550,11 @@ export async function getDb(): Promise<DB> {
     const db = drizzle(client, { schema });
     globalForDb.__emilyDb = { client, db, ready: initialize(client, db) };
   }
-  await globalForDb.__emilyDb.ready;
-  return globalForDb.__emilyDb.db;
+  const { client, db, ready } = globalForDb.__emilyDb;
+  await ready;
+  // Next 개발 서버의 Fast Refresh는 DB 클라이언트를 전역으로 유지한다. 새 열을 추가한
+  // 뒤에도 기존 ready Promise가 재실행되지 않으므로, 스키마를 사용하는 모든 요청 전에
+  // 멱등 마이그레이션을 한 번 더 보장한다.
+  await ensureGroundJobColumns(client);
+  return db;
 }

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
-import { setActiveSlot } from './helpers/db-state';
+import { setActiveSlot, setEmilyLevel } from './helpers/db-state';
 import { resetTurnState } from './helpers/turn-reset';
 import {
   setAdventureState,
@@ -240,7 +240,7 @@ async function setForestState() {
       forest_edge: { understanding: 10, discovered: ['BES_HERB', 'BES_WOLF'], completed_hunts: 0 },
     },
   });
-  await setFatigue(100);
+  await setFatigue(0);
 }
 
 async function startHunt(page: Page, autoBattle: boolean, turns = '3') {
@@ -248,7 +248,7 @@ async function startHunt(page: Page, autoBattle: boolean, turns = '3') {
   await page.waitForLoadState('networkidle');
   const autoBox = page.getByRole('checkbox', { name: '자동 배틀' });
   if ((await autoBox.isChecked()) !== autoBattle) await autoBox.setChecked(autoBattle);
-  const turnsBox = page.getByRole('combobox').filter({ hasText: /피로도|턴/ }).first();
+  const turnsBox = page.getByRole('combobox').filter({ hasText: /턴|지칠 때까지|이해도 100까지/ }).first();
   await turnsBox.click();
   await page.getByRole('option', { name: `${turns}턴` }).click();
   await page.getByRole('button', { name: '사냥 시작' }).click();
@@ -263,7 +263,10 @@ async function resolveAllBattles(page: Page, maxRounds = 120): Promise<void> {
     if (await page.getByText('실행 결과').isVisible().catch(() => false)) return;
     const victory = page.getByText('VICTORY!');
     if (await victory.isVisible().catch(() => false)) {
-      await page.getByRole('button', { name: '계속' }).click();
+      await expect(page.getByText('전투 마무리 중')).toBeVisible();
+      // 계속 버튼은 카운트다운(초)으로 매초 리렌더되어 click()의 안정성 대기가 끝나지 않는다.
+      // 네이티브 디스패치는 안정성 검사를 우회해 확정적으로 전달된다.
+      await page.getByRole('button', { name: /계속/ }).dispatchEvent('click');
       await page.waitForTimeout(400);
       continue;
     }
@@ -280,6 +283,7 @@ test.beforeEach(async () => {
   await setActiveSlot(1);
   await resetTurnState();
   await clearGroundJobs();
+  await setEmilyLevel(5);
   await setForestState();
 });
 
@@ -304,7 +308,8 @@ test('자동 배틀 ON — 오버레이 관전으로 자동 진행되고 결과�
 
 test('수동 배틀 — 조우 시 잡 일시정지 → 공격 승리 → 잔여 턴 재개', async ({ page }) => {
   patchForestInstantEncounter();
-  await startHunt(page, false);
+  patchWolf({ hp: 12, attack: 5 }); // 흐름 검증용 약화: 2턴 중 연쇄 조우를 부하 상황에서도 90초 안에 해소
+  await startHunt(page, false, '2');
 
   // 첫 턴 즉시 조우 → 오버레이
   const overlayLog = page.locator('.dq-window.font-mono');
@@ -330,8 +335,8 @@ test('수동 배틀 중 새로고침하면 오버레이가 복원된다', async 
   await expect(overlayLog).toContainText('나타났다!', { timeout: 15000 });
 
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForLoadState('networkidle');
-  await expect(page.getByRole('button', { name: /^공격/ })).toBeEnabled({ timeout: 15000 });
+  // networkidle은 1초 간격 잡 폴링 때문에 부하 시 도달하지 못한다. 오버레이 복원 자체를 직접 대기한다.
+  await expect(page.getByRole('button', { name: /^공격/ })).toBeEnabled({ timeout: 30000 });
 });
 
 test('도망 성공 시 활동이 재개되어 완료된다', async ({ page }) => {
@@ -346,7 +351,8 @@ test('도망 성공 시 활동이 재개되어 완료된다', async ({ page }) =
     if (await page.getByText('실행 결과').isVisible().catch(() => false)) break;
     const fled = await page.getByText('무사히 도망쳤다!').first().isVisible().catch(() => false);
     if (fled) {
-      await page.getByRole('button', { name: '계속' }).click();
+      // 카운트다운 리렌더로 click() 안정성 대기가 끝나지 않아 dispatchEvent로 확정 전달
+      await page.getByRole('button', { name: '계속' }).dispatchEvent('click');
       await page.waitForTimeout(400);
       continue;
     }

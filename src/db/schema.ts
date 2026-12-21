@@ -34,7 +34,7 @@ export const userState = sqliteTable(
     weeklyPlan: text("weekly_plan"),
     pendingEvents: text("pending_events"),
     seenEvents: text("seen_events"),
-    fatigue: integer("fatigue").notNull().default(100),
+    fatigue: integer("fatigue").notNull().default(0),
     fatigueUpdatedAt: text("fatigue_updated_at"),
     adventureState: text("adventure_state"),
   },
@@ -138,6 +138,8 @@ export const groundJobs = sqliteTable(
     status: text("status").notNull().default("running"),
     /** 조우 시 자동 배틀 여부 (false면 paused로 멈추고 수동 전투 대기) */
     autoBattle: integer("auto_battle", { mode: "boolean" }).notNull().default(true),
+    /** 이해도 최대치에 도달하면 활동을 완료할지 여부 */
+    stopAtUnderstandingMax: integer("stop_at_understanding_max", { mode: "boolean" }).notNull().default(false),
     totalTurns: integer("total_turns").notNull(),
     executedTurns: integer("executed_turns").notNull().default(0),
     fatigueUsed: integer("fatigue_used").notNull().default(0),
